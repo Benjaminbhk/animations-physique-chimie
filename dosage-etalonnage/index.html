@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dosage par étalonnage</title>
+<meta name="description" content="Simulation interactive de Seconde : déterminer une concentration en masse à l'aide d'une gamme d'étalonnage. Échelle de teintes préparée par dilution (permanganate de potassium, bleu de méthylène) et courbe d'étalonnage de la masse volumique de solutions sucrées pour doser le sucre d'un soda. Exercices corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#7a3fb0; --accent-soft:#f1e9fa; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+  --bench:#e9edf3; --bench-edge:#cfd6e1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#c39af0; --accent-soft:#2a1e3a; --accent-ink:#160f22;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+    --bench:#1f2533; --bench-edge:#30384a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#c39af0; --accent-soft:#2a1e3a; --accent-ink:#160f22;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  --bench:#1f2533; --bench-edge:#30384a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:pan-y}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+select{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:38px;max-width:100%}
+input.num{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:8ch}
+[hidden]{display:none!important}
+.svgfig{display:block;width:100%;max-width:560px;height:auto;margin:.4rem 0}
+.small{font-size:.9rem;color:var(--muted)}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Dosage par étalonnage</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Pour connaître la <strong>concentration en masse</strong> d'une solution, on la compare à une <strong>gamme d'étalonnage</strong> : des solutions de concentrations connues.
+    Avec une solution colorée, on prépare une <strong>échelle de teintes</strong> par dilution et on encadre la concentration inconnue.
+    Avec des solutions sucrées, on trace la <strong>courbe d'étalonnage</strong> ρ = f(C<sub>m</sub>) et on lit la teneur en sucre d'un soda.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation de dosage par étalonnage">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="te" aria-pressed="true">🧪 Échelle de teintes</button>
+      <button type="button" class="seg" data-mode="rho" aria-pressed="false">📈 Courbe d'étalonnage (masse volumique)</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Paillasse : dilution et portoir de tubes à essais, ou balance et courbe d'étalonnage"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div id="p-te">
+          <h3>1. Solution mère <small id="c0-out"></small></h3>
+          <div class="grid2" id="solu" role="group" aria-label="Soluté coloré">
+            <button type="button" class="seg" data-s="0" aria-pressed="true">Permanganate de potassium</button>
+            <button type="button" class="seg" data-s="1" aria-pressed="false">Bleu de méthylène</button>
+          </div>
+          <h3 style="margin-top:12px">2. Volume de solution mère prélevé <small>fiole de 50,0 mL</small></h3>
+          <div class="grid4" id="vm" role="group" aria-label="Volume de solution mère prélevé"></div>
+          <div class="info" id="dinfo" style="margin-top:8px"></div>
+          <div class="grid2" style="margin-top:8px">
+            <button id="prep" type="button">Préparer la solution fille</button>
+            <button id="auto" type="button" class="ghost">Gamme toute prête</button>
+          </div>
+          <button id="vider" type="button" class="ghost" style="margin-top:6px;width:100%">Vider le portoir</button>
+          <h3 style="margin-top:14px">3. Solution inconnue</h3>
+          <button id="inc" type="button" style="width:100%">Nouvelle solution inconnue</button>
+          <p class="small" style="margin:.4rem 0 0">Glisse le tube « ? » dans le portoir, entre les deux tubes de teintes les plus proches (ou utilise les flèches).</p>
+          <div class="grid3" style="margin-top:6px">
+            <button id="gauche" type="button" class="ghost" aria-label="Déplacer le tube inconnu vers la gauche">◀</button>
+            <button id="droite" type="button" class="ghost" aria-label="Déplacer le tube inconnu vers la droite">▶</button>
+            <button id="ench" type="button" aria-label="Vérifier l'encadrement">Vérifier</button>
+          </div>
+          <div class="res" id="tfb" hidden aria-live="polite"></div>
+        </div>
+        <div id="p-rho" hidden>
+          <h3>1. Méthode de mesure</h3>
+          <div class="grid2" id="meth" role="group" aria-label="Méthode de mesure de la masse volumique">
+            <button type="button" class="seg" data-m="pes" aria-pressed="true">⚖️ Pesée (fiole 10,0 mL)</button>
+            <button type="button" class="seg" data-m="den" aria-pressed="false">Densimètre</button>
+          </div>
+          <h3 style="margin-top:12px">2. Mesurer les solutions étalons</h3>
+          <div class="grid3" id="etal" role="group" aria-label="Solutions étalons de saccharose"></div>
+          <div class="info" id="minfo" style="margin-top:8px"></div>
+          <button id="droite-btn" type="button" style="margin-top:8px;width:100%" disabled>Tracer la droite d'étalonnage</button>
+          <h3 style="margin-top:14px">3. Le soda inconnu (dégazé)</h3>
+          <div class="row" style="margin-top:0"><select id="soda" aria-label="Boisson à analyser"></select>
+            <button id="msoda" type="button">Mesurer ρ</button></div>
+          <div class="lbl">Curseur de lecture : C<sub>m</sub> = <output id="cur-out">100</output> g/L</div>
+          <input id="cur" type="range" min="0" max="250" step="1" value="100" aria-label="Position du curseur de lecture sur l'axe des concentrations" style="width:100%">
+          <div class="lbl">Ma lecture : teneur en sucre du soda</div>
+          <div class="row" style="margin-top:0"><input id="lrep" class="num" type="text" inputmode="decimal" autocomplete="off" aria-label="Concentration en sucre lue, en g/L"> g/L
+            <button id="lchk" type="button" class="ghost">Vérifier</button></div>
+          <div class="res" id="lfb" hidden aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Dilution</h3>La masse de soluté prélevée se retrouve dans la fiole : <strong>C<sub>mère</sub> × V<sub>mère</sub> = C<sub>fille</sub> × V<sub>fille</sub></strong>.
+        On prélève la solution mère à la <strong>pipette jaugée</strong> et on complète avec de l'eau distillée dans une <strong>fiole jaugée</strong> jusqu'au trait de jauge.
+        Facteur de dilution : F = C<sub>mère</sub> / C<sub>fille</sub> = V<sub>fille</sub> / V<sub>mère</sub>.</div>
+      <div><h3>Échelle de teintes</h3>Plus une solution colorée est <strong>concentrée</strong>, plus sa teinte est <strong>foncée</strong>.
+        On compare des tubes identiques, remplis à la même hauteur, sur un fond blanc. La solution inconnue se place entre deux tubes : on obtient un <strong>encadrement</strong> de sa concentration.</div>
+      <div><h3>Courbe d'étalonnage</h3>On mesure une grandeur (ici la masse volumique <strong>ρ = m / V</strong>) pour des solutions de concentrations connues et on trace ρ en fonction de C<sub>m</sub>.
+        On mesure ρ pour la solution inconnue et on <strong>lit</strong> sa concentration sur la courbe.</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des valeurs tirées au hasard. Rédige sur ta feuille, puis vérifie.</p>
+    <div id="exo-eta"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Couleurs calculées par la loi d'absorption (spectres modélisés) ; saccharose à 20 °C : ρ ≈ 998 + 0,38 × C<sub>m</sub> (g/L).</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+/* ================= Couleur d'une solution (loi d'absorption) =================
+   Transmission T(λ) = 10^(−ε(λ)·c·ℓ), éclairage blanc (corps noir 6500 K),
+   fonctions colorimétriques CIE 1931 (approximation de Wyman et al.), conversion sRGB. */
+window.Teinte = (() => {
+  const g = (x, m, s1, s2) => { const s = x < m ? s1 : s2; return Math.exp(-.5 * ((x - m) / s) ** 2); };
+  const xb = l => 1.056 * g(l, 599.8, 37.9, 31) + 0.362 * g(l, 442, 16, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2);
+  const yb = l => 0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1);
+  const zb = l => 1.217 * g(l, 437, 11.8, 36) + 0.681 * g(l, 459, 26, 13.8);
+  const ill = l => { const L = l * 1e-9; return 1 / (L ** 5 * (Math.exp(6.626e-34 * 3e8 / (L * 1.381e-23 * 6500)) - 1)); };
+  // bandes d'absorption : [λ (nm), ε (L·mol⁻¹·cm⁻¹), largeur (nm)]
+  const SP = {
+    kmno4: { M: 158.0, b: [[507, 1.75e3, 11], [526, 2.4e3, 11], [546, 2.3e3, 11], [566, 1.2e3, 11], [488, .7e3, 12], [525, .6e3, 45], [340, .5e3, 25], [310, 3.5e3, 20]] },
+    bm: { M: 319.9, b: [[664, 7.4e4, 17], [612, 2.8e4, 30], [570, .4e4, 30]] }
+  };
+  const L = []; for (let l = 380; l <= 780; l += 5) L.push(l);
+  const eps = (sp, l) => SP[sp].b.reduce((s, [m, e, w]) => s + e * Math.exp(-.5 * ((l - m) / w) ** 2), 0);
+  const XYZ = T => { let X = 0, Y = 0, Z = 0, Yw = 0; for (const l of L) { const I = ill(l), t = T(l); X += I * t * xb(l); Y += I * t * yb(l); Z += I * t * zb(l); Yw += I * yb(l); } return [X / Yw, Y / Yw, Z / Yw]; };
+  const W0 = XYZ(() => 1), cache = {};
+  /* sp : 'kmno4' ou 'bm' ; Cm en g/L ; l en cm. Renvoie [r, g, b] (0-255). */
+  function rgb(sp, Cm, l = 1.6) {
+    const k = sp + '|' + Cm.toPrecision(5) + '|' + l; if (cache[k]) return cache[k];
+    const c = Cm / SP[sp].M;
+    let [X, Y, Z] = XYZ(la => Math.pow(10, -eps(sp, la) * c * l));
+    X *= 0.95047 / W0[0]; Z *= 1.08883 / W0[2]; Y /= W0[1];
+    let r = 3.2406 * X - 1.5372 * Y - 0.4986 * Z, gg = -0.9689 * X + 1.8758 * Y + 0.0415 * Z, bb = 0.0557 * X - 0.2040 * Y + 1.0570 * Z;
+    const Yd = Math.pow(Y, 1.5) / Math.max(Y, 1e-6); r *= Yd; gg *= Yd; bb *= Yd; Y *= Yd;   // perception de l'assombrissement
+    const m = Math.min(r, gg, bb); if (m < 0) { const q = Y / (Y - m); r = Y + q * (r - Y); gg = Y + q * (gg - Y); bb = Y + q * (bb - Y); }
+    const M2 = Math.max(r, gg, bb); if (M2 > 1) { r /= M2; gg /= M2; bb /= M2; }
+    const f = v => { v = Math.max(0, Math.min(1, v)); return Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055)); };
+    return cache[k] = [f(r), f(gg), f(bb)];
+  }
+  const css = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const hex = c => '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
+  return { rgb, css, hex };
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const { fmt } = Exo;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'te';
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+const v1 = v => v.toFixed(1).replace('.', ',');
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const lerp = (a, b, t) => a + (b - a) * t;
+const shade = (c, k) => c.map(v => Math.round(Math.min(255, Math.max(0, v * k))));
+const mixW = (c, k) => c.map(v => Math.round(v + (255 - v) * k));
+
+/* ================= Échelle de teintes ================= */
+const SOLU = [
+  { id: 'kmno4', nom: 'permanganate de potassium', formule: 'K⁺ + MnO₄⁻', C0: 0.100, unite: 'g/L', gL: 1, inc: 'une eau de lavage désinfectée au permanganate' },
+  { id: 'bm', nom: 'bleu de méthylène', formule: '', C0: 10.0, unite: 'mg/L', gL: 1e-3, inc: 'l’eau d’un aquarium traité au bleu de méthylène' }
+];
+const VM = [2.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 40.0], VF = 50.0;
+const T = { s: 0, vm: 2, tubes: [], U: null, P: null, drag: false, last: null };
+const S = () => SOLU[T.s];
+const col = (C, l = 1.6) => Teinte.rgb(S().id, Math.max(0, C) * S().gL, l);
+const cTxt = C => fmt(C, 3) + ' ' + S().unite;
+function initTubes() { T.tubes = [{ C: S().C0, nom: 'S₀', mere: true, x: null }]; T.U = null; T.last = null; $('tfb').hidden = true; }
+function cFille(vm) { return S().C0 * vm / VF; }
+function dinfo() {
+  const s = S(), vm = VM[T.vm];
+  $('c0-out').textContent = 'C₀ = ' + cTxt(s.C0);
+  $('vm').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === T.vm));
+  $('dinfo').innerHTML = `C<sub>fille</sub> = C<sub>mère</sub> × V<sub>mère</sub> / V<sub>fille</sub><br>C<sub>fille</sub> = ${fmt(s.C0, 3)} × ${v1(vm)} / ${v1(VF)} = <b>${cTxt(cFille(vm))}</b><br>Facteur de dilution F = ${v1(VF)} / ${v1(vm)} = ${fmt(VF / vm, 3)}`;
+  const deja = T.tubes.some(t => Math.abs(t.C - cFille(vm)) < 1e-9);
+  $('prep').disabled = !!T.P || deja || T.tubes.length >= 8;
+  $('auto').disabled = !!T.P; $('vider').disabled = !!T.P || T.tubes.length < 2;
+  $('inc').disabled = !!T.P || T.tubes.length < 3;
+  ['gauche', 'droite', 'ench'].forEach(id => $(id).disabled = !T.U || !!T.P);
+}
+function trier() { T.tubes.sort((a, b) => a.C - b.C); let k = 1; T.tubes.forEach(t => { if (!t.mere) t.nom = 'S' + 'ₓ₁₂₃₄₅₆₇₈'[k++]; }); }
+function ajouter(vm) {
+  if (T.tubes.some(t => Math.abs(t.C - cFille(vm)) < 1e-9) || T.tubes.length >= 8) return;
+  T.tubes.push({ C: cFille(vm), vm, x: null, y0: -40 }); trier(); T.last = vm;
+  if (T.U) { T.U.pos = null; T.U.k = undefined; $('tfb').hidden = true; }
+}
+function msgTe(h) { $('msg').innerHTML = h; }
+function nouvelleInc() {
+  const C0 = S().C0; let C, ok = false, n = 0;
+  while (!ok && n++ < 200) { C = Exo.round(C0 * (0.08 + Math.random() * 0.8), 3); ok = T.tubes.every(t => Math.abs(t.C - C) / t.C > 0.08); }
+  T.U = { C, pos: null, x: null, dx: null }; $('tfb').hidden = true;
+  msgTe(`Voici ${S().inc}. Compare sa teinte à celles des tubes du portoir, puis glisse le tube « ? » entre les deux tubes qui l’encadrent.`);
+}
+/* géométrie du portoir */
+const RX0 = 42, RX1 = 778, PLATE = 338, BASE = 432, TT = 262, TH = 150, TW = 30;
+function slots() {
+  const n = T.tubes.length + (T.U ? 1 : 0), s = (RX1 - RX0) / n, xs = [];
+  for (let j = 0; j < n; j++) xs.push(RX0 + s * (j + .5));
+  return { xs, s };
+}
+function posU() { return T.U ? (T.U.k ?? T.tubes.length) : null; }
+function cibles() {   // x cible de chaque tube du portoir, et du tube inconnu
+  const { xs } = slots(), k = posU(), out = [];
+  T.tubes.forEach((t, i) => out.push(xs[T.U && i >= k ? i + 1 : i]));
+  return { out, xu: T.U ? xs[k] : null };
+}
+function drawTube(x, top, h, w, c, frac, raised) {
+  const yb = top + h, yl = yb - (h - 14) * frac, r = w / 2;
+  ctx.save();
+  // ombre portée
+  ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(x + 6, yb + 4, r * .9, 4, 0, 0, 7); ctx.fill();
+  const path = () => { ctx.beginPath(); ctx.moveTo(x - r, top); ctx.lineTo(x - r, yb - r); ctx.arc(x, yb - r, r, Math.PI, 0, true); ctx.lineTo(x + r, top); };
+  // verre (fond)
+  path(); ctx.fillStyle = 'rgba(225,235,248,.35)'; ctx.fill();
+  if (c && frac > 0) {
+    ctx.save(); path(); ctx.clip();
+    const gr = ctx.createLinearGradient(x - r, 0, x + r, 0);
+    gr.addColorStop(0, Teinte.css(shade(c, .62))); gr.addColorStop(.22, Teinte.css(shade(c, .9)));
+    gr.addColorStop(.38, Teinte.css(mixW(c, .18))); gr.addColorStop(.55, Teinte.css(c)); gr.addColorStop(1, Teinte.css(shade(c, .58)));
+    ctx.fillStyle = gr; ctx.fillRect(x - r, yl, w, yb - yl + 2);
+    // ménisque
+    ctx.fillStyle = Teinte.css(mixW(c, .35)); ctx.beginPath(); ctx.ellipse(x, yl, r - .5, 3.2, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // reflets du verre
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(x - r * .55, top + 6, r * .22, h - r - 10);
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x + r * .45, top + 10, r * .12, h - r - 18);
+  path(); ctx.strokeStyle = raised ? '#7a3fb0' : 'rgba(70,90,120,.75)'; ctx.lineWidth = raised ? 2.2 : 1.5; ctx.stroke();
+  // col
+  ctx.strokeStyle = 'rgba(70,90,120,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, top, r + 1.5, 3.5, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawPortoir(now) {
+  const ink = '#1c2333', mut = '#5a6478';
+  // fond blanc d'observation
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = 'rgba(120,130,150,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(16, 244, W - 32, 228, 12); ctx.fill(); ctx.stroke();
+  // socle (pseudo-3D)
+  const d = 14;
+  const plaque = (y, ep, cTop, cFront) => {
+    ctx.fillStyle = cTop; ctx.beginPath(); ctx.moveTo(RX0 - 26, y); ctx.lineTo(RX1 + 26, y); ctx.lineTo(RX1 + 26 + d, y - d); ctx.lineTo(RX0 - 26 + d, y - d); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = cFront; ctx.fillRect(RX0 - 26, y, RX1 - RX0 + 52, ep);
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.moveTo(RX1 + 26, y); ctx.lineTo(RX1 + 26 + d, y - d); ctx.lineTo(RX1 + 26 + d, y - d + ep); ctx.lineTo(RX1 + 26, y + ep); ctx.closePath(); ctx.fill();
+  };
+  plaque(BASE, 12, '#d9b483', '#b98d58');
+  // montants
+  ctx.fillStyle = '#c49a66'; ctx.fillRect(RX0 - 22, PLATE, 10, BASE - PLATE); ctx.fillRect(RX1 + 12, PLATE, 10, BASE - PLATE);
+  plaque(PLATE, 10, '#e2c294', '#c49a66');
+  const { out, xu } = cibles();
+  // trous de la plaque
+  out.forEach(x => { ctx.fillStyle = '#7d5a33'; ctx.beginPath(); ctx.ellipse(x + d / 2, PLATE - d / 2, TW / 2 + 3, 5, 0, 0, 7); ctx.fill(); });
+  if (T.U) { ctx.fillStyle = 'rgba(122,63,176,.35)'; ctx.beginPath(); ctx.ellipse(xu + d / 2, PLATE - d / 2, TW / 2 + 3, 5, 0, 0, 7); ctx.fill(); }
+  // tubes
+  T.tubes.forEach((t, i) => {
+    if (t.x === null) t.x = out[i]; t.x = lerp(t.x, out[i], .18);
+    t.y0 = lerp(t.y0 || 0, 0, .15);
+    drawTube(t.x + d / 2, TT - d / 2 + t.y0, TH, TW, col(t.C), .82, false);
+  });
+  // tube inconnu
+  if (T.U) {
+    const U = T.U, placed = U.pos !== null && !T.drag;
+    const tx = T.drag ? U.dx : xu; if (U.x === null) U.x = tx; U.x = T.drag ? tx : lerp(U.x, tx, .2);
+    const lift = placed ? 0 : -12 + Math.sin(now / 300) * 2, ux = U.x + d / 2, uy = TT - d / 2 + lift;
+    drawTube(ux, uy, TH, TW, col(U.C), .82, !placed);
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7a3fb0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ux, uy + 24, 10, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7a3fb0'; ctx.font = '700 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', ux, uy + 29);
+    if (!placed) { ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText('↔ glisse-moi', ux, BASE + 26); }
+  }
+  // plaque avant (les tubes passent dans les trous)
+  ctx.fillStyle = '#c49a66'; ctx.fillRect(RX0 - 26, PLATE, RX1 - RX0 + 52, 10);
+  ctx.strokeStyle = 'rgba(90,60,30,.35)'; ctx.lineWidth = 1; ctx.strokeRect(RX0 - 26, PLATE, RX1 - RX0 + 52, 10);
+  // étiquettes
+  ctx.textAlign = 'center';
+  T.tubes.forEach(t => {
+    ctx.fillStyle = ink; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText(t.nom, t.x + d / 2, BASE + 26);
+    ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.fillText(fmt(t.C, 3), t.x + d / 2, BASE + 38);
+  });
+  if (T.U && T.U.pos !== null && !T.drag) { ctx.fillStyle = '#7a3fb0'; ctx.font = '700 12px system-ui, sans-serif'; ctx.fillText('X', T.U.x + d / 2, BASE + 26); ctx.font = '11px system-ui, sans-serif'; ctx.fillText('?', T.U.x + d / 2, BASE + 38); }
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('C (' + S().unite + ')', 22, BASE + 38);
+  if (T.tubes.length < 2) { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Prépare des solutions filles : elles se', 36, 276); ctx.fillText('rangent ici de la plus diluée à la plus', 36, 293); ctx.fillText('concentrée, sur un fond blanc.', 36, 310); }
+}
+/* verrerie de la dilution */
+function becher(x, yb, w, h, c, frac) {
+  ctx.save();
+  const p = () => { ctx.beginPath(); ctx.moveTo(x - w / 2 - 4, yb - h); ctx.lineTo(x - w / 2, yb - h + 4); ctx.lineTo(x - w / 2, yb - 6); ctx.quadraticCurveTo(x - w / 2, yb, x - w / 2 + 6, yb); ctx.lineTo(x + w / 2 - 6, yb); ctx.quadraticCurveTo(x + w / 2, yb, x + w / 2, yb - 6); ctx.lineTo(x + w / 2, yb - h); };
+  p(); ctx.fillStyle = 'rgba(225,235,248,.35)'; ctx.fill();
+  ctx.save(); p(); ctx.clip(); const yl = yb - h * frac;
+  const gr = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  gr.addColorStop(0, Teinte.css(shade(c, .7))); gr.addColorStop(.3, Teinte.css(mixW(c, .12))); gr.addColorStop(1, Teinte.css(shade(c, .7)));
+  ctx.fillStyle = gr; ctx.fillRect(x - w / 2, yl, w, yb - yl);
+  ctx.fillStyle = Teinte.css(mixW(c, .3)); ctx.beginPath(); ctx.ellipse(x, yl, w / 2, 4, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x - w / 2 + 7, yb - h + 10, 5, h - 22);
+  p(); ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+function fiolePath(cx, cy, r, yT) {
+  const yJ = cy - Math.sqrt(r * r - 64), a1 = Math.atan2(yJ - cy, -8), a2 = Math.atan2(yJ - cy, 8);
+  ctx.beginPath(); ctx.moveTo(cx - 8, yT); ctx.lineTo(cx - 8, yJ); ctx.arc(cx, cy, r, a1, a2, true); ctx.lineTo(cx + 8, yT);
+}
+function fiole(cx, cy, r, yT, yTrait, v, c, ang) {
+  // v : volume (mL) sur 50,0 ; c : couleur ou null
+  ctx.save(); ctx.translate(cx, cy + r); ctx.rotate(ang || 0); ctx.translate(-cx, -(cy + r));
+  const yBot = cy + r * .92;
+  fiolePath(cx, cy, r, yT); ctx.fillStyle = 'rgba(225,235,248,.35)'; ctx.fill();
+  if (c && v > 0) {
+    let yl;
+    if (v <= 46) { const f = v / 46, top = cy - r + 6; yl = yBot - (yBot - top) * Math.pow(f, .85); }
+    else yl = (cy - r + 6) - ((cy - r + 6) - yTrait) * (v - 46) / 4;
+    ctx.save(); fiolePath(cx, cy, r, yT); ctx.clip();
+    const gr = ctx.createRadialGradient(cx - r * .3, cy - r * .2, 4, cx, cy, r * 1.1);
+    gr.addColorStop(0, Teinte.css(mixW(c, .2))); gr.addColorStop(.7, Teinte.css(c)); gr.addColorStop(1, Teinte.css(shade(c, .65)));
+    ctx.fillStyle = gr; ctx.fillRect(cx - r - 2, yl, 2 * r + 4, yBot - yl);
+    ctx.fillStyle = Teinte.css(mixW(c, .3)); const hw = yl > cy - r + 6 ? Math.sqrt(Math.max(0, r * r - (yl - cy) ** 2)) : 8;
+    ctx.beginPath(); ctx.ellipse(cx, yl, hw, Math.min(4, hw * .3), 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // fond plat
+  ctx.save(); fiolePath(cx, cy, r, yT); ctx.clip(); ctx.fillStyle = css('--canvas'); ctx.fillRect(cx - r - 2, yBot, 2 * r + 4, 20); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(cx - r * .45, cy - r * .1, 4, r * .45, .3, 0, 7); ctx.fill();
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2;
+  fiolePath(cx, cy, r, yT); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - r * .92, yBot); ctx.lineTo(cx + r * .92, yBot); ctx.stroke();
+  ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 11, yTrait); ctx.lineTo(cx + 11, yTrait); ctx.stroke();
+  ctx.restore();
+}
+function pipette(x, tip, frac, c) {
+  ctx.save();
+  const y0 = tip, yB = tip - 45, yTop = tip - 92, yTr = tip - 80;
+  const shape = () => { ctx.beginPath(); ctx.moveTo(x - 1.2, y0); ctx.lineTo(x - 3, y0 - 12); ctx.lineTo(x - 3, yB + 18); ctx.quadraticCurveTo(x - 8, yB + 12, x - 8, yB); ctx.quadraticCurveTo(x - 8, yB - 12, x - 3, yB - 18);
+    ctx.lineTo(x - 3, yTop); ctx.lineTo(x + 3, yTop); ctx.lineTo(x + 3, yB - 18); ctx.quadraticCurveTo(x + 8, yB - 12, x + 8, yB); ctx.quadraticCurveTo(x + 8, yB + 12, x + 3, yB + 18); ctx.lineTo(x + 3, y0 - 12); ctx.lineTo(x + 1.2, y0); ctx.closePath(); };
+  shape(); ctx.fillStyle = 'rgba(225,235,248,.5)'; ctx.fill();
+  if (frac > 0 && c) { ctx.save(); shape(); ctx.clip(); const yl = y0 - (y0 - yTr) * frac; ctx.fillStyle = Teinte.css(c); ctx.fillRect(x - 10, yl, 20, y0 - yl); ctx.restore(); }
+  shape(); ctx.strokeStyle = css('--glass'); ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.strokeStyle = '#d23c3c'; ctx.beginPath(); ctx.moveTo(x - 5, yTr); ctx.lineTo(x + 5, yTr); ctx.stroke();
+  // propipette
+  ctx.fillStyle = '#d0453a'; ctx.beginPath(); ctx.roundRect(x - 7, yTop - 18, 14, 20, 5); ctx.fill();
+  ctx.restore();
+}
+function pissette(x, y, ang, jet) {
+  const nz = [x + (-26) * Math.cos(ang) - (-86) * Math.sin(ang), y + (-26) * Math.sin(ang) + (-86) * Math.cos(ang)];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.fillStyle = 'rgba(230,240,250,.8)'; ctx.strokeStyle = css('--glass'); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(-18, -50, 36, 60, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(140,190,240,.35)'; ctx.fillRect(-16, -30, 32, 38);
+  ctx.fillStyle = '#e8eef6'; ctx.fillRect(-7, -58, 14, 8); ctx.strokeRect(-7, -58, 14, 8);
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(0, -72); ctx.lineTo(-26, -86); ctx.stroke();
+  ctx.fillStyle = css('--muted'); ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('eau', 0, -8);
+  ctx.restore();
+  if (jet) { ctx.strokeStyle = 'rgba(110,170,235,.85)'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(nz[0], nz[1]); ctx.quadraticCurveTo(jet[0], nz[1], jet[0], jet[1]); ctx.stroke(); }
+}
+const FX = 292, FY = 184, FR = 30, FT = 120, FTR = 132;   // fiole jaugée
+const PREST = [172, 196];
+function drawPrep(now) {
+  const s = S(), cm = col(s.C0, 2.6), ink = css('--text'), mut = css('--muted');
+  // paillasse
+  ctx.fillStyle = css('--bench'); ctx.fillRect(16, 214, 440, 14); ctx.fillStyle = css('--bench-edge'); ctx.fillRect(16, 226, 440, 3);
+  let px = PREST[0], ptip = PREST[1], pfrac = 0, fv = 0, fc = null, fang = 0, pis = [412, 204, 0, null], niv = .62;
+  const P = T.P;
+  if (P) {
+    const t = (now - P.t0) / 1000, vm = P.vm;
+    const cF = v => col(s.C0 * vm / Math.max(v, vm), 2.6);
+    if (t < .6) { const e = ease(t / .6); px = lerp(PREST[0], 80, e); ptip = lerp(PREST[1], 200, e); }
+    else if (t < 1.5) { px = 80; ptip = 200; pfrac = ease((t - .6) / .9); niv = .62 - .06 * pfrac * vm / 40; }
+    else if (t < 2.3) { const e = ease((t - 1.5) / .8); px = lerp(80, FX, e); ptip = lerp(200 - 40 * Math.sin(e * Math.PI), FT - 2, e); pfrac = 1; }
+    else if (t < 3.1) { px = FX; ptip = FT - 2; const e = (t - 2.3) / .8; pfrac = 1 - e; fv = vm * e; fc = cm; }
+    else if (t < 3.6) { const e = ease((t - 3.1) / .5); px = lerp(FX, PREST[0], e); ptip = lerp(FT - 2, PREST[1], e); fv = vm; fc = cm; }
+    else if (t < 5.0) { const e = (t - 3.6) / 1.4; fv = vm + (VF - vm) * Math.min(1, e * 1.05); fc = cF(fv);
+      const pe = ease(Math.min(1, e * 4)); pis = [lerp(412, 376, pe), lerp(204, 160, pe), lerp(0, -.75, pe), e < .95 && pe > .9 ? [FX + 1, FT + 6] : null]; }
+    else if (t < 5.8) { fv = VF; fc = cF(VF); fang = Math.sin((t - 5) * 18) * .25 * (1 - (t - 5) / .8); }
+    else { const vmm = P.vm; T.P = null; ajouter(vmm); dinfo(); msgTe(`Solution fille préparée : C = ${fmt(s.C0, 3)} × ${v1(vmm)} / ${v1(VF)} = <strong>${cTxt(cFille(vmm))}</strong> (dilution ${fmt(VF / vmm, 3)} fois). Elle est versée dans un tube à essais identique aux autres et rangée dans le portoir.`); }
+    if (t > 3.6 && t < 3.7 && !P.m1) { P.m1 = 1; msgTe('On complète avec de l’eau distillée jusqu’au <strong>trait de jauge</strong> : la masse de soluté ne change pas, mais elle est répartie dans 50,0 mL.'); }
+    if (t > 5 && !P.m2) { P.m2 = 1; msgTe('On bouche et on agite pour homogénéiser la solution.'); }
+  } else if (T.last) { fv = VF; fc = col(cFille(T.last), 2.6); }
+  becher(80, 212, 84, 92, cm, niv);
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('solution mère', 80, 98);
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('C₀ = ' + cTxt(s.C0), 80, 112);
+  fiole(FX, FY, FR, FT, FTR, fv, fc, fang);
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('← trait de jauge', FX + 14, FTR + 4);
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText('fiole jaugée', FX + 34, 182); ctx.fillText('50,0 mL', FX + 34, 197);
+  pipette(px, ptip, pfrac, cm);
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  if (!P) ctx.fillText('pipette ' + v1(VM[T.vm]) + ' mL', PREST[0], PREST[1] + 14);
+  pissette(pis[0], pis[1], pis[2], pis[3]);
+  // carte du calcul
+  const bx = 478, by = 24, bw = 326, bh = 190;
+  ctx.fillStyle = css('--surface'); ctx.strokeStyle = css('--border'); ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 12); ctx.fill(); ctx.stroke();
+  const vm = P ? P.vm : (T.last || VM[T.vm]);
+  ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = '700 14px system-ui, sans-serif';
+  ctx.fillText(P ? 'Préparation en cours…' : T.last ? 'Dernière solution fille préparée' : 'Solution fille à préparer', bx + 14, by + 26);
+  ctx.font = '13px system-ui, sans-serif'; ctx.fillStyle = mut;
+  ctx.fillText('Prélever V(mère) = ' + v1(vm) + ' mL de solution mère,', bx + 14, by + 52);
+  ctx.fillText('compléter à V(fille) = 50,0 mL avec de l’eau.', bx + 14, by + 70);
+  ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif';
+  ctx.fillText('C(fille) = C(mère) × V(mère) / V(fille)', bx + 14, by + 100);
+  ctx.font = '13px system-ui, sans-serif';
+  ctx.fillText('C(fille) = ' + fmt(s.C0, 3) + ' × ' + v1(vm) + ' / 50,0', bx + 14, by + 122);
+  ctx.fillStyle = css('--accent'); ctx.font = '700 16px system-ui, sans-serif';
+  ctx.fillText('C(fille) = ' + cTxt(cFille(vm)), bx + 14, by + 148);
+  const c = col(cFille(vm)); ctx.fillStyle = Teinte.css(c); ctx.strokeStyle = 'rgba(70,90,120,.6)';
+  ctx.beginPath(); ctx.roundRect(bx + bw - 52, by + 92, 34, 64, [3, 3, 17, 17]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('teinte', bx + bw - 54, by + 172);
+  ctx.fillText('La masse de soluté se conserve lors de la dilution.', bx + 14, by + 178);
+}
+function drawTe(now) { drawPrep(now); drawPortoir(now); }
+
+/* glisser-déposer du tube inconnu */
+function ptr(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+function kDepuisX(x) { const n = T.tubes.length + 1, s = (RX1 - RX0) / n; return Math.max(0, Math.min(T.tubes.length, Math.floor((x - 7 - RX0) / s))); }
+cv.addEventListener('pointerdown', e => {
+  const [x, y] = ptr(e);
+  if (mode === 'te' && T.U && !T.P) {
+    if (Math.abs(x - (T.U.x + 7)) < 34 && y > TT - 70 && y < BASE) { T.drag = true; T.U.dx = x - 7; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+  } else if (mode === 'rho' && R.soda && x > GX0 - 10 && x < GX1 + 10 && y > GY1 - 10 && y < GY0 + 30) {
+    R.drag = true; setCur(Cde(x)); cv.setPointerCapture(e.pointerId); e.preventDefault();
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const [x] = ptr(e);
+  if (T.drag) { T.U.dx = Math.max(RX0, Math.min(RX1, x - 7)); T.U.k = kDepuisX(x); }
+  else if (R.drag) setCur(Cde(x));
+  if (mode === 'te' && T.U && !T.drag) { const [, y] = ptr(e); cv.style.cursor = Math.abs(x - (T.U.x + 7)) < 34 && y > TT - 70 && y < BASE ? 'grab' : ''; }
+});
+function finDrag() {
+  if (T.drag) { T.drag = false; T.U.pos = T.U.k ?? T.tubes.length; T.U.k = T.U.pos; $('tfb').hidden = true;
+    msgTe('Tube placé. Les teintes à gauche doivent être plus claires, celles à droite plus foncées. Clique « Vérifier ».'); dinfo(); }
+  R.drag = false;
+}
+cv.addEventListener('pointerup', finDrag); cv.addEventListener('pointercancel', finDrag);
+function bouger(dk) { if (!T.U) return; const k = posU() + dk; T.U.k = Math.max(0, Math.min(T.tubes.length, k)); T.U.pos = T.U.k; $('tfb').hidden = true; }
+function verifEnc() {
+  const U = T.U, fb = $('tfb'); fb.hidden = false; if (!U) return;
+  if (U.pos === null) { fb.className = 'res mid'; fb.textContent = 'Place d’abord le tube « ? » dans le portoir.'; return; }
+  const k = U.pos, Cs = T.tubes.map(t => t.C), n = Cs.length, tol = .04;
+  const gOK = k === 0 || U.C >= Cs[k - 1] * (1 - tol), dOK = k === n || U.C <= Cs[k] * (1 + tol);
+  if (gOK && dOK) {
+    if (k === 0) { fb.className = 'res mid'; fb.innerHTML = `Bien placé : la solution inconnue est plus claire que ${T.tubes[0].nom}. On sait seulement que C<sub>X</sub> &lt; ${cTxt(Cs[0])}. Prépare une solution plus diluée (petit volume prélevé) pour l’encadrer.`; }
+    else if (k === n) { fb.className = 'res mid'; fb.innerHTML = 'Bien placé, mais aucun tube n’est plus foncé : pas d’encadrement possible.'; }
+    else {
+      fb.className = 'res ok';
+      fb.innerHTML = `<strong>Bien placé !</strong> ${T.tubes[k - 1].nom} est plus clair et ${T.tubes[k].nom} plus foncé, donc<br><strong>${fmt(Cs[k - 1], 3)} ${S().unite} &lt; C<sub>X</sub> &lt; ${fmt(Cs[k], 3)} ${S().unite}</strong>.<br>Valeur réelle (cachée) : C<sub>X</sub> = ${cTxt(U.C)}.` +
+        (Cs[k] / Cs[k - 1] > 1.6 ? ' Pour un encadrement plus fin, ajoute une solution fille intermédiaire.' : '');
+      msgTe(`Encadrement obtenu : ${fmt(Cs[k - 1], 3)} &lt; C<sub>X</sub> &lt; ${fmt(Cs[k], 3)} ${S().unite}. Plus la gamme contient de tubes rapprochés, plus l’encadrement est précis.`);
+    }
+  } else {
+    fb.className = 'res ko'; fb.innerHTML = !gOK ? `Non : le tube à gauche (${T.tubes[k - 1].nom}) est <strong>plus foncé</strong> que la solution inconnue. Déplace « ? » vers la gauche.` : `Non : le tube à droite (${T.tubes[k].nom}) est <strong>plus clair</strong> que la solution inconnue. Déplace « ? » vers la droite.`;
+  }
+}
+
+/* ================= Courbe d'étalonnage (masse volumique) ================= */
+const RHO0 = 998.2, PENTE = 0.380;           // saccharose à 20 °C (g/L)
+const rhoVrai = C => RHO0 + PENTE * C;
+const ETAL = [0, 50.0, 100, 150, 200];
+const SODAS = [
+  { nom: 'Soda au cola', s: 10.6, x: .6 }, { nom: 'Limonade', s: 9.0, x: .4 }, { nom: 'Soda à l’orange', s: 8.2, x: .9 },
+  { nom: 'Boisson énergisante', s: 11.0, x: 1.2 }, { nom: 'Thé glacé', s: 4.6, x: .3 }, { nom: 'Cola « zéro » (édulcorants)', s: 0, x: .5 }
+];
+const MV0 = 14.27, VFI = 10.0;
+const R = { meth: 'pes', pts: {}, droite: null, soda: null, cur: 100, anim: null, drag: false, sodaI: 0 };
+const GX0 = 378, GX1 = 796, GY0 = 412, GY1 = 34, CMAX = 250, RMIN = 990, RMAX = 1090;
+const Xg = C => GX0 + (GX1 - GX0) * C / CMAX, Yg = r => GY0 - (GY0 - GY1) * (r - RMIN) / (RMAX - RMIN);
+const Cde = x => Math.max(0, Math.min(CMAX, Math.round((x - GX0) / (GX1 - GX0) * CMAX)));
+function mesure(rho) {   // pesée : balance au 0,01 g
+  const m1 = Math.round((MV0 + rho * VFI / 1000 + (Math.random() - .5) * .02) * 100) / 100;
+  return { m0: MV0, m1, rho: Math.round((m1 - MV0) / VFI * 1e4) / 10, d: Math.round((rho / 1000 + (Math.random() - .5) * .0012) * 1000) / 1000 };
+}
+const rhoDe = M => R.meth === 'pes' ? M.rho : M.d * 1000;
+function setCur(C) { R.cur = C; $('cur').value = C; $('cur-out').textContent = C; }
+function regress() {
+  const P = Object.entries(R.pts).map(([C, M]) => [+C, rhoDe(M)]); const n = P.length;
+  const mx = P.reduce((s, p) => s + p[0], 0) / n, my = P.reduce((s, p) => s + p[1], 0) / n;
+  const a = P.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / P.reduce((s, p) => s + (p[0] - mx) ** 2, 0);
+  return { a, b: my - a * mx };
+}
+const nbf = (x, d) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+function minfo(M, nom) {
+  if (!M) { $('minfo').innerHTML = R.meth === 'pes' ? 'On pèse la fiole jaugée vide, puis remplie jusqu’au trait de jauge : ρ = m / V.' : 'Le densimètre flotte d’autant plus haut que le liquide est dense. On lit la densité d au niveau de la surface : ρ = d × 1,00 × 10³ g/L.'; return; }
+  $('minfo').innerHTML = (nom ? `<b>${nom}</b><br>` : '') + (R.meth === 'pes'
+    ? `m(fiole vide) = ${nbf(M.m0, 2)} g ; m(fiole pleine) = ${nbf(M.m1, 2)} g<br>m(liquide) = ${nbf(M.m1 - M.m0, 2)} g<br>ρ = m / V = ${nbf(M.m1 - M.m0, 2)} g / ${v1(VFI)} mL = <b>${nbf(M.rho, 0)} g/L</b>`
+    : `Lecture sur le densimètre : d = ${nbf(M.d, 3)}<br>ρ = d × ρ(eau) = <b>${nbf(M.d * 1000, 0)} g/L</b>`);
+}
+function majR() {
+  $('meth').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === R.meth));
+  $('etal').querySelectorAll('button').forEach(b => { const C = +b.dataset.c; b.setAttribute('aria-pressed', !!R.pts[C]); b.disabled = !!R.anim; });
+  $('droite-btn').disabled = Object.keys(R.pts).length < 3 || !!R.anim || !!R.droite;
+  $('msoda').disabled = !R.droite || !!R.anim;
+  $('soda').disabled = !!R.anim;
+}
+function lancer(type, C, M) { R.anim = { type, C, M, t0: performance.now() }; majR(); }
+function finAnim() {
+  const A = R.anim; R.anim = null;
+  if (A.type === 'etal') { R.pts[A.C] = A.M; minfo(A.M, `Solution étalon C<sub>m</sub> = ${A.C} g/L`);
+    const n = Object.keys(R.pts).length;
+    $('msg').innerHTML = n < 3 ? `Point ajouté sur le graphique. Mesure au moins 3 solutions étalons.` : R.droite ? 'Point ajouté.' : `${n} points : ils sont presque alignés. Clique « Tracer la droite d’étalonnage ».`;
+    if (R.droite) R.droite = regress();
+  } else { R.soda = { M: A.M, rho: rhoDe(A.M), i: R.sodaI }; minfo(A.M, SODAS[R.sodaI].nom + ' (dégazé)');
+    $('lfb').hidden = true;
+    $('msg').innerHTML = `ρ(soda) = ${nbf(R.soda.rho, 0)} g/L : trace l’horizontale à cette valeur jusqu’à la droite, puis descends verticalement. Déplace le curseur (glisse sur le graphique) jusqu’à l’intersection et lis C<sub>m</sub>.`; }
+  majR();
+}
+function drawBalance(now) {
+  const ink = css('--text'), mut = css('--muted'), A = R.anim;
+  let m = null, fill = 0, Csol = null, lab = '';
+  if (A) { const t = (now - A.t0) / 1000; Csol = A.C;
+    if (t < .7) { m = A.M.m0; fill = 0; } else if (t < 1.9) { fill = ease((t - .7) / 1.2); m = A.M.m0 + (A.M.m1 - A.M.m0) * fill * .995; } else { fill = 1; m = A.M.m1; }
+    if (t > 2.6) finAnim(); lab = A.type === 'etal' ? `C = ${A.C} g/L` : 'soda';
+  } else if (R.last) { m = R.last.M.m1; fill = 1; lab = R.last.lab; }
+  // paillasse
+  ctx.fillStyle = css('--bench'); ctx.fillRect(16, 432, 330, 14);
+  // balance
+  ctx.fillStyle = '#e9ecf1'; ctx.strokeStyle = '#a5adbb'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(40, 432); ctx.lineTo(56, 352); ctx.lineTo(300, 352); ctx.lineTo(316, 432); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#cfd5de'; ctx.beginPath(); ctx.ellipse(178, 352, 92, 12, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#20303a'; ctx.beginPath(); ctx.roundRect(110, 384, 136, 36, 6); ctx.fill();
+  ctx.fillStyle = '#9ff0b8'; ctx.font = '700 22px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'right';
+  ctx.fillText(m === null ? '0,00' : nbf(m, 2), 222, 410); ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText('g', 238, 410);
+  ctx.fillStyle = '#5a6478'; ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('0,01 g', 60, 424);
+  // fiole jaugée 10 mL
+  const cx = 178, cy = 312, r = 30, yT = 196, yTr = 222;
+  const yBot = cy + r * .92;
+  fiolePath(cx, cy, r, yT); ctx.fillStyle = 'rgba(225,235,248,.4)'; ctx.fill();
+  if (fill > 0) {
+    ctx.save(); fiolePath(cx, cy, r, yT); ctx.clip();
+    const top = cy - r + 5, yl = fill < .92 ? yBot - (yBot - top) * fill / .92 : top - (top - yTr) * (fill - .92) / .08;
+    const gr = ctx.createLinearGradient(cx - r, 0, cx + r, 0); gr.addColorStop(0, 'rgba(200,215,232,.75)'); gr.addColorStop(.35, 'rgba(240,246,252,.75)'); gr.addColorStop(1, 'rgba(190,205,225,.75)');
+    ctx.fillStyle = gr; ctx.fillRect(cx - r - 2, yl, 2 * r + 4, yBot - yl); ctx.restore();
+  }
+  ctx.save(); fiolePath(cx, cy, r, yT); ctx.clip(); ctx.fillStyle = css('--canvas'); ctx.fillRect(cx - r - 2, yBot, 2 * r + 4, 20); ctx.restore();
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; fiolePath(cx, cy, r, yT); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - r * .92, yBot); ctx.lineTo(cx + r * .92, yBot); ctx.stroke();
+  ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 11, yTr); ctx.lineTo(cx + 11, yTr); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(cx - r * .45, cy - r * .1, 3, r * .4, .3, 0, 7); ctx.fill();
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('trait de jauge', cx + 14, yTr + 4);
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('fiole jaugée 10,0 mL', cx, 180);
+  if (lab) { ctx.fillStyle = css('--accent'); ctx.fillText(lab, cx, 162); }
+  if (A) { const t = (now - A.t0) / 1000; ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText(t < .7 ? 'pesée de la fiole vide…' : t < 1.9 ? 'remplissage jusqu’au trait de jauge…' : 'pesée de la fiole pleine', cx, 60); }
+  else { ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('ρ = m(liquide) / V', cx, 60); }
+}
+function drawDensi(now) {
+  const ink = css('--text'), mut = css('--muted'), A = R.anim;
+  let rho = null, t = 9, lab = '';
+  if (A) { t = (now - A.t0) / 1000; rho = A.M.d * 1000; if (t > 2.6) finAnim(); lab = A.type === 'etal' ? `C = ${A.C} g/L` : 'soda'; }
+  else if (R.last) { rho = R.last.M.d * 1000; lab = R.last.lab; }
+  // éprouvette
+  const ex = 120, ew = 56, eTop = 70, eBot = 420, yS = 150;
+  ctx.fillStyle = css('--bench'); ctx.fillRect(16, 432, 330, 14);
+  ctx.fillStyle = 'rgba(225,235,248,.35)'; ctx.fillRect(ex - ew / 2, eTop, ew, eBot - eTop);
+  if (rho !== null || A) {
+    const gr = ctx.createLinearGradient(ex - ew / 2, 0, ex + ew / 2, 0); gr.addColorStop(0, 'rgba(195,212,232,.8)'); gr.addColorStop(.35, 'rgba(238,244,251,.8)'); gr.addColorStop(1, 'rgba(185,202,225,.8)');
+    ctx.fillStyle = gr; ctx.fillRect(ex - ew / 2, yS, ew, eBot - yS);
+  }
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex - ew / 2 - 4, eTop); ctx.lineTo(ex - ew / 2, eTop + 4); ctx.lineTo(ex - ew / 2, eBot); ctx.lineTo(ex + ew / 2, eBot); ctx.lineTo(ex + ew / 2, eTop); ctx.stroke();
+  ctx.fillStyle = css('--glass'); ctx.fillRect(ex - ew / 2 - 16, eBot, ew + 32, 8);
+  // densimètre : échelle de 0,990 (haut) à 1,100 (bas) sur la tige
+  if (rho !== null) {
+    const L = 120, d = rho / 1000;
+    let off = 0; if (A && t < 2.2) off = -60 * Math.exp(-t * 2.2) * Math.cos(t * 9) + (t < .4 ? -(1 - t / .4) * 60 : 0);
+    const sTop = yS - (d - .990) / .110 * L + off;     // haut de l'échelle
+    ctx.save(); ctx.beginPath(); ctx.rect(ex - ew / 2 + 1, eTop - 200, ew - 2, eBot - eTop + 200); ctx.clip();
+    ctx.fillStyle = 'rgba(250,252,255,.9)'; ctx.strokeStyle = '#6a7486'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(ex - 5, sTop - 20, 10, L + 30, 4); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(ex, sTop + L + 50, 15, 42, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6a7486'; ctx.beginPath(); ctx.ellipse(ex, sTop + L + 84, 10, 12, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 22; k++) { const y = sTop + k / 22 * L; ctx.beginPath(); ctx.moveTo(ex - 5, y); ctx.lineTo(ex + (k % 2 ? -1 : 2), y); ctx.stroke(); }
+    ctx.restore();
+    // surface du liquide par-dessus la tige
+    ctx.fillStyle = 'rgba(180,200,225,.35)'; ctx.fillRect(ex - ew / 2, yS - 2, ew, 4);
+    // loupe
+    const lx = 262, ly = 150, lr = 56;
+    ctx.save(); ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.clip();
+    const k = 7.5, z = y => ly + (y - yS) * k;
+    ctx.fillStyle = 'rgba(200,218,238,.8)'; ctx.fillRect(lx - lr, ly, 2 * lr, lr);
+    ctx.fillStyle = '#f7f3e6'; ctx.fillRect(lx - 22, ly - lr, 44, 2 * lr);
+    ctx.strokeStyle = '#b02a2a'; ctx.fillStyle = '#7c1d22'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'left';
+    for (let j = 0; j <= 110; j++) { const dv = .990 + j / 1000, y = z(sTop + (dv - .990) / .110 * L);
+      if (y < ly - lr - 5 || y > ly + lr + 5) continue;
+      ctx.lineWidth = j % 10 === 0 ? 2 : 1; ctx.beginPath(); ctx.moveTo(lx - 22, y); ctx.lineTo(lx - 22 + (j % 10 === 0 ? 20 : j % 5 === 0 ? 14 : 8), y); ctx.stroke();
+      if (j % 5 === 0) ctx.fillText(nbf(dv, 3), lx + 0, y + 4); }
+    ctx.strokeStyle = 'rgba(30,80,150,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx - lr, ly); ctx.lineTo(lx + lr, ly); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = css('--muted'); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 7); ctx.stroke();
+    ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ex + 8, yS); ctx.lineTo(lx - lr, ly); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('lecture au niveau de la surface', lx, ly + lr + 16);
+  }
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('éprouvette + densimètre', ex, 466);
+  if (lab) { ctx.fillStyle = css('--accent'); ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText(lab, 262, 250); }
+  if (rho === null) { ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('Choisis une solution étalon', 230, 260); }
+}
+function drawGraph(now) {
+  const ink = css('--text'), mut = css('--muted'), grid = css('--border'), acc = css('--accent');
+  ctx.strokeStyle = grid; ctx.lineWidth = 1;
+  for (let C = 0; C <= CMAX; C += 10) { ctx.globalAlpha = C % 50 ? .45 : 1; ctx.beginPath(); ctx.moveTo(Xg(C), GY0); ctx.lineTo(Xg(C), GY1); ctx.stroke(); }
+  for (let r = RMIN; r <= RMAX; r += 5) { ctx.globalAlpha = r % 20 ? .45 : 1; ctx.beginPath(); ctx.moveTo(GX0, Yg(r)); ctx.lineTo(GX1, Yg(r)); ctx.stroke(); }
+  ctx.globalAlpha = 1; ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(GX0, GY1 - 6); ctx.lineTo(GX0, GY0); ctx.lineTo(GX1 + 4, GY0); ctx.stroke();
+  ctx.fillStyle = mut; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (let C = 0; C <= CMAX; C += 50) ctx.fillText(C, Xg(C), GY0 + 15);
+  ctx.textAlign = 'right'; for (let r = RMIN + 10; r <= RMAX; r += 20) ctx.fillText(nbf(r, 0), GX0 - 5, Yg(r) + 4);
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('C (g/L)', GX1, GY0 + 32);
+  ctx.textAlign = 'left'; ctx.fillText('ρ (g/L)', GX0 + 6, GY1 + 2);
+  // droite
+  if (R.droite) {
+    const { a, b } = R.droite; ctx.strokeStyle = acc; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(Xg(0), Yg(b)); ctx.lineTo(Xg(CMAX), Yg(b + a * CMAX)); ctx.stroke();
+    ctx.fillStyle = acc; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`ρ = ${nbf(a, 3)} × C + ${nbf(b, 0)}`, Xg(8), Yg(1080));
+  }
+  // points
+  Object.entries(R.pts).forEach(([C, M]) => { const x = Xg(+C), y = Yg(rhoDe(M)); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke(); });
+  // soda + curseur
+  if (R.soda && R.droite) {
+    const y = Yg(R.soda.rho); ctx.strokeStyle = '#d23c3c'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(GX0, y); ctx.lineTo(GX1, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#d23c3c'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('ρ(soda) = ' + nbf(R.soda.rho, 0), GX1 - 4, y - 6);
+    const xc = Xg(R.cur), yc = Yg(R.droite.b + R.droite.a * R.cur);
+    ctx.strokeStyle = '#1f7fc4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xc, GY0); ctx.lineTo(xc, GY1 + 14); ctx.stroke();
+    ctx.fillStyle = '#1f7fc4'; ctx.beginPath(); ctx.arc(xc, yc, 4.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(xc, GY0 - 1); ctx.lineTo(xc - 7, GY0 + 9); ctx.lineTo(xc + 7, GY0 + 9); ctx.closePath(); ctx.fill();
+    ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = xc > GX1 - 90 ? 'right' : 'left';
+    ctx.fillText(`C = ${R.cur} g/L`, xc + (xc > GX1 - 90 ? -6 : 6), GY1 + 26);
+    ctx.font = '11px system-ui, sans-serif'; ctx.fillText(`ρ(droite) = ${nbf(R.droite.b + R.droite.a * R.cur, 0)} g/L`, xc + (xc > GX1 - 90 ? -6 : 6), GY1 + 40);
+  }
+  if (!Object.keys(R.pts).length) { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Mesure ρ pour chaque solution étalon', (GX0 + GX1) / 2, (GY0 + GY1) / 2); }
+}
+function drawRho(now) {
+  R.meth === 'pes' ? drawBalance(now) : drawDensi(now);
+  drawGraph(now);
+}
+$('etal').innerHTML = ETAL.map(C => `<button type="button" class="seg" data-c="${C}" aria-pressed="false">${C} g/L</button>`).join('') + '<span></span>';
+$('etal').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const C = +b.dataset.c, M = mesure(rhoVrai(C)); R.last = { M, lab: `C = ${C} g/L` }; lancer('etal', C, M);
+  $('msg').innerHTML = R.meth === 'pes' ? `Solution étalon de saccharose à ${C} g/L : on pèse la fiole vide, on la remplit jusqu’au trait de jauge, puis on la pèse à nouveau.` : `Solution étalon à ${C} g/L : on plonge le densimètre dans l’éprouvette et on attend qu’il soit immobile.`;
+}));
+$('meth').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  if (R.anim) return; R.meth = b.dataset.m; R.pts = {}; R.droite = null; R.soda = null; R.last = null; $('lfb').hidden = true; minfo(null); majR();
+  $('msg').innerHTML = R.meth === 'pes' ? 'Méthode par pesée : ρ = m / V avec une fiole jaugée de 10,0 mL et une balance au centième de gramme.' : 'Méthode au densimètre : plus le liquide est dense, plus le densimètre flotte haut. On lit la densité d sur la tige graduée.';
+}));
+$('droite-btn').addEventListener('click', () => { R.droite = regress(); majR();
+  $('msg').innerHTML = `Les points sont alignés : ρ est une <strong>fonction affine</strong> de C<sub>m</sub>. Droite modélisée : ρ = ${nbf(R.droite.a, 3)} × C<sub>m</sub> + ${nbf(R.droite.b, 0)}. Mesure maintenant la masse volumique du soda.`; });
+$('soda').innerHTML = SODAS.map((s, i) => `<option value="${i}">${s.nom}</option>`).join('');
+$('soda').addEventListener('change', () => { R.sodaI = +$('soda').value; });
+$('msoda').addEventListener('click', () => { const s = SODAS[R.sodaI], M = mesure(rhoVrai(s.s * 10) + s.x); R.last = { M, lab: 'soda' }; lancer('soda', null, M); $('lfb').hidden = true;
+  $('msg').innerHTML = 'Le soda a été dégazé (agité longuement) : les bulles de CO₂ fausseraient la mesure du volume.'; });
+$('cur').addEventListener('input', () => setCur(+$('cur').value));
+$('lchk').addEventListener('click', () => {
+  const fb = $('lfb'); fb.hidden = false;
+  if (!R.soda) { fb.className = 'res mid'; fb.textContent = 'Trace d’abord la droite, puis mesure la masse volumique du soda.'; return; }
+  const r = Exo.lire($('lrep').value);
+  if (!r || !isFinite(r.v)) { fb.className = 'res ko'; fb.textContent = 'Écris un nombre, par exemple 105.'; return; }
+  const { a, b } = R.droite, Cl = (R.soda.rho - b) / a, s = SODAS[R.soda.i], Cet = s.s * 10, e = Math.abs(r.v - Cl);
+  const comp = Cet > 0 ? `L’étiquette indique <strong>${nbf(s.s, 1)} g de sucres pour 100 mL</strong>, soit ${nbf(Cet, 0)} g/L : écart relatif ${nbf(Math.abs(Cl - Cet) / Cet * 100, 1)} %. Cohérent ! Une canette de 33 cL contient environ ${nbf(Cl * 0.33, 0)} g de sucre (≈ ${Math.round(Cl * .33 / 5)} morceaux de 5 g).`
+    : 'L’étiquette indique 0 g de sucres : les édulcorants sont si sucrés qu’il en faut très peu, et ils ne changent presque pas la masse volumique.';
+  fb.className = 'res ' + (e <= 3 ? 'ok' : e <= 8 ? 'mid' : 'ko');
+  fb.innerHTML = e <= 3 ? `<strong>Bonne lecture !</strong> Par le calcul, C<sub>m</sub> = (ρ − ${nbf(b, 0)}) / ${nbf(a, 3)} ≈ ${nbf(Math.max(0, Cl), 0)} g/L.<br>${comp}` :
+    e <= 8 ? `Pas loin : affine ta lecture (place le curseur exactement à l’intersection de l’horizontale rouge et de la droite).` : `Trop loin : pars de ρ(soda) sur l’axe vertical, va horizontalement jusqu’à la droite, puis descends sur l’axe des C<sub>m</sub>.`;
+});
+
+/* ================= interface ================= */
+$('vm').innerHTML = VM.map((v, i) => `<button type="button" class="seg" data-i="${i}">${v1(v)} mL</button>`).join('');
+$('vm').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { T.vm = +b.dataset.i; dinfo(); }));
+$('solu').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  if (T.P) return; T.s = +b.dataset.s; $('solu').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); initTubes(); dinfo();
+  msgTe(T.s ? 'Le bleu de méthylène absorbe le rouge-orangé (vers 660 nm) : la solution paraît bleue. Solution mère à 10,0 mg/L.' : 'L’ion permanganate MnO₄⁻ absorbe le vert (vers 525 nm) : la solution paraît violette. Solution mère à 0,100 g/L.');
+}));
+$('prep').addEventListener('click', () => { if (T.P) return; T.P = { vm: VM[T.vm], t0: performance.now() }; dinfo(); msgTe(`On prélève ${v1(VM[T.vm])} mL de solution mère avec une pipette jaugée munie d’une propipette, et on les verse dans la fiole jaugée de 50,0 mL.`); });
+$('auto').addEventListener('click', () => { if (T.P) return; [5.0, 10.0, 20.0, 30.0, 40.0].forEach(ajouter); dinfo(); msgTe('Gamme préparée : 5 solutions filles + la solution mère S₀. Les teintes s’assombrissent quand la concentration augmente.'); });
+$('vider').addEventListener('click', () => { initTubes(); dinfo(); msgTe('Portoir vidé. Il ne reste que la solution mère S₀.'); });
+$('inc').addEventListener('click', () => { nouvelleInc(); dinfo(); });
+$('gauche').addEventListener('click', () => bouger(-1));
+$('droite').addEventListener('click', () => bouger(1));
+$('ench').addEventListener('click', verifEnc);
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('p-te').hidden = mode !== 'te'; $('p-rho').hidden = mode !== 'rho';
+  if (mode === 'te') msgTe('Choisis un volume de solution mère et prépare des solutions filles : elles forment une échelle de teintes.');
+  else { $('msg').innerHTML = 'Les solutions étalons de saccharose ont été préparées par dissolution. Mesure leur masse volumique pour tracer la courbe d’étalonnage ρ = f(C<sub>m</sub>).'; minfo(R.last && R.last.M, null); }
+}));
+function loop(now) {
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  mode === 'te' ? drawTe(now) : drawRho(now);
+  if (T.P && mode !== 'te') { /* l'animation continue en arrière-plan */ drawPrepSilencieux(now); }
+  requestAnimationFrame(loop);
+}
+function drawPrepSilencieux(now) { if (T.P && (now - T.P.t0) / 1000 > 5.8) { const vm = T.P.vm; T.P = null; ajouter(vm); dinfo(); } }
+window.addEventListener('resize', resize);
+resize(); initTubes(); dinfo(); minfo(null); majR();
+msgTe('Choisis un volume de solution mère et prépare des solutions filles : elles forment une échelle de teintes.');
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte, sci, round } = Exo;
+const nb = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+const v1 = v => v.toFixed(1).replace('.', ',');
+/* tolérance absolue → marge du moteur (q.marge) */
+const marge = (rep, cs, tolAbs) => tolAbs / Math.pow(10, Exo.expo(rep) - cs + 1);
+const RAPPEL = `Dilution : la masse de soluté se conserve, C<sub>mère</sub> × V<sub>mère</sub> = C<sub>fille</sub> × V<sub>fille</sub>. Facteur de dilution F = C<sub>mère</sub> / C<sub>fille</sub> = V<sub>fille</sub> / V<sub>mère</sub>.
+  Masse volumique : ρ = m / V. 1 mL = 10<sup>−3</sup> L.`;
+/* échelle de teintes en SVG */
+function svgTeintes(tubes, X) {
+  const n = tubes.length + 1, w = 64 * n + 20, h = 190;
+  let s = `<svg class="svgfig" viewBox="0 0 ${w} ${h}" role="img" aria-label="Échelle de teintes et solution inconnue"><rect x="0" y="0" width="${w}" height="${h}" rx="10" fill="#ffffff" stroke="#c4d0dc"/>`;
+  const tube = (x, c, txt, sub, xin) => `<g><path d="M${x - 14} 22 V128 a14 14 0 0 0 28 0 V22" fill="rgba(225,235,248,.4)" stroke="#6a7486" stroke-width="1.5"/>
+    <path d="M${x - 14} 44 V128 a14 14 0 0 0 28 0 V44 Z" fill="${Teinte.hex(c)}"/><ellipse cx="${x}" cy="44" rx="14" ry="3" fill="${Teinte.hex(c.map(v => Math.round(v + (255 - v) * .3)))}"/>
+    <rect x="${x - 8}" y="30" width="3" height="96" fill="rgba(255,255,255,.55)"/>
+    <text x="${x}" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="${xin ? '#7a3fb0' : '#1c2333'}">${txt}</text><text x="${x}" y="180" text-anchor="middle" font-size="11" fill="#5a6478">${sub}</text></g>`;
+  tubes.forEach((t, i) => { s += tube(42 + 64 * i, Teinte.rgb('kmno4', t.C), t.nom, fmt(t.C, 3)); });
+  s += `<line x1="${42 + 64 * tubes.length - 24}" y1="18" x2="${42 + 64 * tubes.length - 24}" y2="182" stroke="#c4d0dc" stroke-dasharray="4 4"/>`;
+  s += tube(42 + 64 * tubes.length + 4, Teinte.rgb('kmno4', X), 'X', '?', true);
+  return s + '</svg>';
+}
+/* droite d'étalonnage en SVG */
+function svgDroite(pts, a, b) {
+  const X0 = 52, X1 = 492, Y0 = 300, Y1 = 20, CM = 250, R0 = 990, R1 = 1090;
+  const X = C => X0 + (X1 - X0) * C / CM, Y = r => Y0 - (Y0 - Y1) * (r - R0) / (R1 - R0);
+  let s = `<svg class="svgfig" viewBox="0 0 520 340" role="img" aria-label="Courbe d'étalonnage : masse volumique en fonction de la concentration en sucre"><rect width="520" height="340" rx="10" fill="#ffffff"/>`;
+  for (let C = 0; C <= CM; C += 10) s += `<line x1="${X(C)}" y1="${Y0}" x2="${X(C)}" y2="${Y1}" stroke="${C % 50 ? '#e3e8ef' : '#b9c3d0'}"/>`;
+  for (let r = R0; r <= R1; r += 5) s += `<line x1="${X0}" y1="${Y(r)}" x2="${X1}" y2="${Y(r)}" stroke="${r % 20 === 10 ? '#b9c3d0' : '#e3e8ef'}"/>`;
+  s += `<path d="M${X0} ${Y1 - 6} V${Y0} H${X1 + 6}" fill="none" stroke="#1c2333" stroke-width="1.5"/>`;
+  for (let C = 0; C <= CM; C += 50) s += `<text x="${X(C)}" y="${Y0 + 16}" text-anchor="middle" font-size="12" fill="#5a6478">${C}</text>`;
+  for (let r = R0 + 10; r <= R1; r += 20) s += `<text x="${X0 - 6}" y="${Y(r) + 4}" text-anchor="end" font-size="12" fill="#5a6478">${r}</text>`;
+  s += `<text x="${X1}" y="${Y0 + 34}" text-anchor="end" font-size="13" font-weight="600" fill="#1c2333">C<tspan font-size="10" dy="3">m</tspan><tspan dy="-3"> (g/L)</tspan></text><text x="${X0 + 6}" y="${Y1 + 4}" font-size="13" font-weight="600" fill="#1c2333">ρ (g/L)</text>`;
+  s += `<line x1="${X(0)}" y1="${Y(b)}" x2="${X(CM)}" y2="${Y(b + a * CM)}" stroke="#7a3fb0" stroke-width="2.2"/>`;
+  pts.forEach(([C, r]) => { const x = X(C), y = Y(r); s += `<path d="M${x - 5} ${y - 5} L${x + 5} ${y + 5} M${x + 5} ${y - 5} L${x - 5} ${y + 5}" stroke="#1c2333" stroke-width="2"/>`; });
+  return s + '</svg>';
+}
+Exo.monter('exo-eta', [
+  { id: 'dil', label: 'Préparer une solution fille', rappel: RAPPEL, gen() {
+    const sol = pick([['permanganate de potassium', 'g/L', [0.100, 0.200, 0.250, 0.500]], ['sulfate de cuivre', 'g/L', [10.0, 20.0, 25.0, 50.0]], ['bleu de méthylène', 'mg/L', [10.0, 20.0, 50.0]]]);
+    const C0 = pick(sol[2]), u = sol[1], Vf = pick([50.0, 100.0, 250.0]);
+    const Vm = pick([5.0, 10.0, 20.0, 25.0].filter(v => v < Vf / 1.9)), Cf = C0 * Vm / Vf;
+    const F2 = pick([2, 4, 5, 10, 25, 50].filter(F => [5, 10, 20, 25, 50].includes(Vf / F) && Vf / F !== Vm)), Cc = C0 / F2, Vm2 = Vf / F2;
+    const verr = shuffle([`une pipette jaugée de ${v1(Vm2)} mL`, `une éprouvette graduée de ${v1(Vf)} mL`, 'un bécher gradué']);
+    return {
+      enonce: `<p>On dispose d’une solution mère de ${sol[0]} de concentration en masse <strong>C<sub>mère</sub> = ${fmt(C0, 3)} ${u}</strong> et d’une <strong>fiole jaugée de ${v1(Vf)} mL</strong>.</p>`,
+      questions: [
+        { label: `1. On prélève ${v1(Vm)} mL de solution mère et on complète la fiole avec de l’eau distillée. Concentration C<sub>fille</sub> obtenue ?`, unite: u, rep: Cf, cs: 3 },
+        { label: `2. On veut maintenant préparer une solution de concentration ${fmt(Cc, 3)} ${u}. Volume de solution mère à prélever ?`, unite: 'mL', rep: Vm2, cs: 3 },
+        { label: '3. Avec quelle verrerie prélève-t-on ce volume de solution mère ?', choix: verr, rep: verr.indexOf(`une pipette jaugée de ${v1(Vm2)} mL`) }
+      ],
+      correction: etape({ q: '1.', note: 'La masse de soluté prélevée se retrouve dans la fiole.', lit: 'C<sub>fille</sub> = C<sub>mère</sub> × V<sub>mère</sub> / V<sub>fille</sub>', an: `C<sub>fille</sub> = ${fmt(C0, 3)} × ${v1(Vm)} / ${v1(Vf)}`, res: `C<sub>fille</sub> = ${res(Cf, 3, u)}` }) +
+        etape({ q: '2.', lit: 'V<sub>mère</sub> = C<sub>fille</sub> × V<sub>fille</sub> / C<sub>mère</sub>', an: `V<sub>mère</sub> = ${fmt(Cc, 3)} × ${v1(Vf)} / ${fmt(C0, 3)}`, res: `V<sub>mère</sub> = ${res(Vm2, 3, 'mL')}`, note: `Facteur de dilution F = ${fmt(C0, 3)} / ${fmt(Cc, 3)} = ${F2}.` }) +
+        texte('3.', `On prélève un volume précis avec une <strong>pipette jaugée de ${v1(Vm2)} mL</strong> (munie d’une propipette). L’éprouvette et le bécher ne sont pas assez précis.`)
+    };
+  } },
+  { id: 'tein', label: 'Encadrer avec une échelle de teintes', rappel: RAPPEL, gen() {
+    const C0 = 0.100, vols = pick([[5.0, 10.0, 20.0, 30.0, 40.0], [5.0, 10.0, 15.0, 25.0, 35.0], [10.0, 15.0, 20.0, 30.0, 40.0], [5.0, 15.0, 20.0, 30.0, 45.0]]);
+    const tubes = vols.map((v, i) => ({ C: C0 * v / 50, v, nom: 'S' + '₁₂₃₄₅'[i] })).concat([{ C: C0, v: 50, nom: 'S₀' }]);
+    const k = irnd(1, tubes.length - 1), lo = tubes[k - 1], hi = tubes[k];
+    const X = round(lo.C + (hi.C - lo.C) * (0.3 + Math.random() * 0.4), 3), mid = (lo.C + hi.C) / 2, Vmid = 50.0 * mid / C0;
+    const inter = tubes.slice(1).map((t, i) => `entre ${fmt(tubes[i].C, 3)} et ${fmt(t.C, 3)} g/L`);
+    const ch = shuffle([inter[k - 1], ...shuffle(inter.filter((_, i) => i !== k - 1)).slice(0, 3)]);
+    return {
+      enonce: `<p>À partir d’une solution mère S₀ de permanganate de potassium (C₀ = 0,100 g/L), on a préparé des solutions filles dans des fioles jaugées de 50,0 mL (volumes prélevés : ${vols.map(v1).join(' ; ')} mL). On compare la solution inconnue X à cette échelle de teintes.</p>${svgTeintes(tubes, X)}`,
+      questions: [
+        { label: '1. Dans quel intervalle se trouve la concentration en masse de X ?', choix: ch, rep: ch.indexOf(inter[k - 1]) },
+        { label: `2. Pour affiner l’encadrement, on prépare une solution fille de concentration ${fmt(mid, 3)} g/L dans une fiole de 50,0 mL. Volume de S₀ à prélever ?`, unite: 'mL', rep: Vmid, cs: 3 }
+      ],
+      correction: texte('1.', `La teinte de X est plus foncée que celle de ${lo.nom} et plus claire que celle de ${hi.nom} : <strong>${fmt(lo.C, 3)} g/L &lt; C<sub>X</sub> &lt; ${fmt(hi.C, 3)} g/L</strong>. (Concentrations : C = C₀ × V<sub>mère</sub> / 50,0, par exemple ${lo.nom} : 0,100 × ${v1(lo.v)} / 50,0 = ${fmt(lo.C, 3)} g/L.)`) +
+        etape({ q: '2.', lit: 'V<sub>mère</sub> = C<sub>fille</sub> × V<sub>fille</sub> / C<sub>mère</sub>', an: `V<sub>mère</sub> = ${fmt(mid, 3)} × 50,0 / 0,100`, res: `V<sub>mère</sub> = ${res(Vmid, 3, 'mL')}` })
+    };
+  } },
+  { id: 'lect', label: 'Lire une courbe d’étalonnage', gen() {
+    const a = 0.380, b = 998, pts = [0, 50, 100, 150, 200].map(C => [C, b + a * C + (Math.random() - .5) * 2.4]);
+    const bois = pick([['du soda au citron', 'une canette de 33,0 cL', 0.330], ['du soda au cola', 'une bouteille de 50,0 cL', 0.500], ['du jus de raisin', 'une brique de 1,00 L', 1.00], ['de la boisson énergisante', 'une canette de 25,0 cL', 0.250]]);
+    const C = irnd(100, 170), rho = Math.round(b + a * C), Cl = (rho - b) / a, m = Cl * bois[2];
+    return {
+      enonce: `<p>On a mesuré la masse volumique de solutions de saccharose de concentrations connues et tracé la courbe d’étalonnage ci-dessous.</p>${svgDroite(pts, a, b)}
+        <p>La masse volumique ${bois[0]}${bois[0].includes('soda') ? ' (dégazé)' : ''} est <strong>ρ = ${rho} g/L</strong>. On considère que le sucre est seul responsable de l’écart avec l’eau.</p>
+        <p class="small">Lecture graphique : 3 chiffres significatifs, précision ± 5 g/L.</p>`,
+      questions: [
+        { label: '1. Concentration en masse de sucre C<sub>m</sub> de la boisson (lecture graphique) ?', unite: 'g/L', rep: Cl, cs: 3, marge: marge(Cl, 3, 5) },
+        { label: `2. Masse de sucre contenue dans ${bois[1]} ?`, unite: 'g', rep: m, cs: 3, marge: marge(m, 3, 5 * bois[2]) }
+      ],
+      correction: texte('1.', `On part de ρ = ${rho} g/L sur l’axe vertical, on rejoint la droite horizontalement, puis on descend verticalement : <strong>C<sub>m</sub> ≈ ${fmt(Cl, 3)} g/L</strong>. (Par le calcul avec l’équation ρ = 0,380 × C<sub>m</sub> + 998 : C<sub>m</sub> = (${rho} − 998) / 0,380 = ${fmt(Cl, 3)} g/L.)`) +
+        etape({ q: '2.', lit: 'm = C<sub>m</sub> × V', an: `m = ${fmt(Cl, 3)} × ${fmt(bois[2], 3)}`, res: `m = ${res(m, 3, 'g')}`, note: 'V en litres.' })
+    };
+  } },
+  { id: 'rho', label: 'Masse volumique par pesée', rappel: RAPPEL, gen() {
+    const C = irnd(60, 180), rho = 998 + 0.380 * C, V = 25.00, mb = rnd(30.0, 60.0, 4), mt = Math.round((mb + rho * V / 1000) * 100) / 100, ml = Math.round((mt - mb) * 100) / 100;
+    const r4 = round(ml / V * 1000, 4), Cm = (r4 - 998) / 0.380;
+    return {
+      enonce: `<p>On prélève <strong>V = 25,00 mL</strong> d’une boisson sucrée dégazée à la pipette jaugée et on les verse dans un bécher. Bécher vide : <strong>m<sub>1</sub> = ${nbf(mb)} g</strong> ; bécher + boisson : <strong>m<sub>2</sub> = ${nbf(mt)} g</strong>.</p>
+        <p>Pour des solutions de saccharose à 20 °C : <strong>ρ = 0,380 × C<sub>m</sub> + 998</strong> (ρ et C<sub>m</sub> en g/L).</p>`,
+      questions: [
+        { label: '1. Masse m de boisson prélevée ?', unite: 'g', rep: ml, cs: Exo.expo(ml) + 3 },
+        { label: '2. Masse volumique ρ de la boisson ?', unite: 'g/L', rep: r4, cs: 4 },
+        { label: '3. Concentration en masse de sucre C<sub>m</sub> ?', unite: 'g/L', rep: Cm, cs: 2 }
+      ],
+      correction: etape({ q: '1.', lit: 'm = m<sub>2</sub> − m<sub>1</sub>', an: `m = ${nbf(mt)} − ${nbf(mb)}`, res: `m = ${res(ml, Exo.expo(ml) + 3, 'g')}` }) +
+        etape({ q: '2.', lit: 'ρ = m / V (V en L)', an: `ρ = ${nbf(ml)} / (25,00 × 10<sup>−3</sup>)`, res: `ρ = ${res(r4, 4, 'g/L')}` }) +
+        etape({ q: '3.', lit: 'C<sub>m</sub> = (ρ − 998) / 0,380', an: `C<sub>m</sub> = (${fmt(r4, 4)} − 998) / 0,380`, res: `C<sub>m</sub> = ${res(Cm, 2, 'g/L')}`, note: `La différence ${fmt(r4, 4)} − 998 = ${Math.round(r4 - 998)} n’a que ${String(Math.round(r4 - 998)).length} chiffres significatifs : le résultat n’en garde que 2.` })
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Une échelle de teintes permet…', c: ['d’encadrer la concentration d’une solution colorée', 'de mesurer la masse volumique d’une solution', 'de connaître la formule du soluté'], e: 'On compare la teinte de la solution inconnue à celles de solutions de concentrations connues : on obtient un <strong>encadrement</strong> de sa concentration.' },
+      { q: 'Lors d’une dilution, ce qui se conserve, c’est…', c: ['la masse de soluté', 'la concentration en masse', 'le volume de solution'], e: 'On ajoute seulement de l’eau : la <strong>masse de soluté</strong> est la même dans le prélèvement et dans la solution fille (C<sub>mère</sub>V<sub>mère</sub> = C<sub>fille</sub>V<sub>fille</sub>).' },
+      { q: 'Plus une solution colorée est concentrée…', c: ['plus sa teinte est foncée', 'plus sa teinte est claire', 'plus sa couleur change de nature'], e: 'Elle absorbe davantage de lumière : sa teinte est <strong>plus foncée</strong> (la couleur reste la même).' },
+      { q: 'Pour préparer précisément 50,0 mL de solution fille, on utilise…', c: ['une fiole jaugée de 50,0 mL', 'un bécher de 50 mL', 'une éprouvette graduée de 50 mL'], e: 'La <strong>fiole jaugée</strong> contient un volume précis quand le liquide atteint le trait de jauge.' },
+      { q: 'Pour comparer correctement les teintes, les tubes doivent être…', c: ['identiques, remplis à la même hauteur et observés sur fond blanc', 'de tailles différentes pour mieux voir', 'éclairés par une lumière colorée'], e: 'La teinte dépend de l’épaisseur de solution traversée par la lumière : tubes <strong>identiques</strong>, même hauteur, <strong>fond blanc</strong>.' },
+      { q: 'Le facteur de dilution F vaut…', c: ['C<sub>mère</sub> / C<sub>fille</sub> = V<sub>fille</sub> / V<sub>mère</sub>', 'C<sub>fille</sub> / C<sub>mère</sub>', 'V<sub>mère</sub> × V<sub>fille</sub>'], e: 'F = C<sub>mère</sub> / C<sub>fille</sub> = V<sub>fille</sub> / V<sub>mère</sub> ; il est toujours supérieur à 1.' },
+      { q: 'Quand la concentration en sucre d’une solution augmente, sa masse volumique…', c: ['augmente', 'diminue', 'ne change pas'], e: 'Le sucre dissous ajoute de la masse sans augmenter beaucoup le volume : <strong>ρ augmente</strong> (presque proportionnellement à C<sub>m</sub>).' },
+      { q: 'Une courbe d’étalonnage ρ = f(C<sub>m</sub>) sert à…', c: ['déterminer une concentration inconnue par lecture graphique', 'calculer la masse molaire du soluté', 'préparer une solution par dissolution'], e: 'On mesure ρ pour la solution inconnue et on <strong>lit</strong> C<sub>m</sub> sur la courbe.' },
+      { q: 'ρ = 1,04 g/mL correspond à…', c: ['1,04 × 10³ g/L', '1,04 × 10⁻³ g/L', '10,4 g/L'], e: '1 L = 1 000 mL, donc 1,04 g/mL = <strong>1,04 × 10³ g/L</strong>.' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return { enonce: '<p>Choisis la bonne réponse.</p>', questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })), correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('') };
+  } }
+]);
+function nbf(x) { return x.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }); }
+})();
+</script>
+</body>
+</html>

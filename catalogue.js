@@ -196,6 +196,24 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "atome-tableau-periodique",
+    titre: "L'atome et le tableau périodique",
+    resume: "Construire un atome ou un ion avec des protons, neutrons et électrons : notation A Z X, charge, masse, isotopes. Zoomer d'une feuille d'aluminium jusqu'au noyau (10⁻¹⁰ m, 10⁻¹⁵ m, analogie du stade). Remplir les sous-couches 1s 2s 2p 3s 3p, lire la place dans le tableau périodique et l'ion stable formé. Exercices corrigés.",
+    theme: "matiere",
+    chapitre: "Modélisation de la matière à l'échelle microscopique",
+    mots: ["atome", "noyau", "protons", "neutrons", "électrons", "isotopes", "notation A Z X", "ordres de grandeur", "matière lacunaire", "configuration électronique", "électrons de valence", "tableau périodique", "ions monoatomiques", "gaz nobles", "exercices"],
+    statut: "en-ligne"
+  },
+  {
+    dossier: "dosage-etalonnage",
+    titre: "Dosage par étalonnage",
+    resume: "Préparer une échelle de teintes par dilution et y encadrer la concentration d'une solution inconnue, puis tracer la courbe d'étalonnage ρ = f(Cm) de solutions sucrées pour lire la teneur en sucre d'un soda. Exercices corrigés.",
+    theme: "matiere",
+    chapitre: "Solutions aqueuses",
+    mots: ["étalonnage", "échelle de teintes", "dilution", "solution mère", "solution fille", "fiole jaugée", "pipette jaugée", "concentration en masse", "masse volumique", "courbe d'étalonnage", "densimètre", "sucre", "soda", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",
