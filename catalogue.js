@@ -205,6 +205,15 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "dosage-etalonnage",
+    titre: "Dosage par étalonnage",
+    resume: "Préparer une échelle de teintes par dilution et y encadrer la concentration d'une solution inconnue, puis tracer la courbe d'étalonnage ρ = f(Cm) de solutions sucrées pour lire la teneur en sucre d'un soda. Exercices corrigés.",
+    theme: "matiere",
+    chapitre: "Solutions aqueuses",
+    mots: ["étalonnage", "échelle de teintes", "dilution", "solution mère", "solution fille", "fiole jaugée", "pipette jaugée", "concentration en masse", "masse volumique", "courbe d'étalonnage", "densimètre", "sucre", "soda", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",
