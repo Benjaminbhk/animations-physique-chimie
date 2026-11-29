@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atomes, molécules et formules</title>
+<meta name="description" content="Simulation interactive : modèles moléculaires compacts et éclatés, formules chimiques, construire une molécule atome par atome, distinguer transformation physique et transformation chimique à l'échelle des atomes (physique-chimie, Quatrième).">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#7a3fd0; --accent-soft:#efe7fd; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#b48cff; --accent-soft:#2a2042; --accent-ink:#14111f;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#b48cff; --accent-soft:#2a2042; --accent-ink:#14111f;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.row label{font-weight:600;font-size:.92rem;min-width:8.5em}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:2.5ch;text-align:right}
+.eq{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.5rem .7rem;font-size:.95rem}
+.eq b{display:block;font-size:1.08rem;margin-top:.15rem}
+table.cnt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.cnt th,table.cnt td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:center}
+table.cnt th:first-child,table.cnt td:first-child{text-align:left}
+table.cnt td.same{color:#1f8a52;font-weight:700}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tube{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.tube i{flex:none;width:18px;height:40px;border:2px solid var(--glass);border-top:none;border-radius:0 0 9px 9px;background:var(--glass-fill);transition:background .6s}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+select{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:38px}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:left}
+[hidden]{display:none!important}
+
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+.formule{font-size:2rem;font-weight:700;text-align:center;padding:.2rem 0;letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.88rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:14px;border-radius:50%;border:1px solid var(--muted);display:inline-block}
+.cnt-el{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:6px 8px;align-items:center}
+.cnt-el button{min-height:36px;padding:.2rem .7rem;font-size:1.1rem}
+.cnt-el output{font-size:1.2rem;min-width:2ch;text-align:center}
+.cnt-el i{width:18px;height:18px;border-radius:50%;border:1px solid var(--muted);display:inline-block}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Atomes, molécules et formules</h1>
+    <a href="../quatrieme/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Les molécules sont faites d'<strong>atomes</strong>. Observe les <strong>modèles moléculaires</strong> et leur
+    <strong>formule chimique</strong>, construis des molécules atome par atome, puis regarde ce qui arrive aux atomes
+    lors d'une <strong>transformation physique</strong> et d'une <strong>transformation chimique</strong>.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation de modèles moléculaires">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="modeles" aria-pressed="true">⚛️ Modèles moléculaires</button>
+      <button type="button" class="seg" data-mode="construire" aria-pressed="false">🧩 Construire une molécule</button>
+      <button type="button" class="seg" data-mode="transfo" aria-pressed="false">🔥 Physique ou chimique ?</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Modèles moléculaires"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <!-- 1. modèles -->
+        <div id="p-modeles">
+          <h3>1. Choisir une molécule</h3>
+          <div class="grid2" id="mols" role="group" aria-label="Molécule"></div>
+          <h3 style="margin-top:12px">2. Type de modèle</h3>
+          <div class="grid2" role="group" aria-label="Type de modèle">
+            <button type="button" class="seg" id="m-compact" aria-pressed="true">Compact</button>
+            <button type="button" class="seg" id="m-eclate" aria-pressed="false">Éclaté</button>
+          </div>
+          <label class="check"><input type="checkbox" id="tourner" checked> Faire tourner la molécule</label>
+          <label class="check"><input type="checkbox" id="symboles"> Afficher les symboles des atomes</label>
+          <div class="info" id="compo" style="margin-top:10px"></div>
+        </div>
+        <!-- 2. construire -->
+        <div id="p-construire" hidden>
+          <h3>Molécule à construire</h3>
+          <div class="info" id="cible"></div>
+          <h3 style="margin-top:12px">Prendre des atomes <small>dans la réserve</small></h3>
+          <div class="cnt-el" id="cnt"></div>
+          <div class="grid2" style="margin-top:10px">
+            <button id="c-verif" type="button">Vérifier</button>
+            <button id="c-new" class="ghost" type="button">Autre molécule</button>
+          </div>
+          <div class="res" id="c-res" aria-live="polite" hidden></div>
+        </div>
+        <!-- 3. transformation -->
+        <div id="p-transfo" hidden>
+          <h3>1. Choisir une transformation</h3>
+          <select id="scen" aria-label="Transformation" style="width:100%"></select>
+          <div class="info" id="t-desc" style="margin-top:8px"></div>
+          <div class="grid2" style="margin-top:8px">
+            <button id="t-go" type="button">▶ Transformer</button>
+            <button id="t-back" class="ghost" type="button">↺ Revenir avant</button>
+          </div>
+          <h3 style="margin-top:12px">2. Physique ou chimique ?</h3>
+          <div class="grid2" role="group" aria-label="Réponse">
+            <button id="r-phys" type="button" class="seg">Physique</button>
+            <button id="r-chim" type="button" class="seg">Chimique</button>
+          </div>
+          <div class="res" id="t-res" aria-live="polite" hidden></div>
+          <h3 style="margin-top:12px">3. Compter</h3>
+          <div class="info" id="t-cnt"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Atome, molécule</h3>Les <strong>atomes</strong> sont les briques de la matière (symboles H, C, O, N…). Une <strong>molécule</strong> est un assemblage d'atomes liés entre eux. Convention des couleurs : H blanc, C noir, O rouge, N bleu.</div>
+      <div><h3>Formule chimique</h3>Elle indique les atomes de la molécule et leur nombre, écrit <strong>en indice</strong> à droite du symbole (1 ne s'écrit pas). CO<sub>2</sub> : 1 atome de carbone et 2 atomes d'oxygène.</div>
+      <div><h3>Physique ou chimique ?</h3><strong>Transformation physique</strong> (changement d'état, mélange…) : les molécules restent les mêmes. <strong>Transformation chimique</strong> : les atomes se réarrangent, de nouvelles molécules se forment. Dans les deux cas, <strong>les atomes se conservent</strong>.</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des petits exercices tirés au hasard, avec la correction.</p>
+    <div id="exo-mf"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Modèles simplifiés : les distances et les tailles sont approximatives.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'modeles';
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+/* ---------- atomes ---------- */
+const EL = {
+  H: { nom: 'hydrogène', c: '#f4f4f4', r: 0.62 },
+  C: { nom: 'carbone', c: '#2b2b2b', r: 0.86 },
+  O: { nom: 'oxygène', c: '#e0322d', r: 0.80 },
+  N: { nom: 'azote', c: '#2f5fd8', r: 0.82 }
+};
+const ORDRE = ['C', 'H', 'O', 'N'];
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const subTxt = s => s.replace(/\d/g, d => SUB[d]);
+const subHtml = s => s.replace(/(\d+)/g, '<sub>$1</sub>');
+/* ---------- molécules (coordonnées en Å, approximatives) ---------- */
+const MOL = {
+  H2: { nom: 'dihydrogène', f: 'H2', a: [['H', -0.37, 0, 0], ['H', 0.37, 0, 0]], info: 'Un gaz très léger, utilisé comme carburant dans les fusées.' },
+  O2: { nom: 'dioxygène', f: 'O2', a: [['O', -0.6, 0, 0], ['O', 0.6, 0, 0]], info: '21 % de l’air. Indispensable à la respiration et aux combustions.' },
+  N2: { nom: 'diazote', f: 'N2', a: [['N', -0.55, 0, 0], ['N', 0.55, 0, 0]], info: '78 % de l’air. Un gaz qui ne réagit presque pas.' },
+  H2O: { nom: 'eau', f: 'H2O', a: [['O', 0, -0.2, 0], ['H', 0.76, 0.39, 0], ['H', -0.76, 0.39, 0]], info: 'La molécule la plus abondante à la surface de la Terre.' },
+  CO2: { nom: 'dioxyde de carbone', f: 'CO2', a: [['C', 0, 0, 0], ['O', -1.16, 0, 0], ['O', 1.16, 0, 0]], info: 'Produit par la respiration et les combustions. Il trouble l’eau de chaux.' },
+  CO: { nom: 'monoxyde de carbone', f: 'CO', a: [['C', -0.56, 0, 0], ['O', 0.56, 0, 0]], info: 'Gaz très toxique, inodore, produit par une combustion incomplète.' },
+  CH4: { nom: 'méthane', f: 'CH4', a: [['C', 0, 0, 0], ['H', 0.63, 0.63, 0.63], ['H', -0.63, -0.63, 0.63], ['H', -0.63, 0.63, -0.63], ['H', 0.63, -0.63, -0.63]], info: 'Le principal constituant du gaz naturel (gaz de ville).' },
+  NH3: { nom: 'ammoniac', f: 'NH3', a: [['N', 0, -0.25, 0], ['H', 0.94, 0.12, 0], ['H', -0.47, 0.12, 0.81], ['H', -0.47, 0.12, -0.81]], info: 'Gaz à l’odeur piquante, utilisé pour fabriquer des engrais.' },
+  C2H6O: { nom: 'éthanol', f: 'C2H6O', a: [['C', -1.2, 0, 0], ['C', 0.3, 0, 0], ['O', 0.85, 1.25, 0], ['H', 1.8, 1.2, 0], ['H', -1.6, 1, 0], ['H', -1.6, -0.5, 0.87], ['H', -1.6, -0.5, -0.87], ['H', 0.68, -0.55, 0.88], ['H', 0.68, -0.55, -0.88]], info: 'L’alcool des boissons alcoolisées et du gel hydroalcoolique.' },
+  C3H8: { nom: 'propane', f: 'C3H8', a: [['C', -1.27, -0.35, 0], ['C', 0, 0.45, 0], ['C', 1.27, -0.35, 0], ['H', -2.15, 0.3, 0], ['H', -1.3, -1, 0.88], ['H', -1.3, -1, -0.88], ['H', 0, 1.1, 0.88], ['H', 0, 1.1, -0.88], ['H', 2.15, 0.3, 0], ['H', 1.3, -1, 0.88], ['H', 1.3, -1, -0.88]], info: 'Le gaz des bouteilles de camping et des barbecues.' },
+  C: { nom: 'carbone', f: 'C', a: [['C', 0, 0, 0]], info: 'Le charbon est presque du carbone pur.' }
+};
+const LISTE = ['H2', 'O2', 'N2', 'H2O', 'CO2', 'CO', 'CH4', 'NH3', 'C2H6O', 'C3H8'];
+function compo(key) { const c = {}; MOL[key].a.forEach(x => c[x[0]] = (c[x[0]] || 0) + 1); return c; }
+function bonds(m) {
+  const b = [], a = m.a;
+  for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
+    const d = Math.hypot(a[i][1] - a[j][1], a[i][2] - a[j][2], a[i][3] - a[j][3]);
+    const lim = (a[i][0] === 'H' || a[j][0] === 'H') ? 1.25 : 1.7;
+    if (d < lim) b.push([i, j]);
+  }
+  return b;
+}
+/* projection d'une molécule : rotation autour de y (ang) puis inclinaison autour de x */
+function project(m, ang, tilt, k, cx, cy) {
+  const ca = Math.cos(ang), sa = Math.sin(ang), ct = Math.cos(tilt), st = Math.sin(tilt);
+  return m.a.map(([e, x, y, z]) => {
+    const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+    const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+    return { e, x: cx + x1 * k, y: cy + y2 * k, z: z2 };
+  });
+}
+function sphere(x, y, r, e, alpha = 1) {
+  const c = EL[e].c;
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  g.addColorStop(0, e === 'C' ? '#8a8a8a' : '#ffffff'); g.addColorStop(.35, c); g.addColorStop(1, shade(c));
+  ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = css('--muted'); ctx.lineWidth = Math.max(.8, r / 14); ctx.stroke(); ctx.globalAlpha = 1;
+}
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16), f = .55;
+  return `rgb(${Math.round((n >> 16 & 255) * f)},${Math.round((n >> 8 & 255) * f)},${Math.round((n & 255) * f)})`;
+}
+function drawMol(m, pts, k, eclate, labels) {
+  const order = pts.map((p, i) => i).sort((i, j) => pts[i].z - pts[j].z);
+  if (eclate) {
+    ctx.strokeStyle = css('--muted'); ctx.lineCap = 'round';
+    bonds(m).forEach(([i, j]) => { ctx.lineWidth = k * .16; ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke(); });
+  }
+  order.forEach(i => {
+    const p = pts[i], r = EL[p.e].r * k * (eclate ? .42 : 1);
+    sphere(p.x, p.y, r, p.e);
+    if (labels) { ctx.fillStyle = p.e === 'H' ? '#222' : '#fff'; ctx.font = `700 ${Math.max(11, r * .7)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(p.e, p.x, p.y + 1); ctx.textBaseline = 'alphabetic'; }
+  });
+}
+function legende(x, y) {
+  ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ORDRE.forEach((e, i) => { const xx = x + i * 120; sphere(xx, y, 9, e); ctx.fillStyle = css('--text'); ctx.fillText(`${e} : ${EL[e].nom}`, xx + 15, y + 5); });
+}
+/* ================= 1. modèles ================= */
+const M1 = { key: 'H2O', eclate: false, ang: 0.6 };
+$('mols').innerHTML = LISTE.map(k => `<button type="button" class="seg" data-k="${k}" aria-pressed="${k === M1.key}">${subHtml(MOL[k].f)} · ${MOL[k].nom}</button>`).join('');
+$('mols').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  M1.key = b.dataset.k; $('mols').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); compo1();
+}));
+$('m-compact').addEventListener('click', () => { M1.eclate = false; $('m-compact').setAttribute('aria-pressed', true); $('m-eclate').setAttribute('aria-pressed', false); compo1(); });
+$('m-eclate').addEventListener('click', () => { M1.eclate = true; $('m-compact').setAttribute('aria-pressed', false); $('m-eclate').setAttribute('aria-pressed', true); compo1(); });
+function compo1() {
+  const m = MOL[M1.key], c = compo(M1.key), tot = m.a.length;
+  $('compo').innerHTML = `<div class="formule">${subHtml(m.f)}</div>
+    <table class="t"><tr><th>Atome</th><th>Symbole</th><th>Nombre</th></tr>
+    ${ORDRE.filter(e => c[e]).map(e => `<tr><td>${EL[e].nom}</td><td>${e}</td><td><b>${c[e]}</b></td></tr>`).join('')}
+    <tr><td colspan="2"><strong>Total</strong></td><td><b>${tot}</b> atomes</td></tr></table>`;
+  $('msg').innerHTML = `<strong>${m.nom.replace(/^./, s => s.toUpperCase())}</strong> (${subHtml(m.f)}) : ${m.info} ` +
+    (M1.eclate ? 'Modèle <strong>éclaté</strong> : on voit bien les liaisons entre les atomes.' : 'Modèle <strong>compact</strong> : les atomes s’interpénètrent, c’est plus proche de la réalité.');
+}
+function draw1(dt) {
+  if ($('tourner').checked) M1.ang += dt * .7;
+  const m = MOL[M1.key], ext = Math.max(...m.a.map(a => Math.hypot(a[1], a[2], a[3]))) + 0.9;
+  const k = Math.min(110, 175 / ext);
+  drawMol(m, project(m, M1.ang, .35, k, W / 2, 230), k, M1.eclate, $('symboles').checked);
+  ctx.fillStyle = css('--text'); ctx.font = '700 30px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(subTxt(m.f), W / 2, 48);
+  ctx.fillStyle = css('--muted'); ctx.font = '15px system-ui, sans-serif'; ctx.fillText(m.nom + (M1.eclate ? ' — modèle éclaté' : ' — modèle compact'), W / 2, 72);
+  legende(180, 452);
+}
+/* ================= 2. construire ================= */
+const M2 = { key: 'CO2', n: { C: 0, H: 0, O: 0, N: 0 }, t: -1, ang: 0 };
+const RES = {}; // positions dans la réserve
+ORDRE.forEach((e, ie) => { RES[e] = []; for (let i = 0; i < 12; i++) RES[e].push({ x: 60 + (i % 6) * 38 + (ie % 2) * 0, y: 120 + ie * 85 + Math.floor(i / 6) * 36 }); });
+$('cnt').innerHTML = ORDRE.map(e => `<i style="background:${EL[e].c}"></i><span>${EL[e].nom} (${e})</span>
+  <button type="button" class="ghost" data-e="${e}" data-d="-1" aria-label="Enlever un atome ${e}">−</button><output id="n-${e}">0</output>
+  <button type="button" data-e="${e}" data-d="1" aria-label="Ajouter un atome ${e}">+</button>`).join('');
+$('cnt').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const e = b.dataset.e; M2.n[e] = Math.max(0, Math.min(12, M2.n[e] + +b.dataset.d)); $('n-' + e).textContent = M2.n[e]; M2.t = -1; $('c-res').hidden = true;
+}));
+function nouvelleCible() {
+  let k; do k = Exo.pick(LISTE); while (k === M2.key);
+  M2.key = k; ORDRE.forEach(e => { M2.n[e] = 0; $('n-' + e).textContent = 0; }); M2.t = -1; $('c-res').hidden = true;
+  $('cible').innerHTML = `<div class="formule">${subHtml(MOL[k].f)}</div><div style="text-align:center">${MOL[k].nom}</div>`;
+  $('msg').innerHTML = 'Lis la formule : chaque symbole est un atome, le chiffre en indice donne leur nombre (pas de chiffre = 1 atome). Prends les bons atomes, puis clique sur <strong>Vérifier</strong>.';
+}
+$('c-new').addEventListener('click', nouvelleCible);
+$('c-verif').addEventListener('click', () => {
+  const c = compo(M2.key), r = $('c-res'); r.hidden = false;
+  const err = ORDRE.filter(e => (c[e] || 0) !== M2.n[e]);
+  if (!err.length) {
+    r.className = 'res ok'; r.innerHTML = `<strong>Bravo !</strong> ${subHtml(MOL[M2.key].f)} contient ${ORDRE.filter(e => c[e]).map(e => `${c[e]} atome${c[e] > 1 ? 's' : ''} ${e}`).join(', ')}. Regarde les atomes s’assembler.`;
+    M2.t = 0; M2.ang = 0;
+  } else {
+    r.className = 'res ko';
+    r.innerHTML = '<strong>Pas encore.</strong> ' + err.map(e => { const want = c[e] || 0; return M2.n[e] > want ? `Trop d’atomes ${e}.` : `Il manque des atomes ${e}.`; }).join(' ') + ' Relis les indices de la formule.';
+  }
+});
+function draw2(dt) {
+  const ink = css('--text'), mut = css('--muted');
+  ctx.strokeStyle = css('--border'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(30, 80, 270, 360, 12); ctx.stroke();
+  ctx.fillStyle = mut; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Réserve d’atomes', 40, 100);
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Ta molécule', 580, 100);
+  ctx.fillStyle = ink; ctx.font = '700 28px system-ui, sans-serif'; ctx.fillText('Cible : ' + subTxt(MOL[M2.key].f), W / 2, 48);
+  // atomes choisis : affichés dans la zone de droite ; non choisis : en réserve (pâles)
+  const m = MOL[M2.key], k = 52;
+  let target = null;
+  if (M2.t >= 0) { M2.t = Math.min(1, M2.t + dt / 1.4); if (M2.t >= 1) M2.ang += dt * .7; target = project(m, M2.ang, .35, k, 580, 270); }
+  const used = { C: 0, H: 0, O: 0, N: 0 };
+  ORDRE.forEach(e => RES[e].forEach((p, i) => { if (i >= M2.n[e]) sphere(p.x, p.y, 12, e, .35); }));
+  // positions « en vrac » dans la zone de droite
+  const vrac = [];
+  ORDRE.forEach(e => { for (let i = 0; i < M2.n[e]; i++) { const j = vrac.length; vrac.push({ e, x: 430 + (j % 6) * 52, y: 170 + Math.floor(j / 6) * 52 + (j % 2) * 12 }); } });
+  if (target) {
+    const ease = M2.t < .5 ? 2 * M2.t * M2.t : 1 - Math.pow(-2 * M2.t + 2, 2) / 2;
+    const pts = target.map(tp => { const src = vrac.filter(v => v.e === tp.e)[used[tp.e]++]; return { e: tp.e, x: src.x + (tp.x - src.x) * ease, y: src.y + (tp.y - src.y) * ease, z: tp.z }; });
+    if (M2.t >= 1) drawMol(m, pts, k, false, false);
+    else pts.sort((a, b) => a.z - b.z).forEach(p => sphere(p.x, p.y, EL[p.e].r * k * (.42 + .58 * ease), p.e));
+  } else vrac.forEach(p => sphere(p.x, p.y, EL[p.e].r * 26, p.e));
+  legende(180, 462);
+}
+/* ================= 3. physique ou chimique ================= */
+const SCEN = [
+  { id: 'fusion', nom: '🧊 Fusion de la glace', type: 'physique', av: [['H2O', 12, 'solide']], ap: [['H2O', 12, 'liquide']],
+    d: 'Un glaçon fond : il passe de l’état solide à l’état liquide.', e: 'C’est un <strong>changement d’état</strong> : les molécules d’eau H<sub>2</sub>O restent les mêmes, elles deviennent simplement désordonnées. Transformation <strong>physique</strong>.' },
+  { id: 'ebul', nom: '♨️ Ébullition de l’eau', type: 'physique', av: [['H2O', 10, 'liquide']], ap: [['H2O', 10, 'gaz']],
+    d: 'De l’eau bout dans une casserole : elle se transforme en vapeur d’eau.', e: 'Les molécules H<sub>2</sub>O s’éloignent les unes des autres mais ne changent pas : c’est un <strong>changement d’état</strong>, une transformation <strong>physique</strong>.' },
+  { id: 'air', nom: '💨 Compression de l’air', type: 'physique', av: [['N2', 8, 'gaz'], ['O2', 2, 'gaz']], ap: [['N2', 8, 'gazC'], ['O2', 2, 'gazC']],
+    d: 'On pousse le piston d’une seringue bouchée remplie d’air.', e: 'Les molécules de diazote et de dioxygène se rapprochent, mais restent les mêmes : transformation <strong>physique</strong>. Le volume diminue, la masse ne change pas.' },
+  { id: 'carbone', nom: '🔥 Combustion du carbone', type: 'chimique', av: [['C', 4, 'solide'], ['O2', 4, 'gaz']], ap: [['CO2', 4, 'gaz']],
+    d: 'Du charbon (carbone) brûle dans le dioxygène.', e: 'Les molécules de dioxygène se cassent, les atomes se <strong>réarrangent</strong> : il se forme du dioxyde de carbone CO<sub>2</sub>, une nouvelle espèce. Transformation <strong>chimique</strong> : C + O<sub>2</sub> → CO<sub>2</sub>.' },
+  { id: 'methane', nom: '🔥 Combustion du méthane', type: 'chimique', av: [['CH4', 2, 'gaz'], ['O2', 4, 'gaz']], ap: [['CO2', 2, 'gaz'], ['H2O', 4, 'gaz']],
+    d: 'Le gaz de la cuisinière (méthane) brûle dans l’air.', e: 'Les atomes des molécules de méthane et de dioxygène se réarrangent en dioxyde de carbone et en eau : transformation <strong>chimique</strong>. CH<sub>4</sub> + 2 O<sub>2</sub> → CO<sub>2</sub> + 2 H<sub>2</sub>O.' },
+  { id: 'synth', nom: '💥 Synthèse de l’eau', type: 'chimique', av: [['H2', 6, 'gaz'], ['O2', 3, 'gaz']], ap: [['H2O', 6, 'gaz']],
+    d: 'Une étincelle dans un mélange de dihydrogène et de dioxygène : une petite explosion.', e: 'Les molécules H<sub>2</sub> et O<sub>2</sub> disparaissent, des molécules d’eau H<sub>2</sub>O apparaissent : transformation <strong>chimique</strong>. 2 H<sub>2</sub> + O<sub>2</sub> → 2 H<sub>2</sub>O.' },
+  { id: 'electro', nom: '⚡ Électrolyse de l’eau', type: 'chimique', av: [['H2O', 6, 'liquide']], ap: [['H2', 6, 'gaz'], ['O2', 3, 'gaz']],
+    d: 'Le courant électrique traverse de l’eau : des bulles de gaz se forment.', e: 'Les molécules d’eau sont cassées : il se forme du dihydrogène et du dioxygène, de nouvelles espèces. Transformation <strong>chimique</strong>. 2 H<sub>2</sub>O → 2 H<sub>2</sub> + O<sub>2</sub>.' }
+];
+const BOX = { x: 30, y: 40, w: 500, h: 400 }, KB = 16;
+const M3 = { s: 0, t: 0, dir: 0, atoms: [], molsAv: [], molsAp: [], time: 0 };
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function placer(liste, R) {
+  // liste : [[key, n, etat]] -> instances {key, x, y, ang, etat}
+  const out = [], pts = [];
+  liste.forEach(([key, n, etat]) => {
+    if (etat === 'solide') {
+      const cols = Math.ceil(Math.sqrt(n * 2)), dx = key === 'C' ? 32 : 46;
+      const rows = Math.ceil(n / cols), x0 = BOX.x + BOX.w / 2 - (cols - 1) * dx / 2, y0 = BOX.y + BOX.h - 40 - (rows - 1) * dx;
+      for (let i = 0; i < n; i++) { const p = { key, etat, x: x0 + (i % cols) * dx, y: y0 + Math.floor(i / cols) * dx, ang: 0 }; out.push(p); pts.push(p); }
+      return;
+    }
+    for (let i = 0; i < n; i++) {
+      let p, ok = false, tries = 0;
+      const zone = etat === 'liquide' ? [BOX.x + 40, BOX.y + BOX.h * .45, BOX.w - 80, BOX.h * .55 - 35]
+        : etat === 'gazC' ? [BOX.x + 30, BOX.y + 30, BOX.w * .42 - 40, BOX.h - 60] : [BOX.x + 35, BOX.y + 35, BOX.w - 70, BOX.h - 70];
+      const dmin = etat === 'liquide' ? 42 : etat === 'gazC' ? 40 : 70;
+      while (!ok && tries++ < 400) {
+        p = { key, etat, x: zone[0] + R() * zone[2], y: zone[1] + R() * zone[3], ang: R() * 6.28 };
+        ok = pts.every(q => Math.hypot(q.x - p.x, q.y - p.y) > dmin * (tries > 300 ? .7 : 1));
+      }
+      out.push(p); pts.push(p);
+    }
+  });
+  return out;
+}
+function atomesDe(inst) { return project(MOL[inst.key], inst.ang, 1.2, KB, inst.x, inst.y).map(a => ({ e: a.e, x: a.x, y: a.y, z: a.z })); }
+function prepScen() {
+  const S = SCEN[M3.s], R = rng(7 + M3.s * 31);
+  M3.molsAv = placer(S.av, R); M3.molsAp = placer(S.ap, R);
+  const av = [], ap = [];
+  M3.molsAv.forEach((m, i) => atomesDe(m).forEach(a => av.push({ ...a, g: i })));
+  M3.molsAp.forEach((m, i) => atomesDe(m).forEach(a => ap.push({ ...a, g: i })));
+  // association atome avant -> atome après
+  M3.atoms = [];
+  if (S.type === 'physique') av.forEach((a, i) => M3.atoms.push({ e: a.e, a, b: ap[i] }));
+  else {
+    const libre = av.map(() => true);
+    ap.forEach(b => {
+      let best = -1, bd = 1e9;
+      av.forEach((a, i) => { if (libre[i] && a.e === b.e) { const d = Math.hypot(a.x - b.x, a.y - b.y); if (d < bd) { bd = d; best = i; } } });
+      libre[best] = false; M3.atoms.push({ e: b.e, a: av[best], b });
+    });
+  }
+  M3.t = 0; M3.dir = 0; M3.rep = null; $('t-res').hidden = true;
+  ['r-phys', 'r-chim'].forEach(id => $(id).setAttribute('aria-pressed', false));
+  $('t-desc').innerHTML = S.d;
+  $('msg').innerHTML = 'Clique sur <strong>Transformer</strong> et observe les atomes : les molécules restent-elles les mêmes ?';
+  compter();
+}
+function cnt(liste) { const c = {}; liste.forEach(([k, n]) => Object.entries(compo(k)).forEach(([e, v]) => c[e] = (c[e] || 0) + v * n)); return c; }
+function compter() {
+  const S = SCEN[M3.s], fini = M3.t >= 1, ca = cnt(S.av), cb = cnt(S.ap);
+  const molTxt = l => l.map(([k, n]) => `${n} ${subHtml(MOL[k].f)}`).join(' + ');
+  $('t-cnt').innerHTML = `Avant : <b>${molTxt(S.av)}</b><br>Après : <b>${fini ? molTxt(S.ap) : '?'}</b>
+    <table class="t" style="margin-top:6px"><tr><th>Atomes</th><th>avant</th><th>après</th></tr>
+    ${ORDRE.filter(e => ca[e]).map(e => `<tr><td>${e} (${EL[e].nom})</td><td>${ca[e]}</td><td>${fini ? cb[e] : '?'}</td></tr>`).join('')}</table>
+    ${fini ? '<span style="color:var(--muted)">Le nombre d’atomes de chaque sorte est le même avant et après : les atomes se conservent.</span>' : ''}`;
+}
+$('scen').innerHTML = SCEN.map((s, i) => `<option value="${i}">${s.nom}</option>`).join('');
+$('scen').addEventListener('change', () => { M3.s = +$('scen').value; prepScen(); });
+$('t-go').addEventListener('click', () => { M3.dir = 1; });
+$('t-back').addEventListener('click', () => { M3.dir = -1; });
+function repondre(rep) {
+  const S = SCEN[M3.s], r = $('t-res'), ok = rep === S.type; r.hidden = false; M3.rep = rep;
+  $('r-phys').setAttribute('aria-pressed', rep === 'physique'); $('r-chim').setAttribute('aria-pressed', rep === 'chimique');
+  r.className = 'res ' + (ok ? 'ok' : 'ko');
+  r.innerHTML = (ok ? '<strong>Oui !</strong> ' : '<strong>Non.</strong> ') + S.e + (M3.t < 1 ? ' Clique sur Transformer pour le voir.' : '');
+}
+$('r-phys').addEventListener('click', () => repondre('physique'));
+$('r-chim').addEventListener('click', () => repondre('chimique'));
+function draw3(dt) {
+  const S = SCEN[M3.s], ink = css('--text'), mut = css('--muted');
+  if (M3.dir) { M3.t = Math.max(0, Math.min(1, M3.t + M3.dir * dt / 2.2)); if (M3.t === 1 || M3.t === 0) { M3.dir = 0; compter(); if (M3.t === 1 && M3.rep) repondre(M3.rep); $('msg').innerHTML = M3.t === 1 ? 'Compare <strong>avant</strong> et <strong>après</strong> : les molécules sont-elles les mêmes ? Compte les atomes de chaque sorte dans le tableau.' : 'Retour à l’état initial.'; } }
+  M3.time += dt;
+  const t = M3.t, e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  // boîte (et piston pour la seringue)
+  const px = S.id === 'air' ? BOX.x + BOX.w - (BOX.w * .55) * e : BOX.x + BOX.w;
+  ctx.strokeStyle = mut; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(BOX.x + BOX.w, BOX.y); ctx.lineTo(BOX.x, BOX.y); ctx.lineTo(BOX.x, BOX.y + BOX.h); ctx.lineTo(BOX.x + BOX.w, BOX.y + BOX.h); ctx.stroke();
+  if (S.id === 'air') { ctx.fillStyle = css('--border'); ctx.fillRect(px, BOX.y + 2, 10, BOX.h - 4); ctx.fillRect(px + 10, BOX.y + BOX.h / 2 - 6, BOX.x + BOX.w + 60 - px, 12); }
+  else { ctx.beginPath(); ctx.moveTo(BOX.x + BOX.w, BOX.y); ctx.lineTo(BOX.x + BOX.w, BOX.y + BOX.h); ctx.stroke(); }
+  // vibration (seulement au repos)
+  const repos = M3.dir === 0 && (t === 0 || t === 1), mols = t === 1 ? M3.molsAp : M3.molsAv;
+  const amp = et => et === 'solide' ? 1.2 : et === 'liquide' ? 2.5 : 3.5;
+  const pts = M3.atoms.map(A => {
+    const src = t === 1 ? A.b : A.a;
+    let x = A.a.x + (A.b.x - A.a.x) * e, y = A.a.y + (A.b.y - A.a.y) * e;
+    if (repos) { const g = src.g, m = mols[g]; x += Math.sin(M3.time * 5 + g * 1.7) * amp(m.etat); y += Math.cos(M3.time * 4.3 + g * 2.3) * amp(m.etat); }
+    return { e: A.e, x, y, z: src.z };
+  });
+  // liaisons à l'arrivée et au départ (modèle compact : pas de liaisons visibles)
+  pts.sort((a, b) => a.z - b.z).forEach(p => sphere(p.x, p.y, EL[p.e].r * KB, p.e));
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(t === 0 ? 'Avant' : t === 1 ? 'Après' : 'Transformation en cours…', BOX.x, BOX.y - 14);
+  // légende à droite
+  ctx.textAlign = 'left'; ctx.font = '13px system-ui, sans-serif';
+  const espec = [...new Set([...S.av, ...S.ap].map(x => x[0]))];
+  ctx.fillStyle = mut; ctx.fillText('Espèces :', 580, 70);
+  espec.forEach((k, i) => {
+    const m = MOL[k], y = 115 + i * 72;
+    drawMol(m, project(m, .5, 1.2, KB, 610, y), KB, false, false);
+    ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.fillText(subTxt(m.f), 650, y - 2);
+    ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText(m.nom, 650, y + 15);
+  });
+  ORDRE.forEach((el, i) => { sphere(590 + (i % 2) * 110, 410 + Math.floor(i / 2) * 26, 8, el); ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText(`${el} ${EL[el].nom}`, 603 + (i % 2) * 110, 414 + Math.floor(i / 2) * 26); });
+}
+/* ---------- interface ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['modeles', 'construire', 'transfo'].forEach(m => $('p-' + m).hidden = mode !== m);
+  if (mode === 'modeles') compo1(); else if (mode === 'construire') nouvelleCible(); else prepScen();
+}));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  if (mode === 'modeles') draw1(dt); else if (mode === 'construire') draw2(dt); else draw3(dt);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+resize(); compo1();
+window.__MF = { SCEN, cnt };
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, irnd, shuffle, etape, texte } = Exo;
+const NOMS = { C: 'carbone', H: 'hydrogène', O: 'oxygène', N: 'azote', S: 'soufre', Cl: 'chlore' };
+const F = [['l’eau', 'H2O'], ['le dioxyde de carbone', 'CO2'], ['le méthane', 'CH4'], ['le propane', 'C3H8'], ['le butane', 'C4H10'], ['le glucose', 'C6H12O6'],
+  ['l’éthanol', 'C2H6O'], ['le saccharose (sucre)', 'C12H22O11'], ['la caféine', 'C8H10N4O2'], ['l’ammoniac', 'NH3'], ['l’acide acétique (vinaigre)', 'C2H4O2'], ['l’aspirine', 'C9H8O4'], ['la vitamine C', 'C6H8O6']];
+const parse = f => { const c = {}; f.replace(/([A-Z][a-z]?)(\d*)/g, (_, e, n) => { c[e] = (c[e] || 0) + (n ? +n : 1); }); return c; };
+const sub = s => s.replace(/(\d+)/g, '<sub>$1</sub>');
+const build = c => Object.entries(c).map(([e, n]) => e + (n > 1 ? n : '')).join('');
+const RAPPEL = 'Dans une formule chimique, chaque symbole représente un atome ; le nombre écrit en indice, à droite du symbole, donne le nombre de ces atomes (pas d’indice = 1 atome). Un nombre devant la formule (coefficient) donne le nombre de molécules.';
+Exo.monter('exo-mf', [
+  { id: 'lire', label: 'Lire une formule', rappel: RAPPEL, gen() {
+    const [nom, f] = pick(F), c = parse(f), els = Object.keys(c), e1 = pick(els), e2 = pick(els.filter(e => e !== e1)), tot = Object.values(c).reduce((a, b) => a + b, 0);
+    return {
+      enonce: `<p>La formule de ${nom} est <strong>${sub(f)}</strong>.</p>`,
+      questions: [
+        { label: `1. Combien d’atomes de ${NOMS[e1]} contient une molécule ?`, rep: c[e1], entier: true },
+        { label: `2. Combien d’atomes de ${NOMS[e2]} contient une molécule ?`, rep: c[e2], entier: true },
+        { label: '3. Combien d’atomes au total ?', rep: tot, entier: true },
+        { label: '4. Combien de sortes d’atomes différentes ?', rep: els.length, entier: true }
+      ],
+      correction: texte('1.', `${e1} est suivi de l’indice ${c[e1] > 1 ? c[e1] : '1 (non écrit)'} : <strong>${c[e1]}</strong> atome${c[e1] > 1 ? 's' : ''} de ${NOMS[e1]}.`) +
+        texte('2.', `${e2} : <strong>${c[e2]}</strong> atome${c[e2] > 1 ? 's' : ''} de ${NOMS[e2]}.`) +
+        texte('3.', `${els.map(e => c[e]).join(' + ')} = <strong>${tot}</strong> atomes.`) +
+        texte('4.', `${els.map(e => NOMS[e]).join(', ')} : <strong>${els.length}</strong> sortes d’atomes.`)
+    };
+  } },
+  { id: 'ecrire', label: 'Écrire la formule', rappel: RAPPEL, gen() {
+    const [nom, f] = pick(F.filter(x => Object.keys(parse(x[1])).length >= 2)), c = parse(f), els = Object.keys(c);
+    const faux = new Set();
+    const swap = { ...c }; if (els.length >= 2) { const [a, b] = els; const v = swap[a]; swap[a] = swap[b]; swap[b] = v; }
+    faux.add(build(swap));
+    const plus = { ...c }; plus[els[0]] += 1; faux.add(build(plus));
+    faux.add(els.map(e => (c[e] > 1 ? c[e] : '') + e).join(''));   // indices devant
+    const opts = shuffle([f, ...[...faux].filter(x => x !== f).slice(0, 3)]);
+    return {
+      enonce: `<p>Une molécule de ${nom} est formée de ${els.map(e => `<strong>${c[e]}</strong> atome${c[e] > 1 ? 's' : ''} de ${NOMS[e]}`).join(', ')}.</p>`,
+      questions: [{ label: '1. Quelle est sa formule ?', choix: opts.map(sub), rep: opts.indexOf(f) }],
+      correction: texte('1.', `On écrit chaque symbole suivi de son nombre en indice (rien si 1) : <strong>${sub(f)}</strong>. Attention : les nombres s’écrivent en indice, à droite du symbole.`)
+    };
+  } },
+  { id: 'pc', label: 'Physique ou chimique ?', gen() {
+    const POOL = [
+      ['Le beurre fond dans la poêle.', 0, 'changement d’état (fusion)'], ['Le bois brûle dans la cheminée.', 1, 'combustion : il se forme du dioxyde de carbone et de l’eau'],
+      ['Un clou en fer rouille sous la pluie.', 1, 'il se forme une nouvelle espèce, la rouille'], ['Le sel se dissout dans l’eau.', 0, 'dissolution : un mélange, les espèces restent les mêmes'],
+      ['L’eau d’une flaque s’évapore.', 0, 'changement d’état (vaporisation)'], ['Un œuf cuit dans l’eau bouillante.', 1, 'les molécules de l’œuf sont transformées'],
+      ['Le vinaigre fait mousser le calcaire.', 1, 'il se forme un gaz nouveau, le dioxyde de carbone'], ['De la vapeur se condense sur une vitre froide.', 0, 'changement d’état (liquéfaction)'],
+      ['On mélange du sable et de l’eau.', 0, 'simple mélange'], ['Une bougie brûle.', 1, 'combustion de la paraffine'], ['Le lait tourne et devient aigre.', 1, 'de nouvelles espèces se forment'],
+      ['On comprime l’air dans une seringue.', 0, 'les molécules se rapprochent, elles ne changent pas'], ['L’eau se transforme en glace au congélateur.', 0, 'changement d’état (solidification)']
+    ];
+    const qs = shuffle(POOL).slice(0, 4);
+    return {
+      enonce: '<p>Pour chaque transformation, dis si elle est physique ou chimique.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p[0]}`, choix: ['Physique', 'Chimique'], rep: p[1] })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, `<strong>${p[1] ? 'Chimique' : 'Physique'}</strong> : ${p[2]}.`)).join('')
+    };
+  } },
+  { id: 'cons', label: 'Conservation des atomes', rappel: RAPPEL + ' Lors d’une transformation chimique, les atomes se conservent : on en retrouve autant de chaque sorte avant et après.', gen() {
+    const R = pick([
+      { r: [['CH4', 1], ['O2', 2]], p: [['CO2', 1], ['H2O', 2]], nom: 'la combustion du méthane' },
+      { r: [['H2', 2], ['O2', 1]], p: [['H2O', 2]], nom: 'la synthèse de l’eau' },
+      { r: [['C', 1], ['O2', 1]], p: [['CO2', 1]], nom: 'la combustion du carbone' },
+      { r: [['C3H8', 1], ['O2', 5]], p: [['CO2', 3], ['H2O', 4]], nom: 'la combustion du propane' },
+      { r: [['C4H10', 2], ['O2', 13]], p: [['CO2', 8], ['H2O', 10]], nom: 'la combustion du butane' }
+    ]);
+    const n = irnd(2, 4), mul = l => l.map(([f, k]) => [f, k * n]);
+    const r = mul(R.r), p = mul(R.p), tot = l => { const c = {}; l.forEach(([f, k]) => Object.entries(parse(f)).forEach(([e, v]) => c[e] = (c[e] || 0) + v * k)); return c; };
+    const cr = tot(r), cp = tot(p), eq = l => l.map(([f, k]) => `${k} ${sub(f)}`).join(' + ');
+    const e1 = pick(Object.keys(cr)), prod = pick(p);
+    return {
+      enonce: `<p>Lors de ${R.nom}, on fait réagir <strong>${eq(r)}</strong> et il se forme ${eq(p)}.</p>`,
+      questions: [
+        { label: `1. Combien d’atomes ${e1} y a-t-il dans les réactifs (avant) ?`, rep: cr[e1], entier: true },
+        { label: `2. Combien d’atomes ${e1} y a-t-il dans les produits (après) ?`, rep: cp[e1], entier: true },
+        { label: '3. Combien d’atomes au total y a-t-il avant la transformation ?', rep: Object.values(cr).reduce((a, b) => a + b, 0), entier: true },
+        { label: `4. Combien d’atomes O sont contenus dans les ${prod[1]} molécules de ${sub(prod[0])} formées ?`, rep: (parse(prod[0]).O || 0) * prod[1], entier: true }
+      ],
+      correction: texte('1.', r.filter(([f]) => parse(f)[e1]).map(([f, k]) => `${k} × ${parse(f)[e1]} (${sub(f)})`).join(' + ') + ` = <strong>${cr[e1]}</strong> atomes ${e1}.`) +
+        texte('2.', p.filter(([f]) => parse(f)[e1]).map(([f, k]) => `${k} × ${parse(f)[e1]} (${sub(f)})`).join(' + ') + ` = <strong>${cp[e1]}</strong> atomes ${e1} : autant qu’avant, les atomes se conservent.`) +
+        texte('3.', Object.entries(cr).map(([e, v]) => `${v} ${e}`).join(' + ') + ` = <strong>${Object.values(cr).reduce((a, b) => a + b, 0)}</strong> atomes.`) +
+        texte('4.', `${prod[1]} × ${parse(prod[0]).O || 0} = <strong>${(parse(prod[0]).O || 0) * prod[1]}</strong> atomes O.`)
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Une molécule est…', c: ['un assemblage d’atomes liés entre eux', 'un très petit grain de matière indivisible', 'un mélange de plusieurs corps'], e: 'Une molécule est un <strong>assemblage d’atomes</strong>.' },
+      { q: 'Dans le modèle moléculaire, l’atome d’oxygène est représenté en…', c: ['rouge', 'noir', 'blanc'], e: 'Convention : O <strong>rouge</strong>, C noir, H blanc, N bleu.' },
+      { q: 'Dans le modèle moléculaire, l’atome de carbone est représenté en…', c: ['noir', 'rouge', 'bleu'], e: 'C est représenté en <strong>noir</strong>.' },
+      { q: 'La formule 2 H₂O représente…', c: ['2 molécules d’eau', '1 molécule de 4 atomes H et 2 atomes O', '2 atomes d’eau'], e: 'Le 2 devant la formule compte les molécules : <strong>2 molécules d’eau</strong>.' },
+      { q: 'Lors d’un changement d’état, les molécules…', c: ['restent les mêmes', 'sont cassées', 'changent de formule'], e: 'Changement d’état = transformation physique : les molécules <strong>restent les mêmes</strong>.' },
+      { q: 'Lors d’une transformation chimique…', c: ['les atomes se réarrangent pour former de nouvelles molécules', 'des atomes disparaissent', 'les molécules ne changent pas'], e: 'Les atomes se <strong>réarrangent</strong> ; ils se conservent, rien ne disparaît.' },
+      { q: 'La formule O₂ est celle…', c: ['du dioxygène', 'de l’eau', 'du dioxyde de carbone'], e: 'O₂ : 2 atomes d’oxygène, c’est le <strong>dioxygène</strong>.' },
+      { q: 'Au cours d’une transformation chimique, la masse totale…', c: ['se conserve', 'augmente toujours', 'diminue toujours'], e: 'Les atomes se conservent, donc la <strong>masse se conserve</strong>.' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return {
+      enonce: '<p>Choisis la bonne réponse à chaque question.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('')
+    };
+  } }
+]);
+})();
+</script>
+</body>
+</html>

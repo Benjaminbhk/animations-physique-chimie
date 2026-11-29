@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les changements d'état</title>
+<meta name="description" content="Simulation interactive : chauffer ou refroidir de l'eau pure, de l'eau salée, du cyclohexane ou de l'acide stéarique, tracer la courbe de température (palier pour un corps pur, pas de palier pour un mélange), puis voir que la masse se conserve et que le volume change quand l'eau gèle (physique-chimie, Quatrième).">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#7a3fd0; --accent-soft:#efe7fd; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#b48cff; --accent-soft:#2a2042; --accent-ink:#14111f;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#b48cff; --accent-soft:#2a2042; --accent-ink:#14111f;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.row label{font-weight:600;font-size:.92rem;min-width:8.5em}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:2.5ch;text-align:right}
+.eq{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.5rem .7rem;font-size:.95rem}
+.eq b{display:block;font-size:1.08rem;margin-top:.15rem}
+table.cnt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.cnt th,table.cnt td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:center}
+table.cnt th:first-child,table.cnt td:first-child{text-align:left}
+table.cnt td.same{color:#1f8a52;font-weight:700}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tube{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.tube i{flex:none;width:18px;height:40px;border:2px solid var(--glass);border-top:none;border-radius:0 0 9px 9px;background:var(--glass-fill);transition:background .6s}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+select{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:38px}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:left}
+[hidden]{display:none!important}
+
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+table.t{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.22rem .35rem;text-align:left}
+.chg{display:inline-block;font-weight:700;color:var(--accent)}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Les changements d'état</h1>
+    <a href="../quatrieme/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Chauffe ou refroidis un corps et regarde sa température au cours du temps : un <strong>corps pur</strong> change d'état
+    à <strong>température constante</strong> (un palier), un <strong>mélange</strong> non. Puis fais geler de l'eau sur une balance :
+    la <strong>masse se conserve</strong>, mais le <strong>volume change</strong>.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation des changements d'état">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="courbe" aria-pressed="true">🌡️ Chauffer et refroidir</button>
+      <button type="button" class="seg" data-mode="masse" aria-pressed="false">⚖️ Masse et volume</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Tube à essai avec thermomètre, modèle particulaire et courbe de température"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div id="p-courbe">
+          <h3>1. Choisir le corps</h3>
+          <div class="grid2" id="subs" role="group" aria-label="Corps étudié"></div>
+          <h3 style="margin-top:12px">2. Expérience</h3>
+          <div class="grid3">
+            <button id="chauffer" type="button">🔥 Chauffer</button>
+            <button id="refroidir" type="button">❄️ Refroidir</button>
+            <button id="pause" class="ghost" type="button">⏸ Pause</button>
+          </div>
+          <div class="row"><label for="vit" style="min-width:5em">Vitesse</label><input id="vit" type="range" min="1" max="6" step="1" value="2"><output id="vit-out" for="vit">×2</output></div>
+          <div class="row"><button id="reset" class="ghost" type="button">↺ Réinitialiser la courbe</button></div>
+          <div class="info" id="etat" style="margin-top:10px"></div>
+          <div class="info" id="donnees" style="margin-top:10px"></div>
+        </div>
+        <div id="p-masse" hidden>
+          <h3>1. Masse d'eau</h3>
+          <div class="row"><label for="me" style="min-width:5em">Masse</label><input id="me" type="range" min="50" max="200" step="10" value="100"><output id="me-out" for="me" style="min-width:6ch"></output></div>
+          <h3 style="margin-top:12px">2. Changer d'état</h3>
+          <div class="grid2">
+            <button id="geler" type="button">❄️ Congeler</button>
+            <button id="fondre" type="button">🔥 Faire fondre</button>
+          </div>
+          <div class="info" id="minfo" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Les noms des changements d'état</h3>solide → liquide : <strong>fusion</strong> · liquide → solide : <strong>solidification</strong> · liquide → gaz : <strong>vaporisation</strong> (ébullition ou évaporation) · gaz → liquide : <strong>liquéfaction</strong>.</div>
+      <div><h3>Corps pur ou mélange ?</h3>Pendant un changement d'état, la température d'un <strong>corps pur</strong> reste constante : la courbe présente un <strong>palier</strong>. Sa valeur permet d'identifier le corps (eau : 0 °C et 100 °C). Un <strong>mélange</strong> ne présente pas de palier.</div>
+      <div><h3>Masse et volume</h3>Lors d'un changement d'état, les particules ne sont ni créées ni détruites : la <strong>masse se conserve</strong>. Leur arrangement change, donc le <strong>volume change</strong> : 100 g d'eau liquide occupent 100 mL, 100 g de glace 109 mL.</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des petits exercices avec des valeurs tirées au hasard.</p>
+    <div id="exo-ce"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Valeurs sous la pression atmosphérique normale, arrondies.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const f = (x, d) => x.toFixed(d).replace('.', ',').replace('-', '−');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'courbe';
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+/* ---------- corps étudiés (valeurs par gramme) ---------- */
+const SUB = [
+  { nom: 'Eau pure', pur: true, Tmin: -20, Tmax: 120, cs: 2.1, cl: 4.18, cg: 2.0,
+    tr: [{ Ta: 0, Tb: 0, L: 334 }, { Ta: 100, Tb: 100, L: 2260 }],
+    sol: '#e4f3ff', liq: 'rgba(110,170,235,.5)', part: '#2f7fd6' },
+  { nom: 'Eau salée', pur: false, Tmin: -20, Tmax: 120, cs: 2.0, cl: 3.9, cg: 2.0,
+    tr: [{ Ta: -9, Tb: -2, L: 300 }, { Ta: 101, Tb: 105, L: 2200 }],
+    sol: '#eaf1f6', liq: 'rgba(120,175,225,.5)', part: '#2f7fd6', ions: true },
+  { nom: 'Cyclohexane', pur: true, Tmin: -20, Tmax: 100, cs: 1.8, cl: 1.85, cg: 1.3,
+    tr: [{ Ta: 6.5, Tb: 6.5, L: 31.3 }, { Ta: 80.7, Tb: 80.7, L: 358 }],
+    sol: '#f1eefc', liq: 'rgba(200,195,235,.45)', part: '#7a5fc9' },
+  { nom: 'Acide stéarique', pur: true, Tmin: 20, Tmax: 100, cs: 1.6, cl: 2.3, cg: 2,
+    tr: [{ Ta: 69.3, Tb: 69.3, L: 199 }],
+    sol: '#f5f1e3', liq: 'rgba(240,220,150,.5)', part: '#c08f16' }
+];
+const PH = ['s', 'l', 'g'];
+function segments(S) {
+  const seg = []; let T = S.Tmin, ph = 0, Hc = 0;
+  const c = [S.cs, S.cl, S.cg];
+  S.tr.forEach((t, k) => {
+    seg.push({ heat: true, ph, T0: T, T1: t.Ta, H0: Hc, H1: Hc + c[ph] * (t.Ta - T) }); Hc += c[ph] * (t.Ta - T);
+    seg.push({ heat: false, k, from: ph, Ta: t.Ta, Tb: t.Tb, H0: Hc, H1: Hc + t.L }); Hc += t.L;
+    T = t.Tb; ph++;
+  });
+  seg.push({ heat: true, ph, T0: T, T1: S.Tmax, H0: Hc, H1: Hc + c[ph] * (S.Tmax - T) }); Hc += c[ph] * (S.Tmax - T);
+  return { seg, Hmax: Hc };
+}
+function etatDe(H) {
+  const s = M.seg.find(x => H <= x.H1 + 1e-9) || M.seg[M.seg.length - 1];
+  const fr = [0, 0, 0];
+  if (s.heat) { fr[s.ph] = 1; return { T: s.T0 + (s.T1 - s.T0) * (H - s.H0) / Math.max(1e-9, s.H1 - s.H0), fr, s }; }
+  const x = (H - s.H0) / (s.H1 - s.H0);
+  fr[s.from] = 1 - x; fr[s.from + 1] = x;
+  return { T: s.Ta + (s.Tb - s.Ta) * x, fr, s };
+}
+function HdeT(T) {
+  const s = M.seg.find(x => x.heat && T >= x.T0 && T <= x.T1);
+  return s ? s.H0 + (s.H1 - s.H0) * (T - s.T0) / Math.max(1e-9, s.T1 - s.T0) : 0;
+}
+const MASSE = 10, DUREE = 600;    // 10 g, une montée complète dure 10 min
+const C = { i: 0, H: 0, t: 0, dir: 0, run: false, pts: [], vus: new Set(), key: '' };
+let M = segments(SUB[0]);
+function choisir(i) {
+  C.i = i; M = segments(SUB[i]); C.P = MASSE * M.Hmax / DUREE;
+  reset();
+  const S = SUB[i];
+  $('donnees').innerHTML = `<b>${S.nom}</b> ${S.pur ? '(corps pur)' : '(mélange : eau + sel)'}<br>` +
+    (S.pur ? `Fusion / solidification : ${f(S.tr[0].Ta, S.tr[0].Ta % 1 ? 1 : 0)} °C` + (S.tr[1] ? `<br>Ébullition / liquéfaction : ${f(S.tr[1].Ta, S.tr[1].Ta % 1 ? 1 : 0)} °C` : '<br>Ébullition : 361 °C (hors de l’expérience)')
+      : 'Pas de température de changement d’état fixe : la solidification commence vers −2 °C puis la température continue de baisser.');
+}
+function reset() {
+  C.t = 0; C.run = false; C.dir = 0; C.pts = []; C.vus = new Set();
+  C.H = HdeT(Math.max(20, SUB[C.i].Tmin)); C.key = '';
+  point(); majEtat(true);
+  $('pause').textContent = '⏸ Pause';
+}
+function point() { const e = etatDe(C.H); C.pts.push({ t: C.t, T: e.T }); if (!e.s.heat) C.vus.add(e.s.k); }
+const NOMS = { s: 'solide', l: 'liquide', g: 'gazeux' };
+function changement(e) {
+  if (e.s.heat) return null;
+  const up = C.dir >= 0;
+  return e.s.from === 0 ? (up ? 'fusion' : 'solidification') : (up ? 'vaporisation (ébullition)' : 'liquéfaction');
+}
+function majEtat(force) {
+  const e = etatDe(C.H), S = SUB[C.i];
+  const parts = e.fr.map((x, j) => x > 0.001 ? `${NOMS[PH[j]]} ${Math.round(x * 100)} %` : null).filter(Boolean).join(' + ');
+  const ch = C.run ? changement(e) : null;
+  $('etat').innerHTML = `Température : <b>θ = ${f(e.T, 1)} °C</b><br>État : ${parts}<br>Temps : ${Math.floor(C.t / 60)} min ${String(Math.floor(C.t % 60)).padStart(2, '0')} s<br>` +
+    (ch ? `Changement d’état en cours : <span class="chg">${ch}</span>` : (C.run ? (C.dir > 0 ? 'Le corps s’échauffe.' : 'Le corps se refroidit.') : 'Expérience à l’arrêt.'));
+  const key = `${C.run}|${C.dir}|${e.s.heat ? 'h' + e.s.ph : 't' + e.s.k}`;
+  if (key === C.key && !force) return; C.key = key;
+  let m;
+  if (!C.run) m = `${S.nom} à ${f(e.T, 1)} °C. Clique sur <strong>Chauffer</strong> ou <strong>Refroidir</strong> et regarde la courbe θ = f(t) se tracer.`;
+  else if (e.s.heat) m = `Le corps est ${NOMS[PH[e.s.ph]]} : sa température ${C.dir > 0 ? 'monte' : 'descend'} régulièrement.`;
+  else if (S.pur) m = `<strong>${ch[0].toUpperCase() + ch.slice(1)}</strong> : le corps est à la fois ${NOMS[PH[e.s.from]]} et ${NOMS[PH[e.s.from + 1]]}. Tant que le changement d’état dure, la température reste <strong>constante à ${f(e.s.Ta, e.s.Ta % 1 ? 1 : 0)} °C</strong> : c’est le palier du corps pur.`;
+  else m = `<strong>${ch[0].toUpperCase() + ch.slice(1)}</strong> d’un mélange : la température <strong>continue de ${C.dir > 0 ? 'monter' : 'baisser'}</strong> pendant le changement d’état. Pas de palier : l’eau salée n’est pas un corps pur.`;
+  $('msg').innerHTML = m;
+}
+/* ---------- particules ---------- */
+const PB = { x: 20, y: 36, w: 250, h: 150 }, NP = 36;
+const P = Array.from({ length: NP }, (_, i) => {
+  const r = Math.floor(i / 6), c = i % 6;
+  const lx = PB.x + 62 + c * 22 + (r % 2) * 11, ly = PB.y + PB.h - 14 - r * 19;
+  return { lx, ly, x: lx, y: ly, vx: Math.random() - .5, vy: Math.random() - .5, ion: [8, 15, 23, 30].includes(i) };
+});
+function bougeParticules(dt, e) {
+  const nS = Math.round(e.fr[0] * NP), nL = Math.round(e.fr[1] * NP);
+  const agit = 0.4 + Math.max(0, (e.T - SUB[C.i].Tmin)) / 60;
+  P.forEach((p, i) => {
+    const st = i < nS && !(p.ion && SUB[C.i].ions) ? 's' : (i < nS + nL || (p.ion && SUB[C.i].ions && i < nS + nL + 6) ? 'l' : 'g');
+    p.st = st;
+    if (st === 's') {
+      p.x += (p.lx - p.x) * Math.min(1, dt * 5) + (Math.random() - .5) * agit * 1.2;
+      p.y += (p.ly - p.y) * Math.min(1, dt * 5) + (Math.random() - .5) * agit * 1.2;
+      return;
+    }
+    const v = st === 'l' ? 28 + agit * 6 : 120 + agit * 15;
+    const n = Math.hypot(p.vx, p.vy) || 1; p.vx = p.vx / n + (Math.random() - .5) * .4; p.vy = p.vy / n + (Math.random() - .5) * .4;
+    p.x += p.vx * v * dt; p.y += p.vy * v * dt;
+    const ymin = st === 'l' ? PB.y + PB.h * 0.45 : PB.y + 8, r = 7;
+    if (p.x < PB.x + r) { p.x = PB.x + r; p.vx = Math.abs(p.vx); }
+    if (p.x > PB.x + PB.w - r) { p.x = PB.x + PB.w - r; p.vx = -Math.abs(p.vx); }
+    if (p.y < ymin) { p.y = ymin; p.vy = Math.abs(p.vy); }
+    if (p.y > PB.y + PB.h - r) { p.y = PB.y + PB.h - r; p.vy = -Math.abs(p.vy); }
+  });
+}
+function dessineParticules() {
+  const S = SUB[C.i];
+  ctx.fillStyle = css('--surface'); ctx.strokeStyle = css('--border'); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(PB.x, PB.y, PB.w, PB.h, 10); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(PB.x, PB.y, PB.w, PB.h, 10); ctx.clip();
+  P.forEach(p => {
+    const col = p.ion && S.ions ? (p.lx % 2 ? '#2ea36b' : '#8f6bd6') : S.part;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, p.ion && S.ions ? 5.5 : 7.5, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(p.x - 2.4, p.y - 2.4, 2.4, 0, 7); ctx.fill();
+  });
+  ctx.restore();
+  ctx.fillStyle = css('--muted'); ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Modèle particulaire (zoom)' + (S.ions ? ' · ions du sel en vert/violet' : ''), PB.x, PB.y - 8);
+}
+/* ---------- tube ---------- */
+function dessineTube(e) {
+  const S = SUB[C.i], ink = css('--text');
+  const bx = 55, by = 300, bw = 180, bh = 158;            // bain
+  const tx = 145, ty = 222, tw = 46, tb = 440, hc = 112; // tube
+  // bain
+  const chaud = C.run && C.dir > 0, froid = C.run && C.dir < 0;
+  ctx.fillStyle = chaud ? 'rgba(235,120,70,.22)' : froid ? 'rgba(90,160,230,.25)' : 'rgba(160,185,215,.14)';
+  ctx.fillRect(bx + 2, by + 20, bw - 4, bh - 22);
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by); ctx.stroke();
+  if (froid) { ctx.fillStyle = 'rgba(225,240,255,.9)'; ctx.strokeStyle = 'rgba(90,140,200,.6)'; ctx.lineWidth = 1;
+    [[72, 350], [210, 372], [80, 420], [205, 430], [100, 445]].forEach(([x, y]) => { ctx.beginPath(); ctx.rect(x - 9, y - 9, 18, 18); ctx.fill(); ctx.stroke(); }); }
+  if (chaud) { const t = performance.now() / 1000; for (let k = 0; k < 5; k++) { const x = bx + 25 + k * 32, h = 22 + 6 * Math.sin(t * 9 + k * 2);
+    ctx.fillStyle = 'rgba(255,140,40,.9)'; ctx.beginPath(); ctx.moveTo(x - 8, by + bh + 22); ctx.quadraticCurveTo(x, by + bh + 22 - h * 1.4, x + 8, by + bh + 22); ctx.fill();
+    ctx.fillStyle = 'rgba(70,120,255,.85)'; ctx.beginPath(); ctx.moveTo(x - 4, by + bh + 22); ctx.quadraticCurveTo(x, by + bh + 22 - h * .5, x + 4, by + bh + 22); ctx.fill(); } }
+  ctx.fillStyle = css('--muted'); ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(chaud ? 'bain chauffé' : froid ? 'glace + sel' : 'bain', bx + bw - 6, by + bh - 8);
+  // contenu du tube
+  const hs = hc * e.fr[0], hl = hc * e.fr[1], ybot = tb - 2;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(tx - tw / 2 + 2, ty); ctx.lineTo(tx - tw / 2 + 2, tb - tw / 2); ctx.arc(tx, tb - tw / 2, tw / 2 - 2, Math.PI, 0, true); ctx.lineTo(tx + tw / 2 - 2, ty); ctx.clip();
+  ctx.fillStyle = S.sol; ctx.fillRect(tx - tw / 2, ybot - hs, tw, hs + 4);
+  if (hs > 2) { ctx.strokeStyle = 'rgba(120,150,190,.5)'; ctx.lineWidth = 1; for (let y = ybot - hs + 8; y < ybot; y += 12) { ctx.beginPath(); ctx.moveTo(tx - tw / 2, y); ctx.lineTo(tx + tw / 2, y - 6); ctx.stroke(); } }
+  ctx.fillStyle = S.liq; ctx.fillRect(tx - tw / 2, ybot - hs - hl, tw, hl);
+  if (!e.s.heat && e.s.from === 1 && C.run) {      // bulles d'ébullition
+    const t = performance.now() / 1000; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.3;
+    for (let k = 0; k < 7; k++) { const u = (t * .9 + k / 7) % 1, y = ybot - u * (hs + hl), x = tx - 12 + (k * 17) % 26;
+      if (hl > 4) { ctx.beginPath(); ctx.arc(x, y, 2 + 3 * u, 0, 7); ctx.stroke(); } }
+  }
+  if (e.fr[2] > 0.001) {     // vapeur
+    ctx.fillStyle = 'rgba(150,170,200,.55)';
+    for (let k = 0; k < 26 * e.fr[2] + 3; k++) { const t = performance.now() / 700; const x = tx - 16 + ((k * 37 + t * 9) % 32), y = ty + 10 + ((k * 53 + t * 23) % Math.max(10, (ybot - hs - hl) - ty - 10)); ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(tx - tw / 2, ty); ctx.lineTo(tx - tw / 2, tb - tw / 2); ctx.arc(tx, tb - tw / 2, tw / 2, Math.PI, 0, true); ctx.lineTo(tx + tw / 2, ty); ctx.stroke();
+  // thermomètre
+  const thx = tx + 8, th0 = ty - 30, th1 = tb - 14;
+  ctx.fillStyle = css('--surface'); ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(thx - 4, th0, 8, th1 - th0, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d23b3b'; ctx.beginPath(); ctx.arc(thx, th1, 6, 0, 7); ctx.fill();
+  const fr = (e.T - S.Tmin) / (S.Tmax - S.Tmin); ctx.fillRect(thx - 1.6, th1 - (th1 - th0 - 6) * Math.max(0.02, fr), 3.2, (th1 - th0 - 6) * Math.max(0.02, fr));
+  // afficheur
+  ctx.fillStyle = '#0d2a1c'; ctx.beginPath(); ctx.roundRect(tx + 34, ty - 18, 92, 30, 6); ctx.fill();
+  ctx.fillStyle = '#5dff9c'; ctx.font = '700 17px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center';
+  ctx.fillText(f(e.T, 1) + ' °C', tx + 80, ty + 3);
+  ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif'; ctx.fillText(S.nom, tx + 80, ty + 30);
+}
+/* ---------- courbe ---------- */
+function dessineCourbe() {
+  const S = SUB[C.i], ink = css('--text'), mut = css('--muted');
+  const gx = 345, gy = 420, gw = 450, gh = 360;
+  const tmax = Math.max(10, Math.ceil(C.t / 60 / 5) * 5);
+  const span = S.Tmax - S.Tmin, step = span > 100 ? 20 : 10;
+  const X = t => gx + gw * t / 60 / tmax, Y = T => gy - gh * (T - S.Tmin) / span;
+  ctx.font = '11px system-ui, sans-serif'; ctx.lineWidth = 1;
+  for (let T = Math.ceil(S.Tmin / step) * step; T <= S.Tmax; T += step) { ctx.strokeStyle = css('--border'); ctx.beginPath(); ctx.moveTo(gx, Y(T)); ctx.lineTo(gx + gw, Y(T)); ctx.stroke(); ctx.fillStyle = mut; ctx.textAlign = 'right'; ctx.fillText(f(T, 0), gx - 5, Y(T) + 4); }
+  const ts = tmax <= 10 ? 1 : tmax <= 20 ? 2 : 5;
+  for (let t = 0; t <= tmax; t += ts) { ctx.strokeStyle = css('--border'); ctx.beginPath(); ctx.moveTo(X(t * 60), gy); ctx.lineTo(X(t * 60), gy - gh); ctx.stroke(); ctx.fillStyle = mut; ctx.textAlign = 'center'; ctx.fillText(t, X(t * 60), gy + 15); }
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx, gy - gh - 8); ctx.lineTo(gx, gy); ctx.lineTo(gx + gw + 8, gy); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('θ (°C)', gx + 6, gy - gh - 2);
+  ctx.textAlign = 'right'; ctx.fillText('t (min)', gx + gw + 6, gy + 32);
+  // paliers observés
+  S.tr.forEach((t, k) => {
+    if (!C.vus.has(k)) return;
+    if (t.Ta === t.Tb) {
+      ctx.strokeStyle = '#c0392b'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(gx, Y(t.Ta)); ctx.lineTo(gx + gw, Y(t.Ta)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#c0392b'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(`palier à ${f(t.Ta, t.Ta % 1 ? 1 : 0)} °C`, gx + gw - 4, Y(t.Ta) - 6);
+    } else {
+      ctx.fillStyle = 'rgba(217,130,43,.14)'; ctx.fillRect(gx, Y(t.Tb), gw, Y(t.Ta) - Y(t.Tb));
+      ctx.fillStyle = '#b86a00'; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('changement d’état sans palier', gx + gw - 4, Y(t.Tb) - 6);
+    }
+  });
+  ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.6; ctx.lineJoin = 'round'; ctx.beginPath();
+  C.pts.forEach((p, i) => i ? ctx.lineTo(X(p.t), Y(p.T)) : ctx.moveTo(X(p.t), Y(p.T))); ctx.stroke();
+  const l = C.pts[C.pts.length - 1]; if (l) { ctx.fillStyle = css('--accent'); ctx.beginPath(); ctx.arc(X(l.t), Y(l.T), 4.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Température en fonction du temps', gx + gw / 2, 26);
+}
+/* ---------- masse et volume ---------- */
+const G = { f: 0, cible: 0 };
+const RG = 0.917;
+function minfo() {
+  const m = +$('me').value, Vl = m / 1.00, Vg = m / RG, V = Vl * (1 - G.f) + Vg * G.f;
+  $('me-out').textContent = m + ' g';
+  $('minfo').innerHTML = `Masse indiquée par la balance : <b>${f(m, 1)} g</b> (elle ne change pas)<br>
+    Volume de l’eau liquide : V = m / ρ<sub>eau</sub> = ${m} / 1,00 = <b>${Exo.fmt(Vl, 3)} mL</b><br>
+    Volume de la glace : V = m / ρ<sub>glace</sub> = ${m} / 0,917 = <b>${Exo.fmt(Vg, 3)} mL</b><br>
+    Volume lu maintenant : <b>${Math.round(V)} mL</b><br>
+    <span style="color:var(--muted)">En gelant, l’eau augmente de volume d’environ 9 % : une bouteille pleine d’eau peut éclater au congélateur.</span>`;
+}
+const LQ = Array.from({ length: 28 }, () => ({ x: Math.random(), y: Math.random(), vx: Math.random() - .5, vy: Math.random() - .5 }));
+function dessineMasse(dt) {
+  const m = +$('me').value, ink = css('--text'), mut = css('--muted');
+  G.f += Math.sign(G.cible - G.f) * Math.min(Math.abs(G.cible - G.f), dt * 0.3);
+  const ex = 190, eb = 382, ew = 70, px = 1.15, top = eb - 250 * px - 14;
+  // balance
+  ctx.fillStyle = css('--bg'); ctx.strokeStyle = css('--border'); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(ex - 120, eb + 14, 240, 62, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(ex - 85, eb + 4, 170, 10, 4); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0d2a1c'; ctx.beginPath(); ctx.roundRect(ex - 62, eb + 26, 124, 32, 6); ctx.fill();
+  ctx.fillStyle = '#5dff9c'; ctx.font = '700 20px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.fillText(f(m, 1) + ' g', ex, eb + 50);
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('balance tarée avec l’éprouvette vide', ex, eb + 92);
+  // eau puis glace (la glace flotte au-dessus)
+  const Vl = m * (1 - G.f), Vg = m / RG * G.f, yl = eb - Vl * px, yg = yl - Vg * px;
+  ctx.fillStyle = 'rgba(110,170,235,.45)'; ctx.fillRect(ex - ew / 2 + 2, yl, ew - 4, eb - yl);
+  if (Vg > 0.5) { ctx.fillStyle = 'rgba(228,243,255,.95)'; ctx.fillRect(ex - ew / 2 + 2, yg, ew - 4, yl - yg);
+    ctx.strokeStyle = 'rgba(120,160,210,.6)'; ctx.lineWidth = 1; for (let y = yg + 9; y < yl - 3; y += 13) { ctx.beginPath(); ctx.moveTo(ex - ew / 2 + 4, y); ctx.lineTo(ex + ew / 2 - 4, y - 5); ctx.stroke(); } }
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(ex - ew / 2, top); ctx.lineTo(ex - ew / 2, eb); ctx.lineTo(ex + ew / 2, eb); ctx.lineTo(ex + ew / 2, top); ctx.stroke();
+  ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'right';
+  for (let v = 0; v <= 250; v += 10) { const y = eb - v * px, L = v % 50 === 0 ? 16 : 8; ctx.beginPath(); ctx.moveTo(ex - ew / 2, y); ctx.lineTo(ex - ew / 2 + L, y); ctx.stroke(); if (v % 50 === 0 && v) ctx.fillText(v, ex - ew / 2 - 4, y + 4); }
+  ctx.textAlign = 'left'; ctx.fillText('mL', ex - ew / 2 - 26, top + 8);
+  ctx.strokeStyle = '#c0392b'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ex + ew / 2 + 4, yg); ctx.lineTo(ex + ew / 2 + 50, yg); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#c0392b'; ctx.font = '700 15px system-ui, sans-serif'; ctx.fillText(`${Math.round(Vl + Vg)} mL`, ex + ew / 2 + 54, yg + 5);
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(G.f < 0.02 ? 'eau liquide' : G.f > 0.98 ? 'glace' : 'eau + glace', ex, 24);
+  // particules : liquide et glace
+  const bw = 160, bh = 150, b1 = 410, b2 = 620, by = 46;
+  [[b1, 'Eau liquide : particules en désordre, serrées'], [b2, 'Glace : particules ordonnées, plus espacées']].forEach(([x, t]) => {
+    ctx.fillStyle = css('--surface'); ctx.strokeStyle = css('--border'); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Eau liquide', b1 + bw / 2, by - 8); ctx.fillText('Glace', b2 + bw / 2, by - 8);
+  ctx.fillText('désordonnées, serrées', b1 + bw / 2, by + bh + 16); ctx.fillText('ordonnées, plus espacées', b2 + bw / 2, by + bh + 16);
+  const hL = 100, hG = hL * 1.09;
+  ctx.fillStyle = 'rgba(110,170,235,.18)'; ctx.fillRect(b1 + 4, by + bh - 4 - hL, bw - 8, hL);
+  ctx.fillStyle = 'rgba(160,200,240,.18)'; ctx.fillRect(b2 + 4, by + bh - 4 - hG, bw - 8, hG);
+  LQ.forEach(p => { p.x += p.vx * dt * .25; p.y += p.vy * dt * .25; if (p.x < 0 || p.x > 1) p.vx *= -1; if (p.y < 0 || p.y > 1) p.vy *= -1; p.x = Math.min(1, Math.max(0, p.x)); p.y = Math.min(1, Math.max(0, p.y));
+    ctx.fillStyle = '#2f7fd6'; ctx.beginPath(); ctx.arc(b1 + 14 + p.x * (bw - 28), by + bh - 14 - p.y * (hL - 20), 7, 0, 7); ctx.fill(); });
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) {
+    const x = b2 + 18 + c * 20.5, y = by + bh - 16 - r * 29 - (c % 2) * 10;
+    ctx.fillStyle = '#2f7fd6'; ctx.beginPath(); ctx.arc(x + (Math.random() - .5), y + (Math.random() - .5), 7, 0, 7); ctx.fill();
+    if (c < 6) { ctx.strokeStyle = 'rgba(47,127,214,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 20.5, y + ((c % 2) ? 10 : -10)); ctx.stroke(); }
+  }
+  // verre d'eau avec glaçon qui flotte
+  const vx = 420, vw = 190, vy = 270, vb = 440, wl = 330, s = 56, imm = s * RG;
+  ctx.fillStyle = 'rgba(110,170,235,.4)'; ctx.fillRect(vx + 2, wl, vw - 4, vb - wl);
+  ctx.fillStyle = 'rgba(232,245,255,.95)'; ctx.strokeStyle = 'rgba(110,150,200,.8)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(vx + vw / 2 - s / 2, wl - (s - imm), s, s, 6); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(40,90,160,.9)'; ctx.beginPath(); ctx.moveTo(vx + 2, wl); ctx.lineTo(vx + vw - 2, wl); ctx.stroke();
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx, vb); ctx.lineTo(vx + vw, vb); ctx.lineTo(vx + vw, vy); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Le glaçon flotte :', vx + vw + 14, 320);
+  ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = mut;
+  ['ρ glace = 0,917 g/cm³', 'ρ eau = 1,00 g/cm³', 'la glace est moins dense', 'que l’eau liquide ;', 'environ 92 % du glaçon', 'est sous l’eau.'].forEach((t, i) => ctx.fillText(t, vx + vw + 14, 340 + i * 17));
+}
+/* ---------- interface ---------- */
+$('subs').innerHTML = SUB.map((s, i) => `<button type="button" class="seg" data-i="${i}" aria-pressed="${i === 0}">${s.nom}</button>`).join('');
+$('subs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  $('subs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); choisir(+b.dataset.i);
+}));
+function lancer(dir) {
+  const e = etatDe(C.H);
+  if (dir > 0 && C.H >= M.Hmax - 1e-6) { $('msg').innerHTML = `Le corps est déjà à ${f(e.T, 1)} °C, la température maximale de l’expérience. Refroidis-le ou réinitialise.`; return; }
+  if (dir < 0 && C.H <= 1e-6) { $('msg').innerHTML = `Le corps est déjà à ${f(e.T, 1)} °C, la température minimale de l’expérience. Chauffe-le ou réinitialise.`; return; }
+  C.dir = dir; C.run = true; $('pause').textContent = '⏸ Pause'; majEtat(true);
+}
+$('chauffer').addEventListener('click', () => lancer(1));
+$('refroidir').addEventListener('click', () => lancer(-1));
+$('pause').addEventListener('click', () => {
+  if (C.run) { C.run = false; $('pause').textContent = '▶ Reprendre'; majEtat(true); }
+  else if (C.dir) lancer(C.dir);
+});
+$('reset').addEventListener('click', reset);
+$('vit').addEventListener('input', () => { $('vit-out').textContent = '×' + $('vit').value; });
+$('me').addEventListener('input', minfo);
+$('geler').addEventListener('click', () => { G.cible = 1; $('msg').innerHTML = 'L’eau se <strong>solidifie</strong> : la balance indique toujours la même masse, mais le niveau monte. La glace occupe un volume plus grand que l’eau liquide.'; });
+$('fondre').addEventListener('click', () => { G.cible = 0; $('msg').innerHTML = 'La glace <strong>fond</strong> (fusion) : la masse ne change pas, le volume diminue et revient à celui de l’eau liquide.'; });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('p-courbe').hidden = mode !== 'courbe'; $('p-masse').hidden = mode !== 'masse';
+  if (mode === 'masse') { minfo(); $('msg').innerHTML = 'Choisis une masse d’eau, puis congèle-la : compare la masse et le volume avant et après.'; }
+  else majEtat(true);
+}));
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  if (mode === 'courbe') {
+    if (C.run) {
+      const ds = dt * 10 * +$('vit').value;     // secondes simulées
+      C.t += ds; C.H += C.dir * C.P * ds / MASSE;
+      if (C.H >= M.Hmax) { C.H = M.Hmax; C.run = false; }
+      if (C.H <= 0) { C.H = 0; C.run = false; }
+      acc += ds; if (acc > 2 || !C.run) { acc = 0; point(); }
+      majEtat(!C.run);
+      if (!C.run) $('msg').innerHTML += ' <br>Fin de l’expérience : limite de température atteinte.';
+    }
+    const e = etatDe(C.H);
+    bougeParticules(dt, e); dessineParticules(); dessineTube(e); dessineCourbe();
+  } else { dessineMasse(dt); if (Math.abs(G.cible - G.f) > 1e-3) minfo(); }
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+resize(); choisir(0); minfo();
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte } = Exo;
+const NOMS = ['fusion', 'solidification', 'vaporisation', 'liquéfaction', 'sublimation', 'condensation'];
+const RAPPEL = `solide → liquide : fusion ; liquide → solide : solidification ; liquide → gaz : vaporisation ; gaz → liquide : liquéfaction ;
+  solide → gaz : sublimation ; gaz → solide : condensation. La masse se conserve lors d'un changement d'état. ρ = m / V donc V = m / ρ.
+  ρ eau liquide = 1,00 g/mL ; ρ glace = 0,917 g/mL.`;
+const CORPS = [['l’eau', 0, 100], ['le cyclohexane', 6.5, 81], ['l’acide stéarique', 69, 361], ['l’éthanol', -114, 78], ['le menthol', 43, 212], ['le naphtalène', 80, 218], ['l’acide palmitique', 63, 351], ['le dodécane', -10, 216]];
+const nomC = c => c[0].replace(/^(le |l’)/, '').replace(/^./, x => x.toUpperCase());
+const t1 = x => fmt(x, Math.abs(x) >= 100 ? 3 : (x % 1 ? 2 : (Math.abs(x) >= 10 ? 2 : 1))).replace(/,0$/, '');
+Exo.monter('exo-ce', [
+  { id: 'nom', label: 'Nommer un changement d’état', rappel: RAPPEL, gen() {
+    const POOL = [
+      ['Le beurre fond dans la poêle.', 0], ['L’eau d’une bouteille gèle au congélateur.', 1], ['Une flaque d’eau sèche au soleil.', 2],
+      ['De la buée se forme sur le miroir de la salle de bain.', 3], ['La neige carbonique « disparaît » en fumée sans devenir liquide.', 4],
+      ['Du givre se forme sur une vitre en hiver, directement à partir de la vapeur d’eau.', 5], ['La cire d’une bougie coule près de la mèche.', 0],
+      ['La lave refroidit et devient de la roche.', 1], ['L’eau bout dans la casserole.', 2], ['Des gouttes apparaissent sur une canette sortie du réfrigérateur.', 3],
+      ['Le chocolat fondu durcit en refroidissant.', 1], ['Le linge mouillé sèche sur le fil.', 2]
+    ];
+    const qs = shuffle(POOL).slice(0, 3);
+    return {
+      enonce: '<p>Donne le nom du changement d’état dans chaque situation.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p[0]}`, choix: NOMS, rep: p[1] })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, `${['solide → liquide', 'liquide → solide', 'liquide → gaz', 'gaz → liquide', 'solide → gaz', 'gaz → solide'][p[1]]} : c’est une <strong>${NOMS[p[1]]}</strong>.`)).join('')
+    };
+  } },
+  { id: 'id', label: 'Identifier un corps pur', rappel: RAPPEL, gen() {
+    const choix = shuffle(CORPS).slice(0, 4), X = pick(choix), up = Math.random() < .5;
+    const Tq = pick([-20, 20, 50, 90]);
+    const st = Tq < X[1] ? 0 : (Tq < X[2] ? 1 : 2);
+    return {
+      enonce: `<p>On ${up ? 'chauffe un solide' : 'refroidit un liquide'} inconnu et on relève sa température toutes les 30 s. La courbe θ = f(t) présente un <strong>palier à ${t1(X[1])} °C</strong>.</p>
+        <table class="t" style="max-width:30em"><tr><th>Corps</th><th>θ fusion (°C)</th><th>θ ébullition (°C)</th></tr>${choix.map(c => `<tr><td>${nomC(c)}</td><td>${t1(c[1])}</td><td>${t1(c[2])}</td></tr>`).join('')}</table>`,
+      questions: [
+        { label: '1. Ce corps est…', choix: ['un corps pur', 'un mélange'], rep: 0 },
+        { label: `2. Quel changement d’état a lieu pendant le palier ?`, choix: NOMS.slice(0, 4), rep: up ? 0 : 1 },
+        { label: '3. De quel corps s’agit-il ?', choix: choix.map(nomC), rep: choix.indexOf(X) },
+        { label: `4. À ${Tq} °C, ce corps est…`, choix: ['solide', 'liquide', 'gazeux'], rep: st }
+      ],
+      correction: texte('1.', 'La température reste constante pendant le changement d’état (palier) : c’est un <strong>corps pur</strong>.') +
+        texte('2.', up ? 'On chauffe un solide qui devient liquide : <strong>fusion</strong>.' : 'On refroidit un liquide qui devient solide : <strong>solidification</strong>.') +
+        texte('3.', `Le palier est à ${t1(X[1])} °C, la température de fusion <strong>${X[0].replace(/^le /, 'du ').replace(/^l’/, 'de l’')}</strong>.`) +
+        texte('4.', `${Tq} °C est ${st === 0 ? `inférieure à la température de fusion (${t1(X[1])} °C) : <strong>solide</strong>` : st === 1 ? `comprise entre ${t1(X[1])} °C et ${t1(X[2])} °C : <strong>liquide</strong>` : `supérieure à la température d’ébullition (${t1(X[2])} °C) : <strong>gazeux</strong>`}.`)
+    };
+  } },
+  { id: 'masse', label: 'Conservation de la masse', rappel: RAPPEL, gen() {
+    const mg = rnd(12.0, 48.0, 3), mb = irnd(310, 420), me = irnd(150, 480);
+    return {
+      enonce: `<p>a) On laisse fondre un glaçon de masse <strong>m = ${fmt(mg, 3)} g</strong> dans un flacon fermé.</p>
+        <p>b) Une bouteille vide a une masse de <strong>${mb} g</strong>. On y verse <strong>${me} g</strong> d’eau, puis on la met au congélateur jusqu’à ce que toute l’eau soit gelée.</p>`,
+      questions: [
+        { label: 'a) Masse d’eau liquide obtenue :', unite: 'g', rep: mg, cs: 3 },
+        { label: 'b) Masse de la bouteille remplie de glace :', unite: 'g', rep: mb + me, cs: 0 },
+        { label: 'b) Le volume occupé par l’eau…', choix: ['augmente en gelant', 'diminue en gelant', 'ne change pas'], rep: 0 }
+      ],
+      correction: etape({ q: 'a)', note: 'Lors d’un changement d’état, la masse se conserve : les particules ne sont ni créées ni détruites.', res: `m = ${res(mg, 3, 'g')}` }) +
+        etape({ q: 'b)', lit: 'm<sub>totale</sub> = m<sub>bouteille</sub> + m<sub>glace</sub> = m<sub>bouteille</sub> + m<sub>eau</sub>', an: `m<sub>totale</sub> = ${mb} + ${me}`, res: `m<sub>totale</sub> = <span class="exo-res">${mb + me} g</span>` }) +
+        texte('b)', 'La glace est moins dense que l’eau liquide (0,917 g/mL au lieu de 1,00 g/mL) : à masse égale, son <strong>volume est plus grand</strong>.')
+    };
+  } },
+  { id: 'vol', label: 'Volume de la glace', rappel: RAPPEL, gen() {
+    const VL = rnd(1.30, 1.45, 3), m = VL * 1000, Vg = m / 0.917, eclate = Vg > 1500;
+    return {
+      enonce: `<p>Une bouteille en verre de capacité <strong>1,50 L</strong> contient <strong>V = ${fmt(VL, 3)} L</strong> d’eau liquide. On la ferme et on la met au congélateur.</p>
+        <p>Données : ρ<sub>eau</sub> = 1,00 g/mL ; ρ<sub>glace</sub> = 0,917 g/mL.</p>`,
+      questions: [
+        { label: '1. Calcule la masse de l’eau, en grammes.', unite: 'g', rep: m, cs: 3 },
+        { label: '2. Calcule le volume de la glace obtenue, en mL.', unite: 'mL', rep: Vg, cs: 3 },
+        { label: '3. La bouteille risque-t-elle d’éclater ?', choix: ['oui', 'non'], rep: eclate ? 0 : 1 }
+      ],
+      correction: etape({ q: '1.', note: `V = ${fmt(VL, 3)} L = ${fmt(m, 3)} mL.`, lit: 'm = ρ<sub>eau</sub> × V', an: `m = 1,00 × ${fmt(m, 3)}`, res: `m = ${res(m, 3, 'g')}` }) +
+        etape({ q: '2.', note: 'La masse se conserve en gelant.', lit: 'V<sub>glace</sub> = m / ρ<sub>glace</sub>', an: `V<sub>glace</sub> = ${fmt(m, 3)} / 0,917`, res: `V<sub>glace</sub> = ${res(Vg, 3, 'mL')}` }) +
+        texte('3.', eclate ? `${fmt(Vg, 3)} mL &gt; 1 500 mL : la glace ne tient pas dans la bouteille, <strong>elle risque d’éclater</strong>.` : `${fmt(Vg, 3)} mL &lt; 1 500 mL : la glace tient dans la bouteille, <strong>elle n’éclate pas</strong>.`)
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Pendant la solidification de l’eau pure, la température…', c: ['reste constante à 0 °C', 'diminue régulièrement', 'augmente'], e: 'Un corps pur change d’état à <strong>température constante</strong> : palier à 0 °C.' },
+      { q: 'La courbe de refroidissement de l’eau salée…', c: ['ne présente pas de palier', 'présente un palier à 0 °C', 'présente un palier à 100 °C'], e: 'L’eau salée est un <strong>mélange</strong> : pas de palier.' },
+      { q: 'Un palier sur une courbe de changement d’état indique…', c: ['un corps pur', 'un mélange', 'une transformation chimique'], e: 'Le palier est la signature d’un <strong>corps pur</strong>.' },
+      { q: 'Quand 50 g de glace fondent, on obtient…', c: ['50 g d’eau liquide', 'moins de 50 g d’eau', 'plus de 50 g d’eau'], e: 'La <strong>masse se conserve</strong> lors d’un changement d’état.' },
+      { q: 'Quand l’eau gèle, son volume…', c: ['augmente', 'diminue', 'ne change pas'], e: 'La glace occupe un volume plus grand : <strong>il augmente</strong> (d’environ 9 %).' },
+      { q: 'Dans un solide, les particules sont…', c: ['ordonnées et liées entre elles', 'désordonnées et très espacées', 'désordonnées et libres de glisser'], e: 'Solide : particules <strong>ordonnées, liées</strong>, qui vibrent sur place.' },
+      { q: 'Dans un gaz, les particules sont…', c: ['très espacées et en mouvement rapide', 'serrées et ordonnées', 'serrées et désordonnées'], e: 'Gaz : particules <strong>dispersées</strong>, en mouvement rapide.' },
+      { q: 'Un glaçon flotte sur l’eau car…', c: ['la glace est moins dense que l’eau liquide', 'la glace est plus lourde que l’eau', 'il contient de l’air'], e: 'ρ<sub>glace</sub> = 0,917 g/mL &lt; ρ<sub>eau</sub> = 1,00 g/mL : la glace est <strong>moins dense</strong>.' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return {
+      enonce: '<p>Choisis la bonne réponse à chaque question.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('')
+    };
+  } }
+]);
+})();
+</script>
+</body>
+</html>

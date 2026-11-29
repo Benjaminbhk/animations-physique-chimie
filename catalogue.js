@@ -325,5 +325,35 @@ window.CATALOGUE = [
     chapitre: "Actions mécaniques et forces",
     mots: ["action de contact", "action à distance", "force", "newton", "point d'application", "direction", "sens", "échelle", "poids", "dynamomètre", "exercices"],
     statut: "en-ligne"
+    },
+  {
+    dossier: "molecules-formules",
+    titre: "Atomes, molécules et formules",
+    resume: "Observer les modèles moléculaires compacts et éclatés (H₂O, CO₂, CH₄, NH₃, éthanol, propane…) et lire leur formule, construire une molécule atome par atome, puis voir les atomes lors d'une transformation physique (changement d'état, compression) ou chimique (combustions, synthèse et électrolyse de l'eau) : les atomes se conservent. Exercices corrigés.",
+    theme: "matiere-4",
+    niveau: "quatrieme",
+    chapitre: "Atomes et molécules",
+    mots: ["atome", "molécule", "formule chimique", "modèle moléculaire", "transformation physique", "transformation chimique", "conservation des atomes", "exercices"],
+    statut: "en-ligne"
+  },
+  {
+    dossier: "changements-etat",
+    titre: "Les changements d'état",
+    resume: "Chauffer ou refroidir de l'eau pure, de l'eau salée, du cyclohexane ou de l'acide stéarique : courbe de température en direct, palier pour un corps pur, pas de palier pour un mélange, modèle particulaire. Puis congeler de l'eau sur une balance : la masse se conserve, le volume augmente. Exercices corrigés.",
+    theme: "matiere-4",
+    niveau: "quatrieme",
+    chapitre: "États de la matière",
+    mots: ["changement d'état", "fusion", "solidification", "vaporisation", "liquéfaction", "palier", "corps pur", "mélange", "conservation de la masse", "volume", "glace", "exercices"],
+    statut: "en-ligne"
+  },
+  {
+    dossier: "vitesse-mouvement",
+    titre: "Vitesse et nature d'un mouvement",
+    resume: "Chronophotographie d'un piéton, d'un cycliste ou d'une voiture sur une route ou une piste circulaire : mouvement uniforme, accéléré ou ralenti, mesure de la vitesse v = d / t en m/s et en km/h entre deux points. Puis un train vu depuis le quai ou depuis le wagon : relativité du mouvement et balle lâchée. Exercices corrigés.",
+    theme: "mouvement-4",
+    niveau: "quatrieme",
+    chapitre: "Vitesse et mouvement",
+    mots: ["vitesse", "v = d / t", "km/h et m/s", "chronophotographie", "mouvement uniforme", "accéléré", "ralenti", "trajectoire", "référentiel", "relativité du mouvement", "exercices"],
+    statut: "en-ligne"
   }
 ];
