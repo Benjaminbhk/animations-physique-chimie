@@ -28,6 +28,7 @@ Site : https://benjaminbhk.github.io/animations-physique-chimie/ (choix du nivea
 | Capteurs électriques | https://benjaminbhk.github.io/animations-physique-chimie/capteurs-electriques/ |
 | L'atome et le tableau périodique | https://benjaminbhk.github.io/animations-physique-chimie/atome-tableau-periodique/ |
 | Dosage par étalonnage | https://benjaminbhk.github.io/animations-physique-chimie/dosage-etalonnage/ |
+| Identifier une espèce chimique | https://benjaminbhk.github.io/animations-physique-chimie/identification-especes/ |
 | Les combustions (4e) | https://benjaminbhk.github.io/animations-physique-chimie/combustions/ |
 | La vitesse de la lumière (4e) | https://benjaminbhk.github.io/animations-physique-chimie/vitesse-lumiere/ |
 | Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/animations-physique-chimie/circuits-serie-derivation/ |
