@@ -178,6 +178,15 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "signaux-sonores",
+    titre: "Signaux sonores",
+    resume: "Lire un oscillogramme (période, fréquence, amplitude) avec base de temps et sensibilité réglables, comparer diapason, flûte, guitare ou voix (hauteur et timbre, spectre), mesurer la vitesse du son avec deux micros, situer un son sur l'échelle des décibels. Exercices corrigés.",
+    theme: "ondes",
+    chapitre: "Émission et perception d'un son",
+    mots: ["oscillogramme", "période", "fréquence", "amplitude", "hauteur", "timbre", "vitesse du son", "niveau d'intensité sonore", "décibel", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",
