@@ -223,6 +223,15 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "synthese-espece-chimique",
+    titre: "Synthèse d'une espèce chimique",
+    resume: "Synthèse de l'arôme de banane par chauffage à reflux (assemblage du montage, erreurs à éviter), séparation à l'ampoule à décanter, identification par CCM, effets thermiques endothermiques ou exothermiques. Exercices corrigés.",
+    theme: "matiere",
+    chapitre: "Transformations chimiques",
+    mots: ["synthèse", "chauffage à reflux", "réfrigérant", "pierre ponce", "ampoule à décanter", "masse volumique", "CCM", "rapport frontal", "espèce naturelle", "endothermique", "exothermique", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",
