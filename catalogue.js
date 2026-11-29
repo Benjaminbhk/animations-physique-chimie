@@ -187,6 +187,15 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "capteurs-electriques",
+    titre: "Capteurs électriques",
+    resume: "Étalonner une thermistance CTN (bécher chauffé, thermomètre, ohmmètre) et une photorésistance (lampe, luxmètre), tracer point par point la courbe d'étalonnage, puis utiliser le capteur dans un circuit (R = U / I) pour retrouver une température ou un éclairement inconnu par lecture graphique. Exercices corrigés.",
+    theme: "ondes",
+    chapitre: "Signaux et capteurs",
+    mots: ["capteur", "thermistance", "CTN", "photorésistance", "étalonnage", "courbe d'étalonnage", "résistance", "ohmmètre", "loi d'Ohm", "éclairement"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",

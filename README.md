@@ -25,6 +25,7 @@ Site : https://benjaminbhk.github.io/animations-physique-chimie/ (choix du nivea
 | Chronophotographie et référentiels | https://benjaminbhk.github.io/animations-physique-chimie/chronophotographie/ |
 | Transformations physiques | https://benjaminbhk.github.io/animations-physique-chimie/transformations-physiques/ |
 | Signaux sonores | https://benjaminbhk.github.io/animations-physique-chimie/signaux-sonores/ |
+| Capteurs électriques | https://benjaminbhk.github.io/animations-physique-chimie/capteurs-electriques/ |
 | Les combustions (4e) | https://benjaminbhk.github.io/animations-physique-chimie/combustions/ |
 | La vitesse de la lumière (4e) | https://benjaminbhk.github.io/animations-physique-chimie/vitesse-lumiere/ |
 | Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/animations-physique-chimie/circuits-serie-derivation/ |

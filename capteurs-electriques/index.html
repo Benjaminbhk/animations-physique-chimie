@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capteurs électriques</title>
+<meta name="description" content="Simulation interactive de Seconde : étalonnage d'une thermistance CTN et d'une photorésistance, courbe d'étalonnage R = f(θ) et R = f(E), utilisation d'un capteur pour mesurer une température ou un éclairement, lien avec la loi d'Ohm. Exercices corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#0d7a86; --accent-soft:#e0f3f4; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+  --pt:#d23c3c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#4fd0db; --accent-soft:#0f2e31; --accent-ink:#0b1416;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+    --pt:#ff7b72;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#4fd0db; --accent-soft:#0f2e31; --accent-ink:#0b1416;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  --pt:#ff7b72;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480;cursor:default}
+#cv.drag{cursor:ew-resize}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+.tblw{max-height:170px;overflow:auto;border:1px solid var(--border);border-radius:10px}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.22rem .5rem;text-align:center}
+table.t th{position:sticky;top:0;background:var(--bg)}
+table.t td.vide{color:var(--muted);font-style:italic}
+.txt{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:9ch}
+[hidden]{display:none!important}
+.svgc{display:block;width:100%;max-width:520px;height:auto;margin:.4rem 0}
+.svgc .bg{fill:var(--surface);stroke:var(--border)}
+.svgc .gm{stroke:var(--border);stroke-width:.7}
+.svgc .gM{stroke:var(--muted);stroke-width:.9;opacity:.55}
+.svgc .ax{stroke:var(--text);stroke-width:1.6}
+.svgc .cv{fill:none;stroke:var(--accent);stroke-width:2.6}
+.svgc .rd{stroke:#d23c3c;stroke-width:1.7;stroke-dasharray:6 4;fill:none}
+.svgc text{fill:var(--text);font-size:12px;font-family:system-ui,sans-serif}
+.svgc text.t{font-weight:700;font-size:13px}
+.svgc text.r{fill:#d23c3c;font-weight:700}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Capteurs électriques</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Un <strong>capteur électrique</strong> transforme une grandeur physique (température, éclairement…) en une grandeur électrique que l'on sait mesurer.
+    Pour un <strong>capteur résistif</strong>, c'est sa <strong>résistance R</strong> qui change. On l'<strong>étalonne</strong> en traçant sa courbe d'étalonnage,
+    puis on s'en sert pour <strong>mesurer</strong> une grandeur inconnue.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation sur les capteurs électriques">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="th" aria-pressed="true">🌡️ Thermistance CTN</button>
+      <button type="button" class="seg" data-mode="ld" aria-pressed="false">💡 Photorésistance</button>
+      <button type="button" class="seg" data-mode="us" aria-pressed="false">🔎 Utiliser le capteur</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Expérience d'étalonnage du capteur et courbe d'étalonnage"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <!-- ===== Thermistance ===== -->
+        <div id="p-th">
+          <h3>1. Température de l'eau <small id="thc-out"></small></h3>
+          <input id="thc" type="range" min="0" max="100" step="1" value="20" aria-label="Température voulue de l'eau, en degrés Celsius" style="width:100%">
+          <div class="info" id="thinfo" style="margin-top:10px"></div>
+          <h3 style="margin-top:12px">2. Construire la courbe d'étalonnage</h3>
+          <div class="grid2">
+            <button id="thadd" type="button">＋ Ajouter le point</button>
+            <button id="thclr" type="button" class="ghost">Effacer les points</button>
+          </div>
+          <div class="res" id="thfb" hidden aria-live="polite"></div>
+          <button id="thcourbe" type="button" class="ghost" aria-pressed="false" style="width:100%;margin-top:6px" disabled>Tracer la courbe (5 points au moins)</button>
+          <div class="tblw" style="margin-top:8px"><table class="t"><thead><tr><th>θ (°C)</th><th>R (kΩ)</th></tr></thead><tbody id="thtab"></tbody></table></div>
+        </div>
+        <!-- ===== Photorésistance ===== -->
+        <div id="p-ld" hidden>
+          <h3>1. Éclairement de la lampe <small id="le-out"></small></h3>
+          <input id="le" type="range" min="0" max="4" step="0.01" value="2" aria-label="Éclairement reçu par la photorésistance (échelle logarithmique, de 1 à 10 000 lux)" style="width:100%">
+          <div class="row" style="justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:0"><span>1 lx</span><span>10</span><span>100</span><span>1 000</span><span>10 000 lx</span></div>
+          <div class="info" id="ldinfo" style="margin-top:8px"></div>
+          <h3 style="margin-top:12px">2. Construire la courbe d'étalonnage</h3>
+          <div class="grid2">
+            <button id="ldadd" type="button">＋ Ajouter le point</button>
+            <button id="ldclr" type="button" class="ghost">Effacer les points</button>
+          </div>
+          <div class="res" id="ldfb" hidden aria-live="polite"></div>
+          <button id="ldcourbe" type="button" class="ghost" aria-pressed="false" style="width:100%;margin-top:6px" disabled>Tracer la courbe (5 points au moins)</button>
+          <div class="lbl">Graduations des axes</div>
+          <div class="grid2" id="ldax" role="group" aria-label="Type de graduation des axes">
+            <button type="button" class="seg" data-log="1" aria-pressed="true">logarithmiques</button>
+            <button type="button" class="seg" data-log="0" aria-pressed="false">linéaires (0 à 1 000 lx)</button>
+          </div>
+          <div class="tblw" style="margin-top:8px"><table class="t"><thead><tr><th>E (lx)</th><th>R (kΩ)</th></tr></thead><tbody id="ldtab"></tbody></table></div>
+        </div>
+        <!-- ===== Utiliser ===== -->
+        <div id="p-us" hidden>
+          <h3>1. Capteur utilisé</h3>
+          <div class="grid2" id="uscap" role="group" aria-label="Capteur utilisé">
+            <button type="button" class="seg" data-cap="ctn" aria-pressed="true">Thermistance CTN</button>
+            <button type="button" class="seg" data-cap="ldr" aria-pressed="false">Photorésistance</button>
+          </div>
+          <button id="usnew" type="button" style="width:100%;margin-top:8px">🎲 Nouvelle mesure mystère</button>
+          <div class="info" id="usinfo" style="margin-top:10px"></div>
+          <h3 style="margin-top:12px">2. Lecture graphique <small>curseur</small></h3>
+          <input id="uscur" type="range" min="0" max="100" step="0.5" value="50" aria-label="Position du curseur sur la courbe d'étalonnage" style="width:100%">
+          <div class="info" id="uscurinfo" style="margin-top:6px"></div>
+          <div class="lbl" id="uslbl">Ma lecture : θ =</div>
+          <div class="row" style="margin-top:0"><input id="usrep" class="txt" type="text" inputmode="decimal" autocomplete="off" aria-label="Valeur lue sur la courbe d'étalonnage"> <span id="usunit">°C</span> <button id="uschk" type="button" class="ghost">Vérifier</button></div>
+          <div class="res" id="usfb" hidden aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Capteur électrique</h3>Il convertit une <strong>grandeur physique</strong> (température θ, éclairement E…) en une <strong>grandeur électrique</strong> (ici la résistance R, mesurée à l'ohmmètre ou par R = U / I).
+        Une <strong>thermistance CTN</strong> (coefficient de température négatif) : R <strong>diminue</strong> quand θ augmente. Une <strong>photorésistance</strong> : R <strong>diminue</strong> quand l'éclairement augmente.</div>
+      <div><h3>Étalonnage</h3>On mesure R pour plusieurs valeurs <strong>connues</strong> de la grandeur physique (mesurées avec un appareil de référence : thermomètre, luxmètre).
+        On trace la <strong>courbe d'étalonnage</strong> R = f(θ) : des points de mesure (croix), puis une courbe moyenne qui passe au plus près des points (sans les relier à la règle).</div>
+      <div><h3>Utiliser le capteur</h3>On mesure R dans la situation inconnue, on place cette valeur sur l'axe des <strong>ordonnées</strong>, on rejoint la courbe, puis on lit la grandeur cherchée en <strong>abscisse</strong>.
+        Dans un circuit, R = U / I (R en Ω, U en V, I en A ; 1 kΩ = 10<sup>3</sup> Ω, 1 mA = 10<sup>−3</sup> A).</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des courbes d'étalonnage et des mesures tirées au hasard. Lis les graphes avec soin, puis calcule.</p>
+    <div id="exo-cap"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Modèle CTN : R = R<sub>25</sub>·exp[B(1/T − 1/298,15)], R<sub>25</sub> = 10,0 kΩ, B = 3 950 K (T en K). Photorésistance : R ≈ k·E<sup>−0,7</sup>, k = 100 kΩ·lx<sup>0,7</sup>.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const { fmt, round } = Exo;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'th';
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+const nbr = (x, n = 3) => round(x, n).toLocaleString('fr-FR');   // 2 300, 0,158…
+const F = '13px system-ui, sans-serif', FB = '600 13px system-ui, sans-serif';
+
+/* ================= modèles physiques ================= */
+const R25 = 10.0, B = 3950, KL = 100, GAM = 0.7;
+const Rctn = th => R25 * Math.exp(B * (1 / (th + 273.15) - 1 / 298.15));      // kΩ
+const thDeR = R => 1 / (1 / 298.15 + Math.log(R / R25) / B) - 273.15;          // °C
+const Rldr = E => KL * Math.pow(E, -GAM);                                      // kΩ
+const EdeR = R => Math.pow(R / KL, -1 / GAM);                                  // lx
+const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += Math.random(); return (u - 3) / Math.sqrt(.5); };
+
+/* ================= graphes ================= */
+function mkG(o) {
+  const lx = v => o.xlog ? Math.log10(v) : v, ly = v => o.ylog ? Math.log10(v) : v;
+  const a0 = lx(o.xmin), a1 = lx(o.xmax), b0 = ly(o.ymin), b1 = ly(o.ymax);
+  o.X = v => o.x + (lx(v) - a0) / (a1 - a0) * o.w;
+  o.Y = v => o.y + o.h - (ly(v) - b0) / (b1 - b0) * o.h;
+  o.iX = p => { const t = a0 + (p - o.x) / o.w * (a1 - a0); return o.xlog ? Math.pow(10, t) : t; };
+  o.lx = lx; o.a0 = a0; o.a1 = a1;
+  return o;
+}
+const base = { x: 500, y: 44, w: 296, h: 356 };
+const G_TH = mkG({ ...base, xmin: 0, xmax: 100, ymin: 0, ymax: 35, xM: 10, xm: 5, yM: 5, ym: 1, xl: 'θ (°C)', yl: 'R (kΩ)', titre: 'Courbe d’étalonnage R = f(θ)' });
+const G_LOG = mkG({ ...base, xmin: 1, xmax: 1e4, ymin: 0.1, ymax: 100, xlog: true, ylog: true, xl: 'E (lx)', yl: 'R (kΩ)', titre: 'Courbe d’étalonnage R = f(E)' });
+const G_LIN = mkG({ ...base, xmin: 0, xmax: 1000, ymin: 0, ymax: 50, xM: 200, xm: 50, yM: 10, ym: 2, xl: 'E (lx)', yl: 'R (kΩ)', titre: 'Courbe d’étalonnage R = f(E)' });
+function lin(min, max, st) { const r = [], n = Math.round((max - min) / st); for (let i = 0; i <= n; i++) r.push(+(min + i * st).toFixed(6)); return r; }
+function decs(min, max) { const r = []; for (let e = Math.round(Math.log10(min)); Math.pow(10, e) <= max * 1.0001; e++) r.push(Math.pow(10, e)); return r; }
+function mins(min, max) { const r = []; for (let e = Math.floor(Math.log10(min)); Math.pow(10, e) < max; e++) for (let k = 2; k <= 9; k++) { const v = k * Math.pow(10, e); if (v > min && v < max) r.push(v); } return r; }
+function drawAxes(G) {
+  const ink = css('--text'), mut = css('--muted'), bd = css('--border');
+  ctx.fillStyle = css('--surface'); ctx.fillRect(G.x, G.y, G.w, G.h);
+  const xm = G.xlog ? mins(G.xmin, G.xmax) : lin(G.xmin, G.xmax, G.xm), ym = G.ylog ? mins(G.ymin, G.ymax) : lin(G.ymin, G.ymax, G.ym);
+  const xM = G.xlog ? decs(G.xmin, G.xmax) : lin(G.xmin, G.xmax, G.xM), yM = G.ylog ? decs(G.ymin, G.ymax) : lin(G.ymin, G.ymax, G.yM);
+  ctx.lineWidth = 1; ctx.strokeStyle = bd;
+  ctx.beginPath(); xm.forEach(v => { const x = Math.round(G.X(v)) + .5; ctx.moveTo(x, G.y); ctx.lineTo(x, G.y + G.h); });
+  ym.forEach(v => { const y = Math.round(G.Y(v)) + .5; ctx.moveTo(G.x, y); ctx.lineTo(G.x + G.w, y); }); ctx.stroke();
+  ctx.strokeStyle = mut; ctx.globalAlpha = .45; ctx.beginPath();
+  xM.forEach(v => { const x = Math.round(G.X(v)) + .5; ctx.moveTo(x, G.y); ctx.lineTo(x, G.y + G.h); });
+  yM.forEach(v => { const y = Math.round(G.Y(v)) + .5; ctx.moveTo(G.x, y); ctx.lineTo(G.x + G.w, y); }); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(G.x, G.y - 6); ctx.lineTo(G.x, G.y + G.h); ctx.lineTo(G.x + G.w + 6, G.y + G.h); ctx.stroke();
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+  xM.forEach((v, i) => { if (!G.xlog && i % 2 && G.xM < 100) return; ctx.fillText(v.toLocaleString('fr-FR'), G.X(v), G.y + G.h + 16); });
+  ctx.textAlign = 'right'; yM.forEach(v => ctx.fillText(v.toLocaleString('fr-FR'), G.x - 6, G.Y(v) + 4));
+  ctx.fillStyle = ink; ctx.font = FB; ctx.textAlign = 'right'; ctx.fillText(G.xl, G.x + G.w + 4, G.y + G.h + 34);
+  ctx.textAlign = 'left'; ctx.fillText(G.yl, G.x - 34, G.y - 12);
+  ctx.textAlign = 'right'; ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText(G.titre, G.x + G.w, G.y - 12);
+}
+function clipG(G) { ctx.save(); ctx.beginPath(); ctx.rect(G.x, G.y, G.w, G.h); ctx.clip(); }
+function courbe(G, f, col, lw = 2.6) {
+  clipG(G); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+  for (let i = 0; i <= 240; i++) { const t = G.a0 + (G.a1 - G.a0) * i / 240, v = G.xlog ? Math.pow(10, t) : Math.max(t, G.xlog ? 1e-9 : 0.5), x = G.X(v), y = G.Y(f(v));
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke(); ctx.restore();
+}
+function croix(G, pts, kx, ky) {
+  ctx.strokeStyle = css('--pt'); ctx.lineWidth = 2.2;
+  pts.forEach(p => { const x = G.X(p[kx]), y = G.Y(p[ky]); if (x < G.x - 2 || x > G.x + G.w + 2 || y < G.y - 2 || y > G.y + G.h + 2) return;
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 5); ctx.stroke(); });
+}
+function etiquette(txt, x, y, col, align = 'center') {
+  ctx.font = '700 12px system-ui, sans-serif'; const w = ctx.measureText(txt).width + 10;
+  const x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x0, y - 11, w, 20, 6); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x0 + 5, y + 4);
+}
+
+/* ================= appareils dessinés ================= */
+function multimetre(x, y, w, h, val, unite, nom, col = '#f1c232') {
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.roundRect(x + 4, y + 5, w, h, 14); ctx.fill();
+  const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, col); g.addColorStop(1, '#b98a12');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, 14); ctx.fill();
+  ctx.fillStyle = '#2b2f38'; ctx.beginPath(); ctx.roundRect(x + 8, y + 8, w - 16, h - 16, 10); ctx.fill();
+  ctx.fillStyle = '#c9e7c4'; ctx.beginPath(); ctx.roundRect(x + 16, y + 16, w - 32, 42, 6); ctx.fill();
+  ctx.fillStyle = '#10291a'; ctx.font = '700 26px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'right';
+  ctx.fillText(val, x + w - 52, y + 47); ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(unite, x + w - 48, y + 47);
+  ctx.fillStyle = '#e6e9f0'; ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(nom, x + w / 2, y + 74);
+  ctx.fillStyle = '#4a505e'; ctx.beginPath(); ctx.arc(x + w / 2, y + h - 36, 12, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#e6e9f0'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + w / 2, y + h - 36); ctx.lineTo(x + w / 2 - 8, y + h - 44); ctx.stroke();
+  const s1 = [x + w / 2 - 30, y + h - 16], s2 = [x + w / 2 + 30, y + h - 16];
+  [[s1, '#111'], [s2, '#c62828']].forEach(([[a, b], c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(a, b, 5.5, 0, 7); ctx.fill(); ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5; ctx.stroke(); });
+  ctx.fillStyle = '#9aa3b6'; ctx.font = '9px system-ui, sans-serif'; ctx.fillText('COM', s1[0], s1[1] - 8); ctx.fillText(nom === 'LUXMÈTRE' ? '' : 'Ω', s2[0], s2[1] - 8);
+  return [s1, s2];
+}
+function fil(a, b, c1, c2, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(a[0], a[1]);
+  ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], b[0], b[1]); ctx.stroke(); ctx.lineCap = 'butt';
+}
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+/* ================= Onglet 1 : thermistance ================= */
+const TH = { c: 20, w: 20, pts: [], courbe: false, disp: Rctn(20), tN: 0 };
+const yT = th => 334 - th * 2.5;                    // graduation du thermomètre
+function thinfo() {
+  const thL = Math.round(TH.w), stable = Math.abs(TH.w - TH.c) < 0.3;
+  $('thc-out').textContent = 'consigne : ' + TH.c + ' °C';
+  $('thinfo').innerHTML = `Thermomètre : <b>θ = ${thL} °C</b>${stable ? '' : ' <span style="color:var(--muted)">(la température change…)</span>'}<br>Ohmmètre : <b>R = ${fmt(TH.disp, 3)} kΩ</b>`;
+}
+function thtab() {
+  const p = TH.pts.slice().sort((a, b) => a.th - b.th);
+  $('thtab').innerHTML = p.length ? p.map(q => `<tr><td>${q.th}</td><td>${fmt(q.R, 3)}</td></tr>`).join('') : '<tr><td colspan="2" class="vide">aucun point pour l’instant</td></tr>';
+  $('thcourbe').disabled = TH.pts.length < 5; $('thcourbe').textContent = TH.pts.length < 5 ? `Tracer la courbe (5 points au moins)` : (TH.courbe ? 'Masquer la courbe' : 'Tracer la courbe moyenne');
+}
+function becher(cx, top, bot, rx, ry, lev, col, dedans) {
+  // fond arrière
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 1.5; ctx.fillStyle = css('--glass-fill');
+  ctx.beginPath(); ctx.ellipse(cx, top, rx, ry, 0, Math.PI, 0); ctx.stroke();
+  dedans && dedans();
+  // eau
+  ctx.fillStyle = rgb(col, .55); ctx.beginPath(); ctx.moveTo(cx - rx, lev); ctx.lineTo(cx - rx, bot);
+  ctx.ellipse(cx, bot, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx + rx, lev); ctx.ellipse(cx, lev, rx, ry, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = rgb(mix(col, [255, 255, 255], .35), .7); ctx.beginPath(); ctx.ellipse(cx, lev, rx, ry, 0, 0, 7); ctx.fill();
+  // verre
+  const g = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0); g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(.18, 'rgba(255,255,255,.05)'); g.addColorStop(.8, 'rgba(255,255,255,0)'); g.addColorStop(.93, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,.05)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx - rx, top); ctx.lineTo(cx - rx, bot); ctx.ellipse(cx, bot, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx + rx, top); ctx.fill();
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - rx, top); ctx.lineTo(cx - rx, bot); ctx.ellipse(cx, bot, rx, ry, 0, Math.PI, 0, true); ctx.lineTo(cx + rx, top); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, top, rx, ry, 0, 0, Math.PI); ctx.stroke();
+  // graduations du bécher
+  ctx.lineWidth = 1; for (let k = 1; k <= 4; k++) { const y = bot - k * (bot - top) / 5.2; ctx.beginPath(); ctx.moveTo(cx - rx + 8, y); ctx.lineTo(cx - rx + 22, y); ctx.stroke(); }
+}
+function sonde(bx, by, topY) {     // thermistance : perle d'époxy au bout d'un câble
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by - 18); ctx.lineTo(bx, topY); ctx.stroke(); ctx.lineCap = 'butt';
+  ctx.strokeStyle = '#b0b6c0'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(bx - 2, by - 18); ctx.lineTo(bx - 2, by - 6); ctx.moveTo(bx + 2, by - 18); ctx.lineTo(bx + 2, by - 6); ctx.stroke();
+  const g = ctx.createRadialGradient(bx - 3, by - 2, 1, bx, by, 9); g.addColorStop(0, '#6a5038'); g.addColorStop(1, '#22170f');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bx, by, 7, 9, 0, 0, 7); ctx.fill();
+}
+function drawTh(now, dt) {
+  TH.w += (TH.c - TH.w) * (1 - Math.exp(-dt / 0.7));
+  if (now - TH.tN > 380) { TH.tN = now; TH.disp = round(Rctn(TH.w) * (1 + 0.003 * gauss()), 3); thinfo(); }
+  const ink = css('--text'), mut = css('--muted'), t = TH.w / 100;
+  const cx = 240, top = 178, bot = 392, rx = 108, ry = 16, lev = 228;
+  // plaque chauffante
+  const chauffe = TH.c > TH.w + 0.3, froid = TH.c < TH.w - 0.3;
+  ctx.fillStyle = '#5b606b'; ctx.beginPath(); ctx.roundRect(cx - 140, bot + 14, 280, 44, 8); ctx.fill();
+  ctx.fillStyle = '#3a3e46'; ctx.beginPath(); ctx.ellipse(cx, bot + 14, 124, 12, 0, 0, 7); ctx.fill();
+  if (TH.c > 25) { ctx.fillStyle = `rgba(255,${chauffe ? 70 : 110},30,${0.25 + 0.6 * TH.c / 100})`; ctx.beginPath(); ctx.ellipse(cx, bot + 14, 112, 9, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#e6e9f0'; ctx.beginPath(); ctx.arc(cx + 110, bot + 38, 9, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#3a3e46'; ctx.lineWidth = 2.5; const ang = -2.4 + TH.c / 100 * 4.8; ctx.beginPath(); ctx.moveTo(cx + 110, bot + 38); ctx.lineTo(cx + 110 + 7 * Math.cos(ang), bot + 38 + 7 * Math.sin(ang)); ctx.stroke();
+  ctx.fillStyle = '#c9ced8'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('plaque chauffante', cx - 128, bot + 42);
+  const colE = mix([110, 180, 238], [238, 150, 120], t);
+  becher(cx, top, bot, rx, ry, lev, colE, () => {
+    // thermomètre
+    const tx = 318;
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#9aa3b6'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(tx - 16, 70, 46, 282, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e9eef5'; ctx.beginPath(); ctx.roundRect(tx - 5, 64, 10, 300, 5); ctx.fill(); ctx.strokeStyle = '#7d8696'; ctx.stroke();
+    ctx.fillStyle = '#d63a2f'; ctx.beginPath(); ctx.arc(tx, 372, 10, 0, 7); ctx.fill();
+    ctx.fillRect(tx - 2.5, yT(TH.w), 5, 372 - yT(TH.w));
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(tx - 3, 368, 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.fillStyle = '#222'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+    for (let k = 0; k <= 100; k += 2) { const y = yT(k), L = k % 10 ? 4 : 8; ctx.lineWidth = k % 10 ? .8 : 1.2; ctx.beginPath(); ctx.moveTo(tx + 6, y); ctx.lineTo(tx + 6 + L, y); ctx.stroke(); if (!(k % 20)) ctx.fillText(k, tx + 15, y + 3.5); }
+    ctx.fillText('°C', tx - 14, 82);
+    sonde(185, 352, 126);
+  });
+  // glaçons / bulles / vapeur
+  if (TH.w < 6) { ctx.globalAlpha = 1 - TH.w / 6; [[cx - 90, -0.2], [cx - 35, .3], [cx + 20, -.1]].forEach(([x, a]) => { ctx.save(); ctx.translate(x, lev + 2); ctx.rotate(a); ctx.fillStyle = 'rgba(225,245,255,.9)'; ctx.strokeStyle = 'rgba(120,170,210,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(-13, -11, 26, 22, 4); ctx.fill(); ctx.stroke(); ctx.restore(); }); ctx.globalAlpha = 1; }
+  if (TH.w > 65) {
+    const n = Math.round((TH.w - 65) / 2.2);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < n; i++) { const x = cx - 85 + (i * 53) % 150, sp = 50 + (i * 17) % 40, y = bot - ((now / 1000 * sp + i * 41) % (bot - lev - 10)); ctx.beginPath(); ctx.arc(x + Math.sin(now / 300 + i) * 2, y, 2 + (i % 3), 0, 7); ctx.stroke(); }
+  }
+  if (TH.w > 80) { ctx.strokeStyle = `rgba(160,170,190,${(TH.w - 80) / 40})`; ctx.lineWidth = 2;
+    for (let k = 0; k < 4; k++) { const x0 = cx - 60 + k * 38, ph = now / 700 + k; ctx.beginPath(); for (let j = 0; j <= 20; j++) { const y = top - 6 - j * 4, x = x0 + 6 * Math.sin(ph + j * .45); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); } }
+  // ohmmètre + fils
+  const [s1, s2] = multimetre(12, 16, 150, 150, fmt(TH.disp, 3).replace(/\s/g, ''), 'kΩ', 'OHMMÈTRE');
+  fil(s1, [183, 126], [s1[0] - 6, s1[1] + 70], [183, 60], '#222');
+  fil(s2, [187, 126], [s2[0] + 6, s2[1] + 50], [187, 70], '#c62828');
+  ctx.fillStyle = ink; ctx.font = FB; ctx.textAlign = 'left'; ctx.fillText('thermistance CTN', 20, 300);
+  ctx.strokeStyle = mut; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(90, 306); ctx.lineTo(176, 346); ctx.stroke();
+  ctx.fillStyle = ink; ctx.fillText('thermomètre', 352, 64);
+  if (chauffe || froid) { ctx.fillStyle = chauffe ? '#d2552c' : '#2c7fd2'; ctx.font = '700 13px system-ui, sans-serif'; ctx.fillText(chauffe ? 'on chauffe…' : 'on refroidit…', 20, 250); }
+  // graphe
+  drawAxes(G_TH);
+  if (TH.courbe && TH.pts.length >= 5) courbe(G_TH, Rctn, css('--accent'));
+  croix(G_TH, TH.pts, 'th', 'R');
+  // point courant (fantôme)
+  ctx.strokeStyle = css('--muted'); ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+  const px = G_TH.X(TH.w), py = G_TH.Y(TH.disp); ctx.beginPath(); ctx.moveTo(px, G_TH.y + G_TH.h); ctx.lineTo(px, py); ctx.lineTo(G_TH.x, py); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = css('--muted'); ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 7); ctx.fill();
+}
+$('thc').addEventListener('input', () => { TH.c = +$('thc').value; $('thfb').hidden = true; thinfo();
+  $('msg').innerHTML = TH.c <= 2 ? 'Mélange d’eau et de glace : la température reste à 0 °C pendant la fusion.' : TH.c >= 98 ? 'L’eau bout : sous la pression atmosphérique normale, sa température reste à 100 °C.'
+    : 'Attends que le thermomètre se stabilise, puis lis R sur l’ohmmètre. Observe : plus l’eau est chaude, plus la résistance de la CTN est <strong>petite</strong>.'; });
+$('thadd').addEventListener('click', () => {
+  const fb = $('thfb'); fb.hidden = false;
+  if (Math.abs(TH.w - TH.c) >= 0.3) { fb.className = 'res mid'; fb.textContent = 'Attends que la température soit stable avant de relever la mesure.'; return; }
+  const th = Math.round(TH.w), i = TH.pts.findIndex(p => p.th === th);
+  if (i >= 0) TH.pts.splice(i, 1);
+  if (TH.pts.length >= 21) { fb.className = 'res mid'; fb.textContent = 'Assez de points ! Efface-les pour recommencer.'; return; }
+  TH.pts.push({ th, R: TH.disp });
+  fb.className = 'res ok'; fb.innerHTML = `Point ajouté : θ = ${th} °C, R = ${fmt(TH.disp, 3)} kΩ.` + (TH.pts.length < 5 ? ` Encore ${5 - TH.pts.length} point${TH.pts.length < 4 ? 's' : ''} au moins, répartis de 0 à 100 °C.` : ' Tu peux tracer la courbe moyenne.');
+  thtab();
+});
+$('thclr').addEventListener('click', () => { TH.pts = []; TH.courbe = false; $('thcourbe').setAttribute('aria-pressed', 'false'); $('thfb').hidden = true; thtab(); });
+$('thcourbe').addEventListener('click', () => { TH.courbe = !TH.courbe; $('thcourbe').setAttribute('aria-pressed', TH.courbe); thtab();
+  if (TH.courbe) $('msg').innerHTML = 'La courbe d’étalonnage est une courbe <strong>moyenne</strong> qui passe au plus près des points (les mesures ont une petite incertitude). Elle n’est pas une droite : R diminue vite à basse température, puis plus lentement.'; });
+
+/* ================= Onglet 2 : photorésistance ================= */
+const LD = { e: 2, pts: [], courbe: false, log: true, disp: Rldr(100), tN: 0 };
+const Ecur = () => round(Math.pow(10, LD.e), 2);
+const GL = () => LD.log ? G_LOG : G_LIN;
+function ldinfo() {
+  const E = Ecur();
+  $('le-out').textContent = 'E = ' + nbr(E, 2) + ' lx';
+  $('ldinfo').innerHTML = `Luxmètre : <b>E = ${nbr(E, 2)} lx</b><br>Ohmmètre : <b>R = ${fmt(LD.disp, 3)} kΩ</b>`;
+}
+function ldtab() {
+  const p = LD.pts.slice().sort((a, b) => a.E - b.E);
+  $('ldtab').innerHTML = p.length ? p.map(q => `<tr><td>${nbr(q.E, 2)}</td><td>${fmt(q.R, 3)}</td></tr>`).join('') : '<tr><td colspan="2" class="vide">aucun point pour l’instant</td></tr>';
+  $('ldcourbe').disabled = LD.pts.length < 5; $('ldcourbe').textContent = LD.pts.length < 5 ? 'Tracer la courbe (5 points au moins)' : (LD.courbe ? 'Masquer la courbe' : 'Tracer la courbe moyenne');
+}
+function ldrComp(x, y, r) {
+  ctx.strokeStyle = '#9aa3b6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 8, y + r - 4); ctx.lineTo(x - 8, y + r + 22); ctx.moveTo(x + 8, y + r - 4); ctx.lineTo(x + 8, y + r + 22); ctx.stroke();
+  const g = ctx.createRadialGradient(x - r / 3, y - r / 3, 2, x, y, r); g.addColorStop(0, '#f3c27a'); g.addColorStop(1, '#b8732c');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 3, 0, 7); ctx.clip();
+  ctx.strokeStyle = '#7a2c12'; ctx.lineWidth = 2.4; ctx.beginPath();
+  for (let k = -4; k <= 4; k++) { const yy = y + k * 4.6, a = (k + 4) % 2 ? 1 : -1; ctx.moveTo(x - r * .75 * a, yy); ctx.lineTo(x + r * .75 * a, yy); ctx.lineTo(x + r * .75 * a, yy + 4.6); }
+  ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = '#d6d9de'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .4, r * .35, r * .18, -.6, 0, 7); ctx.fill();
+}
+function drawLd(now) {
+  if (now - LD.tN > 380) { LD.tN = now; LD.disp = round(Rldr(Ecur()) * (1 + 0.005 * gauss()), 3); ldinfo(); }
+  const ink = css('--text'), k = LD.e / 4, lx = 262, ly = 70;
+  // pénombre de la pièce
+  const gd = ctx.createLinearGradient(430, 0, 495, 0), dk = `rgba(10,14,30,${0.42 * (1 - k)})`; gd.addColorStop(0, dk); gd.addColorStop(1, 'rgba(10,14,30,0)'); ctx.fillStyle = gd; ctx.fillRect(0, 0, 495, H);
+  // table
+  ctx.fillStyle = '#8a6a48'; ctx.fillRect(0, 396, 470, 12); ctx.fillStyle = '#6d5236'; ctx.fillRect(0, 408, 470, 6);
+  // faisceau
+  const g = ctx.createLinearGradient(0, ly, 0, 396); g.addColorStop(0, `rgba(255,236,150,${0.12 + 0.55 * k})`); g.addColorStop(1, `rgba(255,236,150,${0.03 + 0.2 * k})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx - 44, ly + 26); ctx.lineTo(lx + 44, ly + 26); ctx.lineTo(lx + 150, 396); ctx.lineTo(lx - 150, 396); ctx.closePath(); ctx.fill();
+  // lampe suspendue
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, ly - 30); ctx.stroke();
+  const gb = ctx.createRadialGradient(lx, ly + 24, 2, lx, ly + 24, 40 + 50 * k); gb.addColorStop(0, `rgba(255,245,190,${0.4 + 0.6 * k})`); gb.addColorStop(1, 'rgba(255,245,190,0)');
+  ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(lx, ly + 24, 40 + 50 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = `rgb(${mix([150, 120, 60], [255, 250, 215], k).join(',')})`; ctx.beginPath(); ctx.ellipse(lx, ly + 22, 16, 12, 0, 0, 7); ctx.fill();
+  const gh = ctx.createLinearGradient(lx - 50, 0, lx + 50, 0); gh.addColorStop(0, '#2f5d62'); gh.addColorStop(.45, '#4f9aa2'); gh.addColorStop(1, '#244a4e');
+  ctx.fillStyle = gh; ctx.beginPath(); ctx.moveTo(lx - 14, ly - 32); ctx.lineTo(lx + 14, ly - 32); ctx.lineTo(lx + 48, ly + 22); ctx.lineTo(lx - 48, ly + 22); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1d3b3e'; ctx.beginPath(); ctx.ellipse(lx, ly + 22, 48, 7, 0, 0, Math.PI); ctx.fill();
+  // photorésistance sur un support
+  ctx.fillStyle = '#e8e2d4'; ctx.beginPath(); ctx.roundRect(lx - 40, 374, 80, 22, 4); ctx.fill(); ctx.strokeStyle = '#b9b09a'; ctx.lineWidth = 1; ctx.stroke();
+  ldrComp(lx, 340, 22);
+  // luxmètre
+  ctx.fillStyle = '#2b2f38'; ctx.beginPath(); ctx.roundRect(352, 300, 104, 92, 10); ctx.fill();
+  ctx.fillStyle = '#f3f4f6'; ctx.beginPath(); ctx.ellipse(404, 300, 26, 7, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#9aa3b6'; ctx.stroke();
+  ctx.fillStyle = '#c9e7c4'; ctx.beginPath(); ctx.roundRect(362, 318, 84, 34, 5); ctx.fill();
+  ctx.fillStyle = '#10291a'; ctx.font = '700 18px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'right'; ctx.fillText(nbr(Ecur(), 2).replace(/\s/g, ' '), 424, 342);
+  ctx.font = '700 11px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('lx', 427, 342);
+  ctx.fillStyle = '#e6e9f0'; ctx.font = '700 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('LUXMÈTRE', 404, 374);
+  // ohmmètre
+  const [s1, s2] = multimetre(14, 190, 168, 150, fmt(LD.disp, 3).replace(/\s/g, ''), 'kΩ', 'OHMMÈTRE');
+  fil(s1, [lx - 8, 396], [s1[0], s1[1] + 60], [lx - 60, 430], '#222');
+  fil(s2, [lx + 8, 396], [s2[0], s2[1] + 80], [lx - 20, 445], '#c62828');
+  ctx.fillStyle = k < .4 ? '#e6e9f0' : ink; ctx.font = FB; ctx.textAlign = 'left'; ctx.fillText('photorésistance', 300, 280);
+  ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(318, 286); ctx.lineTo(286, 326); ctx.stroke();
+  // graphe
+  const G = GL(); drawAxes(G);
+  if (LD.courbe && LD.pts.length >= 5) courbe(G, Rldr, css('--accent'));
+  croix(G, LD.pts, 'E', 'R');
+  const px = G.X(Ecur()), py = G.Y(LD.disp);
+  if (px <= G.x + G.w && py >= G.y) { ctx.strokeStyle = css('--muted'); ctx.setLineDash([3, 4]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, G.y + G.h); ctx.lineTo(px, py); ctx.lineTo(G.x, py); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = css('--muted'); ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 7); ctx.fill(); }
+  if (!LD.log) { ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('(points au-delà de 1 000 lx hors du graphe)', G.x + G.w, G.y + 14); }
+}
+$('le').addEventListener('input', () => { LD.e = +$('le').value; $('ldfb').hidden = true; ldinfo();
+  const E = Ecur(); $('msg').innerHTML = (E < 10 ? 'Pénombre (moins de 10 lx) : la photorésistance a une très grande résistance.' : E < 500 ? 'Éclairage intérieur (une salle de classe : environ 300 à 500 lx).' : E < 3000 ? 'Éclairage intense : la résistance devient petite.' : 'Éclairement très intense (lumière du jour) : R est très faible.') +
+    ' L’éclairement se mesure en <strong>lux</strong> (lx) avec un luxmètre.'; });
+$('ldadd').addEventListener('click', () => {
+  const fb = $('ldfb'), E = Ecur(); fb.hidden = false;
+  const i = LD.pts.findIndex(p => p.E === E); if (i >= 0) LD.pts.splice(i, 1);
+  if (LD.pts.length >= 21) { fb.className = 'res mid'; fb.textContent = 'Assez de points ! Efface-les pour recommencer.'; return; }
+  LD.pts.push({ E, R: LD.disp });
+  fb.className = 'res ok'; fb.innerHTML = `Point ajouté : E = ${nbr(E, 2)} lx, R = ${fmt(LD.disp, 3)} kΩ.` + (LD.pts.length < 5 ? ` Encore ${5 - LD.pts.length} point${LD.pts.length < 4 ? 's' : ''} au moins, de la pénombre au plein jour.` : ' Tu peux tracer la courbe moyenne.');
+  ldtab();
+});
+$('ldclr').addEventListener('click', () => { LD.pts = []; LD.courbe = false; $('ldfb').hidden = true; ldtab(); });
+$('ldcourbe').addEventListener('click', () => { LD.courbe = !LD.courbe; $('ldcourbe').setAttribute('aria-pressed', LD.courbe); ldtab();
+  if (LD.courbe) $('msg').innerHTML = 'Quand l’éclairement augmente, la résistance de la photorésistance <strong>diminue</strong>, d’abord très vite puis plus lentement.' + (LD.log ? ' Avec des axes logarithmiques (chaque grande graduation multiplie par 10), la courbe devient une droite.' : ''); });
+$('ldax').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { LD.log = b.dataset.log === '1'; $('ldax').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('msg').innerHTML = LD.log ? 'Axes <strong>logarithmiques</strong> : on passe d’une grande graduation à la suivante en multipliant par 10. Pratique quand les valeurs vont de 1 à 10 000 !' : 'Axes <strong>linéaires</strong> : la courbe descend très vite aux faibles éclairements, puis devient presque plate : difficile à lire au-delà de quelques centaines de lux.'; }));
+
+/* ================= Onglet 3 : utiliser le capteur ================= */
+const E0 = 6.00, R0 = 10.0;
+const US = { cap: 'ctn', myst: null, U: 0, I: 0, R: 0, xT: 50, xL: 100, drag: false };
+const GU = () => US.cap === 'ctn' ? G_TH : G_LOG;
+function mystere() {
+  if (US.cap === 'ctn') US.myst = Exo.irnd(4, 96); else US.myst = round(Math.pow(10, Exo.rnd(0.5, 3.7, 3)), 2);
+  const Rv = (US.cap === 'ctn' ? Rctn(US.myst) : Rldr(US.myst)) * (1 + 0.003 * gauss());
+  US.I = round(E0 / (R0 + Rv), 3); US.U = round(Rv * E0 / (R0 + Rv), 3); US.R = US.U / US.I;
+  $('usfb').hidden = true; $('usrep').value = '';
+  usinfo();
+}
+function curX() { return US.cap === 'ctn' ? US.xT : US.xL; }
+function setCur(v) {
+  if (US.cap === 'ctn') { US.xT = Math.min(100, Math.max(0, v)); $('uscur').value = US.xT; }
+  else { US.xL = Math.min(1e4, Math.max(1, v)); $('uscur').value = Math.log10(US.xL); }
+  curinfo();
+}
+function curinfo() {
+  const x = curX();
+  $('uscurinfo').innerHTML = US.cap === 'ctn' ? `Curseur : θ = <b>${fmt(round(x, 2), 2)} °C</b> → R = <b>${fmt(Rctn(x), 3)} kΩ</b> sur la courbe`
+    : `Curseur : E = <b>${nbr(x, 2)} lx</b> → R = <b>${fmt(Rldr(x), 3)} kΩ</b> sur la courbe`;
+}
+function usinfo() {
+  const c = US.cap === 'ctn';
+  $('usinfo').innerHTML = `Voltmètre : <b>U = ${fmt(US.U, 3)} V</b><br>Ampèremètre : <b>I = ${fmt(US.I, 3)} mA</b><br>` +
+    `Loi d’Ohm : R = U / I = ${fmt(US.U, 3)} / (${Exo.sci(US.I / 1000, 3)}) = ${Exo.sci(US.R * 1000, 3)} Ω, soit <b>R = ${fmt(US.R, 3)} kΩ</b>`;
+  $('uslbl').textContent = c ? 'Ma lecture : θ =' : 'Ma lecture : E ='; $('usunit').textContent = c ? '°C' : 'lx';
+  $('uscap').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cap === US.cap));
+  const s = $('uscur'); if (c) { s.min = 0; s.max = 100; s.step = 0.5; s.value = US.xT; } else { s.min = 0; s.max = 4; s.step = 0.01; s.value = Math.log10(US.xL); }
+  curinfo();
+  $('msg').innerHTML = c ? 'La CTN plonge dans une eau de température <strong>inconnue</strong>. On calcule R = U / I, puis on place R sur l’axe des ordonnées de la courbe d’étalonnage. Déplace le curseur sur le graphe (ou avec la réglette) jusqu’à ce que la courbe atteigne la valeur de R mesurée.'
+    : 'La photorésistance reçoit un éclairement <strong>inconnu</strong>. On calcule R = U / I, puis on lit E sur la courbe d’étalonnage (axes logarithmiques). Déplace le curseur jusqu’à ce que la courbe atteigne la valeur de R mesurée.';
+}
+function symbole(x, y, cap, ink) {     // dipôle vertical centré en (x, y)
+  ctx.fillStyle = css('--surface'); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(x - 10, y - 26, 20, 52); ctx.fill(); ctx.stroke();
+  if (cap === 'ctn') {
+    ctx.beginPath(); ctx.moveTo(x - 20, y + 24); ctx.lineTo(x + 20, y - 24); ctx.lineTo(x + 28, y - 24); ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('−θ', x - 34, y + 34);
+  } else {
+    ctx.beginPath(); ctx.arc(x, y, 34, 0, 7); ctx.stroke();
+    [[-1, -40], [-1, -22]].forEach(([s, dy]) => { const x1 = x - 62, y1 = y + dy - 18, x2 = x - 26, y2 = y + dy + 8; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      const a = Math.atan2(y2 - y1, x2 - x1); ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - .4), y2 - 9 * Math.sin(a - .4)); ctx.lineTo(x2 - 9 * Math.cos(a + .4), y2 - 9 * Math.sin(a + .4)); ctx.fill(); });
+  }
+}
+function appareil(x, y, l, ink) { ctx.fillStyle = css('--surface'); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 16, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = ink; ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(l, x, y + 5); }
+function afficheur(x, y, txt) { ctx.fillStyle = '#2b2f38'; ctx.beginPath(); ctx.roundRect(x - 52, y - 15, 104, 28, 6); ctx.fill(); ctx.fillStyle = '#c9e7c4'; ctx.font = '700 14px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.fillText(txt, x, y + 4); }
+function drawUs(now) {
+  const ink = css('--text'), mut = css('--muted'), c = US.cap === 'ctn';
+  const xl = 46, xr = 320, yt = 120, yb = 350, ys = 235;
+  // environnement du capteur
+  if (c) {
+    becher(xr, 176, 300, 46, 9, 196, [140, 170, 210], null);
+    ctx.fillStyle = ink; ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('θ = ?', xr - 54, 250);
+  } else {
+    const k = Math.log10(US.myst) / 4, lx = xr - 108, ly = 205;
+    ctx.fillStyle = `rgba(255,220,90,${0.25 + 0.6 * k})`; ctx.beginPath(); ctx.arc(lx, ly, 16 + 8 * k, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffd84d'; ctx.beginPath(); ctx.arc(lx, ly, 11, 0, 7); ctx.fill(); ctx.strokeStyle = '#b88a00'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = `rgba(230,170,0,${0.4 + 0.6 * k})`; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + now / 3000; ctx.beginPath(); ctx.moveTo(lx + 16 * Math.cos(a), ly + 16 * Math.sin(a)); ctx.lineTo(lx + (24 + 6 * k) * Math.cos(a), ly + (24 + 6 * k) * Math.sin(a)); ctx.stroke(); }
+    ctx.fillStyle = ink; ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('E = ?', lx, ly + 50);
+  }
+  // fils du circuit
+  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(xl, yt, xr - xl, yb - yt); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(xr, 150); ctx.lineTo(410, 150); ctx.lineTo(410, 320); ctx.lineTo(xr, 320); ctx.stroke();
+  [[xr, 150], [xr, 320]].forEach(([a, b]) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(a, b, 4, 0, 7); ctx.fill(); });
+  // courant animé
+  ctx.fillStyle = css('--accent'); const per = 2 * ((xr - xl) + (yb - yt)), sp = 18 + 220 * US.I, off = (now / 1000 * sp) % 40;
+  for (let d = off; d < per; d += 40) { let x, y; if (d < xr - xl) { x = xl + d; y = yt; } else if (d < xr - xl + yb - yt) { x = xr; y = yt + d - (xr - xl); } else if (d < 2 * (xr - xl) + yb - yt) { x = xr - (d - (xr - xl) - (yb - yt)); y = yb; } else { x = xl; y = yb - (d - 2 * (xr - xl) - (yb - yt)); }
+    if ((Math.abs(x - xr) < 1 && Math.abs(y - ys) < 36) || (Math.abs(x - 130) < 18 && y === yt) || (Math.abs(x - 225) < 30 && y === yt) || (Math.abs(y - ys) < 22 && x === xl)) continue;
+    ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fill(); }
+  // générateur
+  ctx.fillStyle = css('--surface'); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xl, ys, 20, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(xl, ys - 20); ctx.lineTo(xl, ys + 20); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('+', xl + 8, ys - 24); ctx.font = FB; ctx.fillText('générateur', xl + 26, ys - 2); ctx.fillText('6,00 V', xl + 26, ys + 16);
+  // ampèremètre
+  appareil(130, yt, 'A', ink); afficheur(130, yt - 40, fmt(US.I, 3) + ' mA');
+  // résistance
+  ctx.fillStyle = css('--surface'); ctx.beginPath(); ctx.rect(200, yt - 10, 52, 20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = FB; ctx.textAlign = 'center'; ctx.fillText('R₀ = 10,0 kΩ', 226, yt + 30);
+  // capteur
+  symbole(xr, ys, US.cap, ink);
+  ctx.fillStyle = ink; ctx.font = FB; ctx.textAlign = 'center'; ctx.fillText(c ? 'CTN' : 'photorésistance', xr - (c ? 0 : 0), yb + 22);
+  // voltmètre
+  appareil(410, ys, 'V', ink); afficheur(410, ys + 44, fmt(US.U, 3) + ' V');
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('Ampèremètre en série, voltmètre en dérivation', 20, 400);
+  ctx.fillText('aux bornes du capteur.', 20, 416);
+  ctx.fillStyle = ink; ctx.font = '700 14px system-ui, sans-serif'; ctx.fillText(`R = U / I = ${fmt(US.R, 3)} kΩ`, 20, 448);
+  // graphe + curseur
+  const G = GU(), f = c ? Rctn : Rldr; drawAxes(G); courbe(G, f, css('--accent'));
+  croix(G, c ? TH.pts : LD.pts, c ? 'th' : 'E', 'R');
+  const yR = G.Y(US.R);
+  if (yR >= G.y && yR <= G.y + G.h) { ctx.strokeStyle = '#d2552c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(G.x, yR); ctx.lineTo(G.x + G.w, yR); ctx.stroke();
+    etiquette('R mesurée', G.x + G.w - 2, yR - 14, '#d2552c', 'right'); }
+  const x = curX(), px = G.X(x), py = G.Y(f(x));
+  ctx.strokeStyle = '#2c6fd2'; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(px, G.y + G.h); ctx.lineTo(px, Math.max(G.y, py)); if (py >= G.y) ctx.lineTo(G.x, py); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#2c6fd2'; ctx.beginPath(); ctx.arc(px, G.y + G.h, 7, 0, 7); ctx.fill();
+  if (py >= G.y) { ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.fill(); etiquette(fmt(f(x), 3) + ' kΩ', G.x + 4, py - 14, '#2c6fd2', 'left'); }
+  etiquette(c ? fmt(round(x, 2), 2) + ' °C' : nbr(x, 2) + ' lx', Math.min(G.x + G.w - 30, Math.max(G.x + 30, px)), G.y + G.h - 18, '#2c6fd2');
+}
+function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+const dansG = ([x, y]) => { const G = GU(); return x > G.x - 20 && x < G.x + G.w + 20 && y > G.y - 10 && y < G.y + G.h + 30; };
+cv.addEventListener('pointerdown', e => { if (mode !== 'us') return; const p = pos(e); if (!dansG(p)) return; US.drag = true; cv.setPointerCapture(e.pointerId); setCur(GU().iX(p[0])); e.preventDefault(); });
+cv.addEventListener('pointermove', e => { if (mode !== 'us') { cv.classList.remove('drag'); return; } const p = pos(e); cv.classList.toggle('drag', US.drag || dansG(p)); if (US.drag) setCur(GU().iX(p[0])); });
+const fin = () => { US.drag = false; }; cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+$('uscur').addEventListener('input', () => setCur(US.cap === 'ctn' ? +$('uscur').value : Math.pow(10, +$('uscur').value)));
+$('uscap').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { US.cap = b.dataset.cap; mystere(); }));
+$('usnew').addEventListener('click', mystere);
+$('uschk').addEventListener('click', () => {
+  const r = Exo.lire($('usrep').value), fb = $('usfb'), c = US.cap === 'ctn'; fb.hidden = false;
+  if (!r || !isFinite(r.v) || r.v <= 0 && !c) { fb.className = 'res ko'; fb.textContent = c ? 'Écris un nombre, par exemple 37.' : 'Écris un nombre positif, par exemple 250.'; return; }
+  const vrai = c ? thDeR(US.R) : EdeR(US.R);
+  if (c) {
+    const e = Math.abs(r.v - vrai);
+    fb.className = 'res ' + (e <= 3 ? 'ok' : e <= 7 ? 'mid' : 'ko');
+    fb.innerHTML = e <= 3 ? `Bonne lecture ! D’après la courbe, θ ≈ ${fmt(round(vrai, 2), 2)} °C (température réelle de l’eau : ${US.myst} °C).`
+      : e <= 7 ? `Pas loin (écart de ${Math.round(e)} °C). Rapproche le curseur de l’intersection entre la courbe et la droite « R mesurée ».`
+      : `Trop loin. Place R = ${fmt(US.R, 3)} kΩ sur l’axe <strong>vertical</strong>, rejoins la courbe, puis descends lire θ sur l’axe horizontal.`;
+  } else {
+    const e = Math.abs(Math.log10(r.v / vrai));
+    fb.className = 'res ' + (e <= 0.07 ? 'ok' : e <= 0.18 ? 'mid' : 'ko');
+    fb.innerHTML = e <= 0.07 ? `Bonne lecture ! D’après la courbe, E ≈ ${nbr(vrai, 2)} lx (éclairement réel : ${nbr(US.myst, 2)} lx).`
+      : e <= 0.18 ? `Pas loin (écart d’environ ${Math.round((Math.pow(10, e) - 1) * 100)} %). Ajuste le curseur sur l’intersection.`
+      : `Trop loin. Place R = ${fmt(US.R, 3)} kΩ sur l’axe <strong>vertical</strong>, rejoins la courbe, puis lis E sur l’axe horizontal (graduations × 10).`;
+  }
+});
+
+/* ================= interface ================= */
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['th', 'ld', 'us'].forEach(m => $('p-' + m).hidden = mode !== m);
+  cv.classList.remove('drag');
+  if (mode === 'th') { thinfo(); $('msg').innerHTML = 'Règle la température de l’eau. Quand le thermomètre est stable, relève R sur l’ohmmètre et ajoute le point à la courbe d’étalonnage. Prends des points de 0 à 100 °C.'; }
+  else if (mode === 'ld') { ldinfo(); $('msg').innerHTML = 'Règle l’éclairement de la lampe. Le luxmètre, placé à côté, donne l’éclairement E reçu par la photorésistance. Ajoute des points de 1 à 10 000 lx.'; }
+  else usinfo();
+}));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  if (mode === 'th') drawTh(now, dt); else { TH.w += (TH.c - TH.w) * (1 - Math.exp(-dt / 0.7)); if (mode === 'ld') drawLd(now); else drawUs(now); }
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+resize(); thinfo(); thtab(); ldinfo(); ldtab(); mystere();
+$('msg').innerHTML = 'Règle la température de l’eau. Quand le thermomètre est stable, relève R sur l’ohmmètre et ajoute le point à la courbe d’étalonnage. Prends des points de 0 à 100 °C.';
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte, sci, round, expo } = Exo;
+const nb = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+let nclip = 0;
+/* courbe d'étalonnage en SVG ; lect = [{x, y}] : lectures tracées en pointillés */
+function svgCourbe(c, lect = []) {
+  const Wd = 470, Hd = 340, L = 56, Rm = 16, T = 30, Bm = 46, pw = Wd - L - Rm, ph = Hd - T - Bm, id = 'cc' + (++nclip);
+  const X = v => L + (v - c.x0) / (c.x1 - c.x0) * pw, Y = v => T + ph - (v - c.y0) / (c.y1 - c.y0) * ph;
+  const maj = (v, M) => Math.abs(v / M - Math.round(v / M)) < 1e-6;
+  let g = '', lab = '';
+  for (let i = 0, n = Math.round((c.x1 - c.x0) / c.xm); i <= n; i++) { const v = c.x0 + i * c.xm, x = X(v).toFixed(1), M = maj(v, c.xM);
+    g += `<line class="${M ? 'gM' : 'gm'}" x1="${x}" y1="${T}" x2="${x}" y2="${T + ph}"/>`; if (M) lab += `<text x="${x}" y="${T + ph + 16}" text-anchor="middle">${nb(v)}</text>`; }
+  for (let i = 0, n = Math.round((c.y1 - c.y0) / c.ym); i <= n; i++) { const v = c.y0 + i * c.ym, y = Y(v).toFixed(1), M = maj(v, c.yM);
+    g += `<line class="${M ? 'gM' : 'gm'}" x1="${L}" y1="${y}" x2="${L + pw}" y2="${y}"/>`; if (M) lab += `<text x="${L - 6}" y="${(+y + 4).toFixed(1)}" text-anchor="end">${nb(v)}</text>`; }
+  let d = ''; for (let i = 0; i <= 300; i++) { const v = c.x0 + (c.x1 - c.x0) * i / 300, vv = Math.max(v, c.xdeb || c.x0); d += (i ? 'L' : 'M') + X(vv).toFixed(1) + ' ' + Math.max(-50, Y(c.f(vv))).toFixed(1); }
+  let r = '';
+  lect.forEach(p => { r += `<path class="rd" d="M${X(p.x).toFixed(1)} ${T + ph} V${Y(p.y).toFixed(1)} H${L}"/><circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4" fill="#d23c3c"/>`; });
+  return `<svg class="svgc" viewBox="0 0 ${Wd} ${Hd}" role="img" aria-label="${c.aria}"><defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath></defs>
+    <rect class="bg" x="0.5" y="0.5" width="${Wd - 1}" height="${Hd - 1}" rx="8"/>${g}
+    <line class="ax" x1="${L}" y1="${T - 6}" x2="${L}" y2="${T + ph}"/><line class="ax" x1="${L}" y1="${T + ph}" x2="${L + pw + 6}" y2="${T + ph}"/>
+    <path class="cv" d="${d}" clip-path="url(#${id})"/>${r}${lab}
+    <text class="t" x="${L - 40}" y="${T - 12}">${c.yl}</text><text class="t" x="${L + pw}" y="${T + ph + 36}" text-anchor="end">${c.xl}</text></svg>`;
+}
+const ctn = (R25, B) => th => R25 * Math.exp(B * (1 / (th + 273.15) - 1 / 298.15));
+const ctnInv = (R25, B) => R => 1 / (1 / 298.15 + Math.log(R / R25) / B) - 273.15;
+/* marge pour une tolérance absolue tol avec n CS */
+const marge = (rep, n, tol) => tol / Math.pow(10, expo(rep) - n + 1);
+const ROHM = 'R = U / I avec R en ohms (Ω), U en volts (V) et I en ampères (A). 1 mA = 10<sup>−3</sup> A ; 1 kΩ = 10<sup>3</sup> Ω.';
+const RLECT = 'Pour lire une valeur : on part de l’axe de la grandeur connue, on rejoint la courbe, puis on lit l’autre grandeur sur l’autre axe. Repère d’abord la valeur d’une petite graduation.';
+
+Exo.monter('exo-cap', [
+  { id: 'ctn', label: 'Lire une courbe (CTN)', rappel: RLECT, gen() {
+    const R25 = pick([10, 22]), B = pick([3950, 3600]), f = ctn(R25, B), fi = ctnInv(R25, B);
+    const big = R25 === 22, ym = big ? 2 : 1;
+    const c = { f, x0: 0, x1: 100, xM: 10, xm: 2, y0: 0, y1: big ? 80 : 35, yM: big ? 10 : 5, ym, xl: 'θ (°C)', yl: 'R (kΩ)', aria: 'Courbe d’étalonnage d’une thermistance CTN' };
+    const th1 = irnd(12, 55), Rm = round(f(th1), 3), rep1 = fi(Rm);
+    let th2; do th2 = 5 * irnd(1, 12); while (Math.abs(th2 - th1) < 8);
+    const rep2 = f(th2);
+    return {
+      enonce: `<p>Voici la courbe d’étalonnage d’une thermistance CTN (R<sub>25</sub> = ${R25} kΩ).</p>${svgCourbe(c)}
+        <p class="small">Donne les résultats avec 2 chiffres significatifs (précision d’une lecture graphique).</p>`,
+      questions: [
+        { label: `1. La CTN plongée dans un liquide a une résistance R = ${fmt(Rm, 3)} kΩ. Quelle est la température du liquide ?`, unite: '°C', rep: rep1, cs: 2, marge: marge(rep1, 2, 4) },
+        { label: `2. Quelle est la résistance de la CTN à ${th2} °C ?`, unite: 'kΩ', rep: rep2, cs: 2, marge: marge(rep2, 2, 0.6 * ym) },
+        { label: '3. Quand la température augmente, la résistance de cette thermistance…', choix: ['diminue', 'augmente', 'reste constante'], rep: 0 }
+      ],
+      correction: `<p>Lectures sur la courbe (pointillés rouges) :</p>${svgCourbe(c, [{ x: rep1, y: Rm }, { x: th2, y: rep2 }])}` +
+        etape({ q: '1.', note: `On place R = ${fmt(Rm, 3)} kΩ sur l’axe vertical, on rejoint horizontalement la courbe, puis on descend lire θ sur l’axe horizontal.`, res: `θ ≈ ${res(rep1, 2, '°C')} (à quelques °C près)` }) +
+        etape({ q: '2.', note: `On part de θ = ${th2} °C sur l’axe horizontal, on monte jusqu’à la courbe, puis on lit R sur l’axe vertical.`, res: `R ≈ ${res(rep2, 2, 'kΩ')} = ${res(rep2 * 1000, 2, 'Ω')}` }) +
+        texte('3.', 'La courbe <strong>descend</strong> : R diminue quand θ augmente. C’est le sens du nom CTN : coefficient de température <strong>négatif</strong>.')
+    };
+  } },
+  { id: 'ldr', label: 'Lire une courbe (photorésistance)', rappel: RLECT, gen() {
+    const k = pick([80, 100, 120]), f = E => k * Math.pow(E, -0.7), fi = R => Math.pow(R / k, -1 / 0.7);
+    const c = { f, x0: 0, x1: 100, xM: 10, xm: 2, y0: 0, y1: k > 100 ? 30 : 25, yM: 5, ym: 1, xdeb: 2, xl: 'E (lx)', yl: 'R (kΩ)', aria: 'Courbe d’étalonnage d’une photorésistance' };
+    const E1 = irnd(22, 90), Rm = round(f(E1), 3), rep1 = fi(Rm);
+    let E2; do E2 = 10 * irnd(2, 9); while (Math.abs(E2 - E1) < 10);
+    const rep2 = f(E2);
+    return {
+      enonce: `<p>On a étalonné une photorésistance pour de faibles éclairements (pièce peu éclairée). Voici sa courbe d’étalonnage.</p>${svgCourbe(c)}
+        <p class="small">Donne les résultats avec 2 chiffres significatifs.</p>`,
+      questions: [
+        { label: `1. L’ohmmètre indique R = ${fmt(Rm, 3)} kΩ. Quel est l’éclairement reçu ?`, unite: 'lx', rep: rep1, cs: 2, marge: marge(rep1, 2, 5) },
+        { label: `2. Quelle est la résistance de la photorésistance pour E = ${E2} lx ?`, unite: 'kΩ', rep: rep2, cs: 2, marge: marge(rep2, 2, 0.6) },
+        { label: '3. Dans l’obscurité presque totale, la résistance de la photorésistance est…', choix: ['très grande', 'très petite', 'nulle'], rep: 0 }
+      ],
+      correction: `<p>Lectures sur la courbe (pointillés rouges) :</p>${svgCourbe(c, [{ x: rep1, y: Rm }, { x: E2, y: rep2 }])}` +
+        etape({ q: '1.', note: `On place R = ${fmt(Rm, 3)} kΩ sur l’axe vertical, on rejoint la courbe, puis on lit E sur l’axe horizontal (une petite graduation = 2 lx).`, res: `E ≈ ${res(rep1, 2, 'lx')} (à quelques lux près)` }) +
+        etape({ q: '2.', note: `On part de E = ${E2} lx, on monte jusqu’à la courbe, on lit R (une petite graduation = 1 kΩ).`, res: `R ≈ ${res(rep2, 2, 'kΩ')}` }) +
+        texte('3.', 'Quand l’éclairement diminue, R <strong>augmente</strong> : dans le noir, la résistance d’une photorésistance devient <strong>très grande</strong> (souvent plus de 1 MΩ).')
+    };
+  } },
+  { id: 'ohm', label: 'R = U / I', rappel: ROHM, gen() {
+    const f = ctn(10, 3950), th = 20 * irnd(0, 4) + irnd(4, 16), Rv = f(th);
+    const I = round(6 / (10 + Rv), 3), U = round(Rv * 6 / (10 + Rv), 3), Rm = U / I;   // I en mA, R en kΩ
+    const tab = [0, 20, 40, 60, 80, 100];
+    const inter = ['entre 0 et 20 °C', 'entre 20 et 40 °C', 'entre 40 et 60 °C', 'entre 60 et 80 °C', 'entre 80 et 100 °C'];
+    const ri = Math.floor(th / 20);
+    return {
+      enonce: `<p>Une thermistance CTN est branchée en série avec un générateur et un conducteur ohmique. Un voltmètre branché à ses bornes indique <strong>U = ${fmt(U, 3)} V</strong> ; un ampèremètre en série indique <strong>I = ${fmt(I, 3)} mA</strong>.</p>
+        <p>Tableau d’étalonnage de la CTN :</p>
+        <table class="t" style="max-width:520px"><tr><th>θ (°C)</th>${tab.map(t => `<td>${t}</td>`).join('')}</tr><tr><th>R (kΩ)</th>${tab.map(t => `<td>${fmt(f(t), 3)}</td>`).join('')}</tr></table>`,
+      questions: [
+        { label: '1. Convertis l’intensité I en ampères.', unite: 'A', rep: I / 1000, cs: 3 },
+        { label: '2. Calcule la résistance R de la thermistance en ohms.', unite: 'Ω', rep: Rm * 1000, cs: 3 },
+        { label: '3. Exprime R en kiloohms.', unite: 'kΩ', rep: Rm, cs: 3 },
+        { label: '4. La température de la thermistance est…', choix: inter, rep: ri }
+      ],
+      correction: etape({ q: '1.', lit: '1 mA = 10<sup>−3</sup> A', an: `I = ${fmt(I, 3)} × 10<sup>−3</sup> A`, res: `I = ${res(I / 1000, 3, 'A')}` }) +
+        etape({ q: '2.', lit: 'R = U / I (U en V, I en A)', an: `R = ${fmt(U, 3)} / (${sci(I / 1000, 3)})`, res: `R = ${res(Rm * 1000, 3, 'Ω')}` }) +
+        etape({ q: '3.', lit: '1 kΩ = 10<sup>3</sup> Ω', an: `R = ${sci(Rm * 1000, 3)} / 10<sup>3</sup>`, res: `R = ${res(Rm, 3, 'kΩ')}` }) +
+        texte('4.', `D’après le tableau, ${fmt(f(20 * (ri + 1)), 3)} kΩ &lt; ${fmt(Rm, 3)} kΩ &lt; ${fmt(f(20 * ri), 3)} kΩ : la température est <strong>${inter[ri]}</strong>. (Pour une valeur précise, on utiliserait la courbe d’étalonnage.)`)
+    };
+  } },
+  { id: 'choix', label: 'Choisir le bon capteur', gen() {
+    const CAP = ['une thermistance CTN', 'une photorésistance', 'un microphone', 'un capteur de pression'];
+    const POOL = [
+      ['Allumer automatiquement l’éclairage d’une rue à la tombée de la nuit.', 1, 'Il faut détecter une baisse de l’<strong>éclairement</strong> : photorésistance.'],
+      ['Régler automatiquement la luminosité de l’écran d’un smartphone.', 1, 'L’écran s’adapte à l’<strong>éclairement</strong> ambiant : photorésistance (ou photodiode).'],
+      ['Déclencher le ventilateur d’un ordinateur quand le processeur chauffe.', 0, 'Il faut mesurer une <strong>température</strong> : thermistance.'],
+      ['Mesurer la température de l’eau d’un aquarium.', 0, 'Grandeur mesurée : la <strong>température</strong> → thermistance CTN.'],
+      ['Fabriquer un thermomètre médical électronique.', 0, 'Le thermomètre électronique contient une <strong>thermistance</strong>.'],
+      ['Enregistrer la voix d’un chanteur.', 2, 'Le son est une vibration de l’air : le <strong>microphone</strong> la transforme en tension électrique.'],
+      ['Détecter les pleurs d’un bébé dans un babyphone.', 2, 'Il faut capter un <strong>son</strong> : microphone.'],
+      ['Surveiller le gonflage des pneus d’une voiture.', 3, 'Le gonflage se contrôle par la <strong>pression</strong> de l’air dans le pneu.'],
+      ['Estimer l’altitude d’un drone (la pression de l’air diminue quand on monte).', 3, 'L’altitude se déduit de la <strong>pression</strong> atmosphérique : capteur de pression.']
+    ];
+    const qs = shuffle(POOL).slice(0, 3);
+    return {
+      enonce: '<p>Pour chaque situation, choisis le capteur adapté : quelle <strong>grandeur physique</strong> faut-il mesurer ?</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p[0]}`, choix: CAP, rep: p[1] })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, `${p[2]} Réponse : <strong>${CAP[p[1]]}</strong>.`)).join('')
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Quand la température augmente, la résistance d’une thermistance CTN…', c: ['diminue', 'augmente', 'ne change pas'], e: 'CTN = coefficient de température <strong>négatif</strong> : R <strong>diminue</strong> quand θ augmente.' },
+      { q: 'Quand l’éclairement augmente, la résistance d’une photorésistance…', c: ['diminue', 'augmente', 'ne change pas'], e: 'Plus la photorésistance reçoit de lumière, plus sa résistance est <strong>petite</strong>.' },
+      { q: 'Un capteur électrique transforme…', c: ['une grandeur physique en grandeur électrique', 'une grandeur électrique en lumière', 'de l’énergie électrique en chaleur'], e: 'Le capteur convertit une <strong>grandeur physique</strong> (θ, E, pression…) en <strong>grandeur électrique</strong> (R, U…).' },
+      { q: 'Pour étalonner une thermistance, on mesure…', c: ['sa résistance pour plusieurs températures connues', 'sa résistance à une seule température', 'la tension du générateur'], e: 'Étalonner, c’est mesurer R pour <strong>plusieurs valeurs connues</strong> de θ (lues sur un thermomètre de référence), puis tracer R = f(θ).' },
+      { q: 'Une courbe d’étalonnage R = f(θ) représente…', c: ['R en ordonnée et θ en abscisse', 'θ en ordonnée et R en abscisse', 'R en fonction du temps'], e: '« R = f(θ) » : R en <strong>ordonnée</strong> (axe vertical), θ en <strong>abscisse</strong> (axe horizontal).' },
+      { q: 'On mesure directement la résistance d’un capteur avec…', c: ['un ohmmètre, capteur hors circuit', 'un voltmètre en série', 'un ampèremètre en dérivation'], e: 'L’<strong>ohmmètre</strong> se branche aux bornes du dipôle <strong>retiré du circuit</strong> (non alimenté). Sinon on calcule R = U / I.' },
+      { q: 'L’éclairement reçu par une surface se mesure…', c: ['en lux, avec un luxmètre', 'en watts, avec un wattmètre', 'en ohms, avec un ohmmètre'], e: 'L’éclairement E s’exprime en <strong>lux (lx)</strong> et se mesure avec un <strong>luxmètre</strong>.' },
+      { q: 'Dans la relation R = U / I, si U est en volts et R en ohms, I doit être exprimée en…', c: ['ampères (A)', 'milliampères (mA)', 'kiloohms (kΩ)'], e: 'Unités du système international : U en V, I en <strong>A</strong>, R en Ω. Penser à convertir les mA : 1 mA = 10<sup>−3</sup> A.' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return { enonce: '<p>Choisis la bonne réponse.</p>', questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })), correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('') };
+  } }
+]);
+})();
+</script>
+</body>
+</html>
