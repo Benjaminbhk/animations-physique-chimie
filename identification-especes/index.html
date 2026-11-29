@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identifier une espèce chimique</title>
+<meta name="description" content="Simulation interactive de Seconde : chromatographie sur couche mince (CCM) et rapport frontal Rf, banc Kofler et température de fusion, tests chimiques (eau de chaux, sulfate de cuivre anhydre, allumette, bûchette), composition de l'air et pourcentage massique d'un mélange. Exercices corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#0f7a6e; --accent-soft:#e0f3f0; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#4fd1bf; --accent-soft:#0f2e2a; --accent-ink:#08201c;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#4fd1bf; --accent-soft:#0f2e2a; --accent-ink:#08201c;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:none}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent);width:100%}
+input[type=text]{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:8ch}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+select{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:38px;max-width:100%}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.22rem .35rem;text-align:left}
+table.t td:last-child,table.t th:last-child{text-align:right}
+table.t tr.hl td{color:var(--accent);font-weight:700}
+.sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-.05em;margin-right:.3em;border:1px solid rgba(0,0,0,.25)}
+.small{font-size:.85rem;color:var(--muted)}
+.subtabs{margin-bottom:10px}
+[hidden]{display:none!important}
+.svgccm{display:block;max-width:100%;height:auto;margin:.4rem 0}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Identifier une espèce chimique</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Pour savoir si un échantillon est un <strong>corps pur</strong> ou un <strong>mélange</strong>, et quelles espèces il contient, on le <strong>compare</strong> à des espèces de référence :
+    même comportement en <strong>chromatographie sur couche mince</strong> (même rapport frontal R<sub>f</sub>), même <strong>température de changement d'état</strong>, mêmes résultats aux <strong>tests chimiques</strong>.
+    On décrit aussi la <strong>composition</strong> d'un mélange par des pourcentages en masse ou en volume, comme pour l'air.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation : identifier une espèce chimique">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="ccm" aria-pressed="true">🧪 Chromatographie (CCM)</button>
+      <button type="button" class="seg" data-mode="kof" aria-pressed="false">🌡️ Banc Kofler et autres tests</button>
+      <button type="button" class="seg" data-mode="air" aria-pressed="false">💨 Composition d'un mélange</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Expérience d'identification d'espèces chimiques"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <!-- ============ CCM ============ -->
+        <div id="p-ccm">
+          <h3>1. Que veut-on analyser ?</h3>
+          <div class="grid3" id="kits" role="group" aria-label="Famille d'échantillons"></div>
+          <h3 style="margin-top:12px">2. Dépôts sur la ligne <small id="nsel"></small></h3>
+          <div class="grid2" id="deps" role="group" aria-label="Choisir les dépôts"></div>
+          <div class="info small" id="cinfo" style="margin-top:8px"></div>
+          <h3 style="margin-top:12px">3. Élution puis révélation</h3>
+          <div class="grid2">
+            <button id="elu" type="button">▶ Lancer l'élution</button>
+            <button id="raz" type="button" class="ghost">↺ Nouvelle plaque</button>
+          </div>
+          <div class="grid2" id="revb" style="margin-top:6px">
+            <button id="uv" type="button" class="seg" aria-pressed="false">🔦 Lampe UV</button>
+            <button id="i2" type="button" class="seg" aria-pressed="false">🟤 Vapeurs de diiode</button>
+          </div>
+          <h3 style="margin-top:12px">4. Mesure du rapport frontal</h3>
+          <div class="info" id="minfo"></div>
+          <div class="row"><label for="rfrep" style="font-weight:600">R<sub>f</sub> = h / H =</label>
+            <input id="rfrep" type="text" inputmode="decimal" autocomplete="off" aria-label="Rapport frontal calculé">
+            <button id="rfchk" type="button" class="ghost">Vérifier</button></div>
+          <div class="res" id="rffb" hidden aria-live="polite"></div>
+          <table class="t" id="rftab" style="margin-top:8px" hidden><thead><tr><th>Dépôt</th><th>h (cm)</th><th>R<sub>f</sub></th></tr></thead><tbody></tbody></table>
+          <h3 style="margin-top:12px">5. Conclusion</h3>
+          <div class="row" style="margin-top:0"><label for="cq" class="small">Échantillon :</label><select id="cq" aria-label="Échantillon à analyser"></select></div>
+          <div class="small" style="margin:6px 0 4px">Il contient (clique les espèces) :</div>
+          <div class="grid2" id="cesp" role="group" aria-label="Espèces présentes"></div>
+          <button id="cchk" type="button" class="ghost" style="margin-top:6px;width:100%">Vérifier ma conclusion</button>
+          <div class="res" id="cfb" hidden aria-live="polite"></div>
+        </div>
+        <!-- ============ Kofler / tests ============ -->
+        <div id="p-kof" hidden>
+          <div class="grid2 subtabs" id="ksub" role="group" aria-label="Choisir l'expérience">
+            <button type="button" class="seg" data-s="kof" aria-pressed="true">Banc Kofler</button>
+            <button type="button" class="seg" data-s="test" aria-pressed="false">Tests chimiques</button>
+          </div>
+          <div id="kof-a">
+            <h3>1. Solide inconnu <small id="kname"></small></h3>
+            <div class="grid2">
+              <button id="knew" type="button" class="ghost">🎲 Autre solide</button>
+              <button id="kdep" type="button">Déposer la poudre</button>
+            </div>
+            <h3 style="margin-top:12px">2. Index de lecture <small id="kout"></small></h3>
+            <input id="kx" type="range" min="50" max="260" step="1" value="100" aria-label="Position de l'index en degrés Celsius">
+            <p class="small" style="margin:4px 0 0">Déplace l'index (ou fais-le glisser sur l'image) jusqu'à la limite entre la poudre et le liquide.</p>
+            <h3 style="margin-top:12px">3. Identifier le solide</h3>
+            <table class="t" id="ktab"><thead><tr><th>Espèce</th><th>θ<sub>fusion</sub> (°C)</th></tr></thead><tbody></tbody></table>
+            <div class="row"><select id="ksel" aria-label="Espèce proposée"></select><button id="kchk" type="button" class="ghost">Vérifier</button></div>
+            <div class="res" id="kfb" hidden aria-live="polite"></div>
+          </div>
+          <div id="kof-b" hidden>
+            <h3>1. Test</h3>
+            <div class="grid2" id="tests" role="group" aria-label="Choisir le test"></div>
+            <h3 style="margin-top:12px">2. Échantillon testé</h3>
+            <select id="tsamp" aria-label="Échantillon testé" style="width:100%"></select>
+            <button id="tgo" type="button" style="margin-top:10px;width:100%">▶ Réaliser le test</button>
+            <div class="info" id="tinfo" style="margin-top:10px"></div>
+          </div>
+        </div>
+        <!-- ============ composition ============ -->
+        <div id="p-air" hidden>
+          <div class="grid2 subtabs" id="asub" role="group" aria-label="Choisir le mélange">
+            <button type="button" class="seg" data-s="air" aria-pressed="true">L'air</button>
+            <button type="button" class="seg" data-s="mas" aria-pressed="false">% massique</button>
+          </div>
+          <div id="air-a">
+            <h3>1. Mettre en évidence</h3>
+            <div class="grid4" id="afil" role="group" aria-label="Molécules mises en évidence"></div>
+            <h3 style="margin-top:12px">2. Volume d'air <small id="avout"></small></h3>
+            <input id="av" type="range" min="1" max="500" step="1" value="100" aria-label="Volume d'air en litres">
+            <div class="info" id="ainfo" style="margin-top:10px"></div>
+          </div>
+          <div id="air-b" hidden>
+            <h3>1. Masse de sucre <small id="msout"></small></h3>
+            <input id="ms" type="range" min="0" max="80" step="0.5" value="25" aria-label="Masse de sucre en grammes">
+            <h3 style="margin-top:12px">2. Masse d'eau <small id="meout"></small></h3>
+            <input id="me" type="range" min="50" max="400" step="5" value="200" aria-label="Masse d'eau en grammes">
+            <div class="info" id="binfo" style="margin-top:10px"></div>
+            <div class="row"><label for="prep" style="font-weight:600">P<sub>sucre</sub> =</label>
+              <input id="prep" type="text" inputmode="decimal" autocomplete="off" aria-label="Pourcentage massique de sucre"> %
+              <button id="pchk" type="button" class="ghost">Vérifier</button></div>
+            <div class="res" id="pfb" hidden aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Corps pur, mélange, CCM</h3>Un <strong>corps pur</strong> ne contient qu'une seule espèce chimique ; un <strong>mélange</strong> en contient plusieurs.
+        En CCM, un corps pur donne <strong>une seule tache</strong>. Deux taches à la même hauteur (même <strong>R<sub>f</sub> = h / H</strong>, dans les mêmes conditions) correspondent à la <strong>même espèce</strong>.</div>
+      <div><h3>Changements d'état et tests</h3>Sous pression donnée, un corps pur fond (et bout) à une <strong>température fixe</strong>, caractéristique de l'espèce : on la repère au banc Kofler.
+        Eau de chaux troublée → <strong>CO<sub>2</sub></strong> ; sulfate de cuivre anhydre bleui → <strong>eau</strong> ; détonation à la flamme → <strong>H<sub>2</sub></strong> ; bûchette rallumée → <strong>O<sub>2</sub></strong>.</div>
+      <div><h3>Composition d'un mélange</h3>Pourcentage massique : <strong>P = m<sub>espèce</sub> / m<sub>totale</sub></strong> (× 100 %).
+        Pourcentage volumique : <strong>V<sub>espèce</sub> / V<sub>totale</sub></strong>. L'air contient en volume environ <strong>78 % de diazote</strong>, <strong>21 % de dioxygène</strong> et 1 % d'autres gaz (surtout de l'argon).</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des chromatogrammes et des valeurs tirés au hasard. Mesure, compare, calcule.</p>
+    <div id="exo-id"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Rapports frontaux indicatifs (ils dépendent de la plaque et de l'éluant) ; températures de fusion sous 1 bar.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const { fmt } = Exo;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'ccm';
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+const nb = (x, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const r1 = x => Math.round(x * 10) / 10;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function mix(c1, c2, t) {   // couleurs #rrggbb
+  const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+  const ch = s => Math.round(lerp((a >> s) & 255, (b >> s) & 255, t));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+function arrow2(x1, y1, x2, y2, col, txt, tx, ty, align = 'center') {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  [[x2, y2, a], [x1, y1, a + Math.PI]].forEach(([x, y, b]) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8 * Math.cos(b - .4), y - 8 * Math.sin(b - .4)); ctx.lineTo(x - 8 * Math.cos(b + .4), y - 8 * Math.sin(b + .4)); ctx.closePath(); ctx.fill(); });
+  if (txt) { ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, tx, ty); }
+}
+function poly(pts, fill, stroke, lw = 1.5) {
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function evPos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+
+/* =====================================================================
+   1. Chromatographie sur couche mince
+   ===================================================================== */
+const KITS = {
+  col: { nom: 'Colorants', eluant: 'eau salée', vis: true,
+    esp: { E102: { n: 'E102 (tartrazine)', rf: .50, c: '#f0b800' }, E131: { n: 'E131 (bleu patenté V)', rf: .80, c: '#1e5fd6' }, E124: { n: 'E124 (rouge cochenille A)', rf: .31, c: '#d8283a' } },
+    dep: [{ lab: 'E102', n: 'E102 (référence)', sp: ['E102'], ref: 1 }, { lab: 'E131', n: 'E131 (référence)', sp: ['E131'], ref: 1 }, { lab: 'E124', n: 'E124 (référence)', sp: ['E124'], ref: 1 },
+      { lab: 'menthe', n: 'Sirop de menthe', sp: ['E102', 'E131'] }, { lab: 'violet', n: 'Bonbon violet', sp: ['E124', 'E131'] }, { lab: 'citron', n: 'Sirop de citron', sp: ['E102'] }],
+    def: [0, 1, 2, 3] },
+  med: { nom: 'Médicaments', eluant: 'acétate d’éthyle + cyclohexane', vis: false,
+    esp: { par: { n: 'paracétamol', rf: .44, uv: 1 }, caf: { n: 'caféine', rf: .19, uv: 1 }, asp: { n: 'aspirine', rf: .72, uv: 1 }, sal: { n: 'acide salicylique', rf: .58, uv: 1 } },
+    dep: [{ lab: 'para.', n: 'Paracétamol (référence)', sp: ['par'], ref: 1 }, { lab: 'caf.', n: 'Caféine (référence)', sp: ['caf'], ref: 1 }, { lab: 'asp.', n: 'Aspirine (référence)', sp: ['asp'], ref: 1 },
+      { lab: 'cp X', n: 'Comprimé X', sp: ['par', 'caf'] }, { lab: 'cp Y', n: 'Comprimé Y (vieux)', sp: ['asp', 'sal'] }],
+    def: [0, 1, 2, 3] },
+  men: { nom: 'Menthe', eluant: 'cyclohexane + acétate d’éthyle', vis: false,
+    esp: { mol: { n: 'menthol', rf: .30, uv: 0 }, mon: { n: 'menthone', rf: .56, uv: 0 }, lim: { n: 'limonène', rf: .90, uv: 0 } },
+    dep: [{ lab: 'menthol', n: 'Menthol (référence)', sp: ['mol'], ref: 1 }, { lab: 'menth.', n: 'Menthone (référence)', sp: ['mon'], ref: 1 },
+      { lab: 'H.E.', n: 'Huile essentielle de menthe (naturelle)', sp: ['mol', 'mon', 'lim'] }, { lab: 'synth.', n: 'Arôme de menthe de synthèse', sp: ['mol'] }],
+    def: [0, 1, 2, 3] }
+};
+const PW = 5.6, PH = 8, LD = 1.0, LE = 0.5;     // plaque (cm) : largeur, hauteur, ligne de dépôt, niveau d'éluant
+const C = { kit: 'col', sel: [], p: 0, run: false, t0: 0, done: false, rev: null, Hf: 6, H: null, hs: null, hover: null, circ: {}, noise: {}, tdone: 0, mes: [], cq: 0, cesp: new Set() };
+const kit = () => KITS[C.kit];
+const laneX = i => 0.8 + i * 1.0;
+function front() { return LE + (C.Hf + LD - LE) * Math.sqrt(C.p); }
+function spotsAll() {
+  const k = kit(), f = front(), out = [], prog = Math.max(0, f - LD) / C.Hf;
+  C.sel.forEach((di, lane) => k.dep[di].sp.forEach(s => {
+    const key = lane + ':' + s; if (C.noise[key] === undefined) C.noise[key] = (Math.random() - .5) * .03;
+    const rf = k.esp[s].rf + C.noise[key];
+    out.push({ key, lane, di, s, rf, y: LD + rf * Math.max(0, f - LD), rx: .17 + .05 * prog, ry: .15 + .13 * rf * prog, e: k.esp[s] });
+  }));
+  return out;
+}
+function visible(sp) { const k = kit(); return k.vis || C.rev === 'i2' || (C.rev === 'uv' && sp.e.uv); }
+
+function drawPlate(x0, yb, k, opt) {
+  const z = opt.zoom, f = front(), uv = z && C.rev === 'uv', i2 = C.rev === 'i2';
+  const X = cm => x0 + cm * k, Y = cm => yb - cm * k;
+  // épaisseur (pseudo-3D)
+  poly([[X(PW), Y(PH)], [X(PW) + 4, Y(PH) - 3], [X(PW) + 4, yb - 3], [X(PW), yb]], '#b9bec7');
+  poly([[X(0), Y(PH)], [X(0) + 4, Y(PH) - 3], [X(PW) + 4, Y(PH) - 3], [X(PW), Y(PH)]], '#d4d8de');
+  ctx.fillStyle = uv ? '#8dfc9e' : i2 ? '#f6ecc8' : '#fbfbf7'; ctx.fillRect(X(0), Y(PH), PW * k, PH * k);
+  if (uv) { const g = ctx.createRadialGradient(X(PW / 2), Y(PH / 2), 10, X(PW / 2), Y(PH / 2), PH * k * .7); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(0,80,40,.15)'); ctx.fillStyle = g; ctx.fillRect(X(0), Y(PH), PW * k, PH * k); }
+  // partie mouillée par l'éluant
+  if ((C.run || C.p > 0) && !C.done) { ctx.fillStyle = 'rgba(120,150,190,.22)'; ctx.fillRect(X(0), Y(f), PW * k, f * k);
+    ctx.strokeStyle = 'rgba(70,100,150,.55)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let c = 0; c <= PW; c += .1) { const yy = Y(f + .03 * Math.sin(c * 7 + C.p * 30)); c ? ctx.lineTo(X(c), yy) : ctx.moveTo(X(c), yy); } ctx.stroke(); }
+  // ligne de dépôt (crayon)
+  ctx.strokeStyle = 'rgba(90,90,90,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(.25), Y(LD)); ctx.lineTo(X(PW - .25), Y(LD)); ctx.stroke();
+  // front de l'éluant marqué au crayon
+  if (C.done) { ctx.strokeStyle = 'rgba(60,60,60,.8)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(X(.1), Y(C.Hf + LD)); ctx.lineTo(X(PW - .1), Y(C.Hf + LD)); ctx.stroke(); }
+  // repères des dépôts
+  ctx.fillStyle = 'rgba(80,80,80,.75)'; ctx.font = `${z ? 12 : 9}px system-ui, sans-serif`; ctx.textAlign = 'center';
+  C.sel.forEach((di, i) => { ctx.fillText(String(i + 1), X(laneX(i)), Y(LD) + (z ? 18 : 12)); });
+  // taches
+  const sps = spotsAll();
+  sps.forEach(sp => {
+    const cx = X(laneX(sp.lane)), cy = Y(sp.y), rx = sp.rx * k, ry = sp.ry * k, vis = visible(sp);
+    if (vis) {
+      let col;
+      if (kit().vis) col = sp.e.c; else if (uv) col = '#3a2d58'; else if (i2) col = '#8a5418'; else col = null;
+      if (col) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(rx, ry));
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(1, ry / rx); ctx.translate(-cx, -cy);
+        const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx); gg.addColorStop(0, col); gg.addColorStop(.65, col); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        const ga = ctx.globalAlpha; ctx.globalAlpha = ga * (kit().vis ? .9 : .85); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(cx, cy, rx * 1.15, 0, 7); ctx.fill(); ctx.restore();
+      }
+    }
+    if (z && C.circ[sp.key]) { ctx.strokeStyle = 'rgba(70,70,70,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 4, ry + 4, 0, 0, 7); ctx.stroke(); }
+    if (z && C.hs === sp.key) { ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 7, ry + 7, 0, 0, 7); ctx.stroke(); }
+  });
+  // bord
+  ctx.strokeStyle = '#9aa1ad'; ctx.lineWidth = 1; ctx.strokeRect(X(0), Y(PH), PW * k, PH * k);
+  return sps;
+}
+
+function drawCcm(now) {
+  const ink = css('--text'), mut = css('--muted'), acc = css('--accent');
+  if (C.run) { C.p = Math.min(1, (now - C.t0) / 7000); if (C.p >= 1) { C.run = false; C.done = true; C.tdone = now; finElution(); } }
+  /* ---- cuve en pseudo-3D ---- */
+  const fx = 40, fy = 150, fw = 290, fh = 300, dx = 44, dy = -28, k = 28;
+  const back = [[fx + dx, fy + dy], [fx + fw + dx, fy + dy], [fx + fw + dx, fy + fh + dy], [fx + dx, fy + fh + dy]];
+  poly(back, 'rgba(160,185,215,.10)', css('--glass'), 1);
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 1; ctx.beginPath();
+  [[0, 0], [fw, 0], [fw, fh], [0, fh]].forEach(([a, b]) => { ctx.moveTo(fx + a, fy + b); ctx.lineTo(fx + a + dx, fy + b + dy); }); ctx.stroke();
+  // éluant : surface supérieure
+  const hl = 20, ly = fy + fh - hl;
+  const liq = C.kit === 'col' ? 'rgba(120,180,230,' : 'rgba(200,215,150,';
+  poly([[fx, ly], [fx + fw, ly], [fx + fw + dx, ly + dy], [fx + dx, ly + dy]], liq + '.35)', liq + '.6)', 1);
+  // plaque (au milieu de la cuve), elle disparaît une fois sortie
+  const outA = C.done ? clamp((now - C.tdone) / 900, 0, 1) : 0;
+  const px0 = fx + fw / 2 - PW * k / 2 + dx / 2 - 6, pyb = fy + fh + dy / 2 + LE * k - hl * .2;
+  if (outA < 1) {
+    ctx.save(); ctx.globalAlpha = 1 - outA; ctx.translate(0, -outA * 60);
+    drawPlate(px0, pyb, k, { zoom: false });
+    ctx.restore();
+  }
+  // éluant : face avant
+  const gl = ctx.createLinearGradient(0, ly, 0, fy + fh); gl.addColorStop(0, liq + '.45)'); gl.addColorStop(1, liq + '.65)');
+  ctx.fillStyle = gl; ctx.fillRect(fx, ly, fw, hl);
+  // verre avant
+  ctx.fillStyle = 'rgba(160,185,215,.08)'; ctx.fillRect(fx, fy, fw, fh);
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.strokeRect(fx, fy, fw, fh);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(fx + 10, fy + 14, 6, fh - 40);
+  // couvercle
+  poly([[fx - 8, fy], [fx + fw + 8, fy], [fx + fw + dx + 8, fy + dy], [fx + dx - 8, fy + dy]], 'rgba(190,210,235,.35)', css('--glass'), 1.5);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('couvercle', fx + dx - 8, fy + dy - 8);
+  ctx.fillText('éluant : ' + kit().eluant, fx, fy + fh + 20);
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('Cuve à chromatographie', fx + fw / 2 + dx / 2, 40);
+  ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = mut;
+  ctx.fillText(C.done ? 'plaque sortie, front marqué au crayon, séchée →' : C.run ? 'l’éluant monte par capillarité…' : 'la ligne de dépôt est au-dessus de l’éluant', fx + fw / 2 + dx / 2, 60);
+  /* ---- plaque en grand (lecture) ---- */
+  const zx = 500, zb = 452, zk = 50;
+  if (C.rev === 'uv') { ctx.fillStyle = '#1b1430'; ctx.beginPath(); ctx.roundRect(zx - 78, 12, PW * zk + 116, 458, 12); ctx.fill();
+    ctx.fillStyle = '#c9b8ff'; ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('lampe UV (254 nm)', zx - 70, 30); }
+  const sps = drawPlate(zx, zb, zk, { zoom: true });
+  // règle graduée (0 sur la ligne de dépôt)
+  const rx = zx - 46, Yz = cm => zb - cm * zk;
+  ctx.fillStyle = '#f3e2a6'; ctx.fillRect(rx, Yz(PH), 30, PH * zk); ctx.strokeStyle = '#b8a056'; ctx.lineWidth = 1; ctx.strokeRect(rx, Yz(PH), 30, PH * zk);
+  ctx.fillStyle = '#3a3220'; ctx.strokeStyle = '#3a3220'; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+  for (let mm = 0; mm <= PH * 10; mm++) { const yy = Yz(mm / 10); const L = mm % 10 === 0 ? 12 : mm % 5 === 0 ? 8 : 4;
+    ctx.beginPath(); ctx.moveTo(rx + 30, yy); ctx.lineTo(rx + 30 - L, yy); ctx.stroke();
+    if (mm % 10 === 0 && mm >= 10 && mm < PH * 10) ctx.fillText(String(mm / 10 - LD), rx + 3, yy + 4); }
+  ctx.fillText('cm', rx + 3, Yz(PH) + 12);
+  // légende sous la plaque
+  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.rev === 'uv' ? '#e8e0ff' : mut;
+  C.sel.forEach((di, i) => ctx.fillText(kit().dep[di].lab, zx + laneX(i) * zk, zb + 16));
+  if (!C.done && C.p === 0) { ctx.fillStyle = mut; ctx.font = '600 13px system-ui, sans-serif'; ctx.fillText('Vue agrandie de la plaque', zx + PW * zk / 2, 30); }
+  // repère du front et mesures
+  const yF = Yz(C.Hf + LD);
+  if (C.done) {
+    ctx.fillStyle = C.rev === 'uv' ? '#e8e0ff' : ink; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left';
+    ctx.textAlign = 'right'; ctx.fillStyle = '#333'; ctx.fillText('front de l’éluant', zx + PW * zk - 6, yF - 6);
+    if (C.H !== null) arrow2(zx + PW * zk + 18, Yz(LD), zx + PW * zk + 18, yF, acc, 'H', zx + PW * zk + 26, (Yz(LD) + yF) / 2, 'left');
+    const s = sps.find(q => q.key === C.hs);
+    if (s) { const xs = zx + laneX(s.lane) * zk + 24; arrow2(xs, Yz(LD), xs, Yz(s.y), '#d2582a', 'h', xs + 6, (Yz(LD) + Yz(s.y)) / 2 + 4, 'left'); }
+    if (C.hover !== null) { ctx.strokeStyle = C.rev === 'uv' ? 'rgba(255,255,255,.7)' : 'rgba(40,40,40,.55)'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx, C.hover); ctx.lineTo(zx + PW * zk, C.hover); ctx.stroke(); ctx.setLineDash([]);
+      const v = r1((zb - C.hover) / zk - LD); ctx.fillStyle = C.rev === 'uv' ? '#fff' : ink; ctx.font = '700 12px system-ui, sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(nb(v) + ' cm', rx - 4, C.hover + 4); }
+  }
+}
+function finElution() {
+  const k = kit();
+  if (k.vis) { spotsAll().forEach(s => C.circ[s.key] = true); $('msg').innerHTML = 'Élution terminée. On sort la plaque, on <strong>marque le front</strong> au crayon et on la sèche. Les colorants sont visibles : compare les hauteurs des taches. Clique sur la <strong>ligne de front</strong> puis sur une <strong>tache</strong> pour mesurer H et h.'; }
+  else $('msg').innerHTML = 'Élution terminée, front marqué au crayon. Mais les espèces sont <strong>incolores</strong> : rien n’est visible ! Il faut <strong>révéler</strong> la plaque : lampe UV ou vapeurs de diiode.';
+  ccmUI();
+}
+function ccmUI() {
+  const k = kit();
+  $('kits').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === C.kit));
+  $('deps').querySelectorAll('button').forEach(b => { const on = C.sel.includes(+b.dataset.i); b.setAttribute('aria-pressed', on); b.disabled = C.run || C.done || C.p > 0; });
+  $('nsel').textContent = C.sel.length + ' / 5';
+  $('cinfo').innerHTML = `Éluant : <b>${k.eluant}</b>. ` + (k.vis ? 'Colorants : les taches se voient directement.' : 'Espèces incolores : il faudra révéler la plaque.') +
+    '<br>' + C.sel.map((di, i) => `${i + 1} : ${k.dep[di].n}`).join(' · ');
+  $('elu').disabled = C.run || C.done || !C.sel.length;
+  $('revb').hidden = k.vis;
+  $('uv').disabled = $('i2').disabled = !C.done;
+  $('uv').setAttribute('aria-pressed', C.rev === 'uv'); $('i2').setAttribute('aria-pressed', C.rev === 'i2');
+  const s = spotsAll().find(q => q.key === C.hs);
+  $('minfo').innerHTML = !C.done ? 'Après l’élution : clique sur la <b>ligne de front</b> (H), puis sur une <b>tache</b> (h), sur la plaque agrandie.'
+    : `H (ligne de dépôt → front) : ${C.H === null ? '<em>clique sur la ligne de front</em>' : '<b>' + nb(C.H) + ' cm</b>'}<br>h (ligne de dépôt → centre de la tache) : ${s ? `<b>${nb(r1(s.y - LD))} cm</b> (dépôt ${s.lane + 1})` : '<em>clique sur une tache</em>'}`;
+  $('rfchk').disabled = !(C.done && C.H !== null && s);
+  const tb = $('rftab'); tb.hidden = !C.mes.length;
+  tb.querySelector('tbody').innerHTML = C.mes.map(m => `<tr><td>${m.lane + 1} : ${k.dep[C.sel[m.lane]].lab}</td><td>${nb(m.h)}</td><td>${nb(m.rf, 2)}</td></tr>`).join('');
+  // conclusion
+  const mel = C.sel.map((di, i) => ({ di, i })).filter(o => !k.dep[o.di].ref);
+  $('cq').innerHTML = mel.length ? mel.map(o => `<option value="${o.i}">${o.i + 1} : ${k.dep[o.di].n}</option>`).join('') : '<option value="-1">(aucun échantillon à analyser)</option>';
+  if (mel.some(o => o.i === C.cq)) $('cq').value = C.cq; else C.cq = mel.length ? mel[0].i : -1;
+  const cand = candidats();
+  $('cesp').innerHTML = cand.map(s => `<button type="button" class="seg" data-s="${s}" aria-pressed="${C.cesp.has(s)}">${s === '?' ? 'une autre espèce (non identifiée)' : k.esp[s].n}</button>`).join('');
+  $('cchk').disabled = !C.done || C.cq < 0;
+}
+function candidats() {
+  const k = kit(), set = [];
+  C.sel.forEach(di => { if (k.dep[di].ref) k.dep[di].sp.forEach(s => { if (!set.includes(s)) set.push(s); }); });
+  return set.concat('?');
+}
+function ccmReset(keepSel) {
+  Object.assign(C, { p: 0, run: false, done: false, rev: null, H: null, hs: null, hover: null, circ: {}, noise: {}, mes: [], cesp: new Set() });
+  C.Hf = r1(5.6 + Math.random() * 1.0);
+  if (!keepSel) C.sel = kit().def.slice();
+  ['rffb', 'cfb'].forEach(i => $(i).hidden = true); $('rfrep').value = '';
+  $('msg').innerHTML = 'Choisis les dépôts : des <strong>espèces de référence</strong> et des <strong>échantillons</strong> à analyser. Puis lance l’élution : l’éluant monte dans la plaque et entraîne plus ou moins les espèces.';
+  ccmUI();
+}
+$('kits').innerHTML = Object.entries(KITS).map(([id, k]) => `<button type="button" class="seg" data-k="${id}">${k.nom}</button>`).join('');
+$('kits').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; C.kit = b.dataset.k; buildDeps(); ccmReset(false); });
+function buildDeps() { $('deps').innerHTML = kit().dep.map((d, i) => `<button type="button" class="seg" data-i="${i}" style="font-size:.84rem">${d.n}</button>`).join(''); }
+$('deps').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const i = +b.dataset.i;
+  if (C.sel.includes(i)) C.sel = C.sel.filter(x => x !== i); else if (C.sel.length < 5) C.sel.push(i);
+  else { $('msg').innerHTML = 'La plaque ne peut recevoir que <strong>5 dépôts</strong> : retire d’abord un dépôt.'; }
+  C.noise = {}; ccmUI(); });
+$('elu').addEventListener('click', () => { if (!C.sel.length) return; C.run = true; C.t0 = performance.now(); C.p = 0;
+  $('msg').innerHTML = 'L’éluant monte par <strong>capillarité</strong>. Chaque espèce est entraînée plus ou moins vite selon son affinité avec l’éluant et avec la silice de la plaque : les espèces se <strong>séparent</strong>.' +
+    (kit().vis ? '' : ' (Ici, on ne voit encore rien : les espèces sont incolores.)'); ccmUI(); });
+$('raz').addEventListener('click', () => ccmReset(true));
+function reveler(t) {
+  if (!C.done) return; C.rev = C.rev === t ? null : t;
+  const sps = spotsAll(); let n = 0;
+  if (C.rev) sps.forEach(s => { if (visible(s)) { C.circ[s.key] = true; n++; } });
+  if (C.rev === 'uv') $('msg').innerHTML = n ? 'Sous UV, la plaque (qui contient un indicateur fluorescent) brille en vert ; les espèces qui absorbent les UV apparaissent en <strong>taches sombres</strong>. On les entoure au crayon.'
+    : 'Sous UV, <strong>aucune tache n’apparaît</strong> : ces espèces n’absorbent pas les UV. Essaie les vapeurs de diiode.';
+  else if (C.rev === 'i2') $('msg').innerHTML = 'Dans une cuve contenant des cristaux de diiode, les vapeurs se fixent sur les espèces organiques : elles apparaissent en <strong>taches brunes</strong>. On les entoure au crayon (la coloration s’estompe ensuite).';
+  else $('msg').innerHTML = 'Les taches entourées au crayon restent repérées. Mesure H et h, puis calcule R<sub>f</sub>.';
+  ccmUI();
+}
+$('uv').addEventListener('click', () => reveler('uv'));
+$('i2').addEventListener('click', () => reveler('i2'));
+function zoomHit(p) {
+  const zx = 500, zb = 452, zk = 50;
+  if (p.x < zx - 50 || p.x > zx + PW * zk + 30 || p.y < zb - PH * zk || p.y > zb) return null;
+  return { zx, zb, zk };
+}
+function ccmClick(p) {
+  const z = zoomHit(p); if (!z) return;
+  if (!C.done) { $('msg').innerHTML = 'Attends la fin de l’élution pour mesurer.'; return; }
+  const yF = z.zb - (C.Hf + LD) * z.zk;
+  const sps = spotsAll().filter(s => visible(s) || C.circ[s.key]);
+  let best = null, bd = 1e9;
+  sps.forEach(s => { const d = Math.hypot(p.x - (z.zx + laneX(s.lane) * z.zk), (p.y - (z.zb - s.y * z.zk)) * .8); if (d < bd) { bd = d; best = s; } });
+  if (Math.abs(p.y - yF) < 10 && (!best || bd > 16)) { C.H = C.Hf; $('msg').innerHTML = `Front de l’éluant : H = <strong>${nb(C.H)} cm</strong> au-dessus de la ligne de dépôt.` + (C.hs ? '' : ' Clique maintenant sur une tache.'); }
+  else if (best && bd < 26) {
+    C.hs = best.key; const k = kit(); $('rffb').hidden = true; $('rfrep').value = '';
+    const same = spotsAll().filter(s => s.s === best.s && s.lane !== best.lane && (visible(s) || C.circ[s.key])).map(s => s.lane + 1);
+    $('msg').innerHTML = `Tache du dépôt ${best.lane + 1} : h = <strong>${nb(r1(best.y - LD))} cm</strong>.` + (C.H === null ? ' Clique aussi sur la ligne de front pour mesurer H.' : ' Calcule R<sub>f</sub> = h / H.') +
+      (same.length ? ` Elle est à la même hauteur qu’une tache du dépôt ${same.join(' et ')}.` : '');
+  } else if (!sps.length) $('msg').innerHTML = 'Aucune tache visible : révèle d’abord la plaque.';
+  ccmUI();
+}
+$('rfchk').addEventListener('click', () => {
+  const s = spotsAll().find(q => q.key === C.hs), fb = $('rffb'); fb.hidden = false;
+  if (!s || C.H === null) return;
+  const h = r1(s.y - LD), rf = h / C.H, r = Exo.lire($('rfrep').value);
+  if (!r || !isFinite(r.v)) { fb.className = 'res ko'; fb.textContent = 'Écris un nombre, par exemple 0,45.'; return; }
+  if (r.v > 1) { fb.className = 'res ko'; fb.innerHTML = 'R<sub>f</sub> est toujours <strong>inférieur à 1</strong> : la tache ne monte pas plus haut que le front. Calcule h / H (et non H / h).'; return; }
+  const et = Exo.comparer({ rep: rf, cs: 2 }, $('rfrep').value).etat, ok = et === 'ok';
+  fb.className = 'res ' + (ok ? 'ok' : et === 'cs' ? 'mid' : 'ko');
+  fb.innerHTML = ok ? `Juste : R<sub>f</sub> = ${nb(h)} / ${nb(C.H)} = <strong>${nb(rf, 2)}</strong> (sans unité).` : et === 'cs' ? 'Bonne valeur, mais h et H ont 2 chiffres significatifs : donne R<sub>f</sub> avec 2 chiffres significatifs.' : 'Non : R<sub>f</sub> = h / H, avec h et H mesurés depuis la ligne de dépôt.';
+  if (ok && !C.mes.some(m => m.key === s.key)) { C.mes.push({ key: s.key, lane: s.lane, h, rf }); C.mes.sort((a, b) => a.lane - b.lane || a.rf - b.rf); ccmUI(); fb.hidden = false; }
+});
+$('cq').addEventListener('change', () => { C.cq = +$('cq').value; C.cesp = new Set(); $('cfb').hidden = true; ccmUI(); });
+$('cesp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; C.cesp.has(s) ? C.cesp.delete(s) : C.cesp.add(s); ccmUI(); });
+$('cchk').addEventListener('click', () => {
+  const k = kit(), fb = $('cfb'); fb.hidden = false; if (C.cq < 0) return;
+  const d = k.dep[C.sel[C.cq]], cand = candidats().filter(s => s !== '?');
+  if (!k.vis && !C.rev && !Object.keys(C.circ).length) { fb.className = 'res mid'; fb.textContent = 'Révèle d’abord la plaque : sans révélation, on ne voit pas les taches.'; return; }
+  const want = new Set(d.sp.filter(s => cand.includes(s))); if (d.sp.some(s => !cand.includes(s))) want.add('?');
+  const ok = want.size === C.cesp.size && [...want].every(s => C.cesp.has(s));
+  const n = d.sp.length, noms = d.sp.filter(s => cand.includes(s)).map(s => k.esp[s].n);
+  fb.className = 'res ' + (ok ? 'ok' : 'ko');
+  fb.innerHTML = ok ? `Bravo ! Le dépôt ${C.cq + 1} donne <strong>${n} tache${n > 1 ? 's' : ''}</strong> : c’est ${n > 1 ? 'un <strong>mélange</strong>' : 'un <strong>corps pur</strong> (une seule tache)'}.` +
+      (noms.length ? ` Il contient ${noms.join(', ')} (mêmes R<sub>f</sub> que les références)` : '') + (want.has('?') ? ', et une espèce dont la référence n’a pas été déposée.' : '.') +
+      (C.kit === 'men' && d.sp.length === 1 ? ' L’espèce de synthèse est <strong>identique</strong> à l’espèce naturelle : même R<sub>f</sub>.' : '')
+    : 'Pas tout à fait. Compare la hauteur de chaque tache de l’échantillon à celles des références : même hauteur = même espèce. Une tache qui ne correspond à aucune référence est une autre espèce.';
+});
+
+/* =====================================================================
+   2. Banc Kofler et tests chimiques
+   ===================================================================== */
+const SOL = [['vanilline', 82], ['acide benzoïque', 122], ['urée', 133], ['glucose', 146], ['acide citrique', 153], ['acide salicylique', 159], ['paracétamol', 169], ['caféine', 236]];
+const K2 = { sub: 'kof', inc: 2, dep: 0, t0: 0, x: 100, drag: false, n: 1 };
+const BX0 = 80, BX1 = 740, TH0 = 50, TH1 = 260;
+const xOf = th => BX0 + (th - TH0) / (TH1 - TH0) * (BX1 - BX0);
+const thOf = x => TH0 + (x - BX0) / (BX1 - BX0) * (TH1 - TH0);
+const GR = Array.from({ length: 700 }, () => ({ x: BX0 + Math.random() * (BX1 - BX0), d: .3 + Math.random() * .4, r: .8 + Math.random() * 1.6, l: Math.random() }));
+function drawKof(now) {
+  const ink = css('--text'), mut = css('--muted'), acc = css('--accent');
+  const yF = 250, DX = 30, DY = -50, yB = 300;
+  const P = (x, d) => [x + DX * d, yF + DY * d];
+  // corps chauffant
+  poly([[BX0 - 30, yF - 2], [BX1 + 30, yF - 2], [BX1 + 30 + DX, yF - 2 + DY], [BX0 - 30 + DX, yF - 2 + DY]], '#59606c');
+  poly([[BX1 + 30, yF - 2], [BX1 + 30 + DX, yF - 2 + DY], [BX1 + 30 + DX, yB + 60 + DY], [BX1 + 30, yB + 60]], '#2b3038');
+  ctx.fillStyle = '#3c424d'; ctx.fillRect(BX0 - 30, yF - 2, BX1 - BX0 + 60, yB + 60 - yF + 2);
+  ctx.fillStyle = '#cfd4dc'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('BANC KOFLER', BX0 - 16, yB + 38);
+  ctx.fillStyle = '#ff5a3c'; ctx.beginPath(); ctx.arc(BX1 + 10, yB + 30, 6, 0, 7); ctx.fill();
+  // barre métallique : dessus
+  const gTop = ctx.createLinearGradient(BX0, 0, BX1, 0); gTop.addColorStop(0, '#c7d0dc'); gTop.addColorStop(.5, '#d8cfc8'); gTop.addColorStop(1, '#e8b89c');
+  poly([P(BX0 - 20, 0), P(BX1 + 20, 0), P(BX1 + 20, 1), P(BX0 - 20, 1)], gTop, '#8d96a3', 1);
+  const gFr = ctx.createLinearGradient(BX0, 0, BX1, 0); gFr.addColorStop(0, '#8e9aab'); gFr.addColorStop(.6, '#a2897c'); gFr.addColorStop(1, '#b8664a');
+  ctx.fillStyle = gFr; ctx.fillRect(BX0 - 20, yF, BX1 - BX0 + 40, 40); ctx.strokeStyle = '#6f7885'; ctx.lineWidth = 1; ctx.strokeRect(BX0 - 20, yF, BX1 - BX0 + 40, 40);
+  poly([[BX1 + 20, yF], [BX1 + 20 + DX, yF + DY], [BX1 + 20 + DX, yF + 40 + DY], [BX1 + 20, yF + 40]], '#9a5a42', '#6f7885', 1);
+  // ondulations de chaleur
+  ctx.strokeStyle = 'rgba(230,110,60,.35)'; ctx.lineWidth = 1.5;
+  for (let k = 0; k < 4; k++) { const x = BX1 - 40 - k * 50, ph = now / 400 + k; ctx.beginPath();
+    for (let j = 0; j <= 30; j++) { const yy = yF + DY - 10 - j * 2.5, xx = x + 22 + Math.sin(ph + j / 4) * 4; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('← côté froid', BX0 - 30, yB + 78);
+  ctx.textAlign = 'right'; ctx.fillText('côté chaud →', BX1 + 30, yB + 78);
+  // échelle de température sur la face avant
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#ffffff'; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 1;
+  for (let th = TH0; th <= TH1; th += 2) { const x = xOf(th), L = th % 10 === 0 ? 9 : 4; ctx.beginPath(); ctx.moveTo(x, yF); ctx.lineTo(x, yF + L); ctx.stroke();
+    if (th % 20 === 10 || th === TH0) ctx.fillText(String(th), x, yF + 30); }
+  ctx.fillText('°C', BX1 + 6, yF + 30);
+  // poudre / liquide
+  const Tf = SOL[K2.inc][1];
+  if (K2.dep) {
+    const pr = clamp((now - K2.t0) / 1400, 0, 1), xmax = lerp(BX0, BX1, pr), xf = xOf(Tf);
+    if (xmax > xf) {   // liquide (fondu)
+      const x2 = Math.min(xmax, BX1);
+      const a = P(xf, .3), b = P(x2, .3), c = P(x2, .72), d = P(xf, .72);
+      ctx.fillStyle = 'rgba(245,240,215,.75)'; ctx.beginPath(); ctx.moveTo(a[0], a[1]);
+      for (let x = xf; x <= x2; x += 6) { const q = P(x, .29 + .02 * Math.sin(x / 9)); ctx.lineTo(q[0], q[1]); }
+      ctx.lineTo(c[0], c[1]);
+      for (let x = x2; x >= xf; x -= 6) { const q = P(x, .73 + .02 * Math.sin(x / 7)); ctx.lineTo(q[0], q[1]); }
+      ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); const h1 = P(xf + 8, .45), h2 = P(x2, .45); ctx.moveTo(h1[0], h1[1]); ctx.lineTo(h2[0], h2[1]); ctx.stroke();
+      for (let x = xf + 20; x < x2; x += 37) { const q = P(x, .5 + .12 * Math.sin(x)); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(q[0], q[1], 3, 1.6, 0, 0, 7); ctx.fill(); }
+    }
+    GR.forEach(g => { if (g.x > xmax || g.x >= xf) return; const q = P(g.x, g.d); ctx.fillStyle = g.l > .5 ? '#ffffff' : '#e4e4dc'; ctx.beginPath(); ctx.arc(q[0], q[1], g.r, 0, 7); ctx.fill(); });
+    GR.forEach(g => { if (g.x > xmax || g.x >= xf) return; if (g.l < .15) { const q = P(g.x, g.d); ctx.fillStyle = '#b9b9b0'; ctx.beginPath(); ctx.arc(q[0] + .5, q[1] + .5, g.r * .6, 0, 7); ctx.fill(); } });
+    if (pr >= 1) { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('poudre (solide)', (BX0 + Math.max(BX0 + 60, xf)) / 2, yF + DY - 12); if (xf < BX1 - 60) ctx.fillText('liquide (fondu)', (xf + BX1) / 2 + 20, yF + DY - 12); }
+  } else { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Dépose une traînée de poudre sur toute la longueur du banc', (BX0 + BX1) / 2, yF + DY - 30); }
+  // index de lecture (curseur)
+  const xi = xOf(K2.x);
+  ctx.strokeStyle = acc; ctx.lineWidth = 2; ctx.beginPath(); const tip = P(xi, .5); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(xi, yF + 2); ctx.lineTo(xi, yB + 84); ctx.stroke();
+  ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(tip[0], tip[1] + 2); ctx.lineTo(tip[0] - 5, tip[1] - 9); ctx.lineTo(tip[0] + 5, tip[1] - 9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(xi - 48, yB + 84, 96, 40, 8); ctx.fill();
+  ctx.fillStyle = css('--accent-ink'); ctx.font = '700 18px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(Math.round(K2.x) + ' °C', xi, yB + 111);
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('↔ fais glisser l’index', xi, yB + 144);
+  // titre
+  ctx.fillStyle = ink; ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`Solide inconnu n° ${K2.n}`, 30, 40);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif';
+  ctx.fillText('La température de la plaque augmente de gauche à droite (banc étalonné avec une espèce connue).', 30, 62);
+  ctx.fillText('Là où la température dépasse la température de fusion, le solide fond.', 30, 80);
+}
+function kofUI() {
+  $('kname').textContent = `n° ${K2.n}`; $('kout').textContent = Math.round(K2.x) + ' °C'; $('kx').value = Math.round(K2.x);
+  $('kdep').disabled = !!K2.dep;
+}
+$('ktab').querySelector('tbody').innerHTML = SOL.map(s => `<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('');
+$('ksel').innerHTML = SOL.map((s, i) => `<option value="${i}">${s[0]}</option>`).join('');
+$('knew').addEventListener('click', () => { let i; do i = Math.floor(Math.random() * SOL.length); while (i === K2.inc); K2.inc = i; K2.dep = 0; K2.n++; $('kfb').hidden = true;
+  $('msg').innerHTML = 'Nouveau solide inconnu. Dépose la poudre sur le banc.'; kofUI(); });
+$('kdep').addEventListener('click', () => { K2.dep = 1; K2.t0 = performance.now(); kofUI();
+  $('msg').innerHTML = 'La poudre est déposée en traînée. Du côté chaud, la température dépasse la température de fusion : le solide <strong>fond</strong>. Amène l’index sur la <strong>limite poudre / liquide</strong> et lis la température.'; });
+$('kx').addEventListener('input', () => { K2.x = +$('kx').value; kofUI(); });
+$('kchk').addEventListener('click', () => {
+  const fb = $('kfb'); fb.hidden = false; const Tf = SOL[K2.inc][1], i = +$('ksel').value;
+  if (!K2.dep) { fb.className = 'res mid'; fb.textContent = 'Dépose d’abord la poudre sur le banc.'; return; }
+  const lu = Math.round(K2.x), ecart = Math.abs(lu - Tf);
+  if (ecart > 3) { fb.className = 'res mid'; fb.innerHTML = `L’index indique ${lu} °C : il n’est pas sur la limite poudre / liquide. Déplace-le d’abord.`; return; }
+  fb.className = 'res ' + (i === K2.inc ? 'ok' : 'ko');
+  fb.innerHTML = i === K2.inc ? `Oui : θ<sub>fusion</sub> ≈ ${lu} °C, c’est la valeur de la <strong>${SOL[i][0]}</strong> (${Tf} °C). Pour confirmer, on peut refaire la mesure avec un mélange du solide et de l’espèce pure de référence.`
+    : `Non : tu lis ${lu} °C, et la ${SOL[i][0]} fond à ${SOL[i][1]} °C. Cherche dans le tableau la valeur la plus proche de ta lecture.`;
+});
+
+/* ---- tests chimiques ---- */
+const TESTS = [
+  { id: 'chaux', n: 'Eau de chaux', k: 'co2' }, { id: 'cuso4', n: 'Sulfate de cuivre anhydre', k: 'h2o' },
+  { id: 'allu', n: 'Allumette enflammée', k: 'h2' }, { id: 'buch', n: 'Bûchette incandescente', k: 'o2' }
+];
+const SAMP = [
+  { n: 'Air expiré (souffle)', g: 1, co2: 1, h2o: 1 }, { n: 'Dioxygène O₂ (flacon)', g: 1, o2: 1 }, { n: 'Dihydrogène H₂ (tube)', g: 1, h2: 1 },
+  { n: 'Dioxyde de carbone CO₂ (flacon)', g: 1, co2: 1 }, { n: 'Air ambiant', g: 1 }, { n: 'Eau (liquide)', g: 0, h2o: 1 }, { n: 'Cyclohexane (liquide)', g: 0 }
+];
+const T3 = { t: 0, s: 0, t0: -1e9, go: false };
+const RES = {
+  chaux: [s => s.co2 ? 'L’eau de chaux <strong>se trouble</strong> (précipité blanc) : l’échantillon contient du <strong>dioxyde de carbone CO₂</strong>.' : 'L’eau de chaux <strong>reste limpide</strong> : pas de dioxyde de carbone (ou trop peu).'],
+  cuso4: [s => s.h2o ? 'Le sulfate de cuivre anhydre, blanc, devient <strong>bleu</strong> : l’échantillon contient de l’<strong>eau</strong>' + (s.g ? ' (vapeur d’eau du souffle).' : '.') : 'Le sulfate de cuivre anhydre <strong>reste blanc</strong> : pas d’eau.'],
+  allu: [s => !s.g ? 'Ce test concerne un <strong>gaz</strong> : on approche une flamme de l’ouverture d’un tube rempli de gaz.' : s.h2 ? 'Une petite <strong>détonation</strong> (« aboiement ») : le gaz est du <strong>dihydrogène H₂</strong>.' : s.o2 ? 'La flamme devient plus vive, mais <strong>pas de détonation</strong> : ce n’est pas du dihydrogène.' : 'Pas de détonation : ce n’est pas du dihydrogène.'],
+  buch: [s => !s.g ? 'Ce test concerne un <strong>gaz</strong> : on plonge une bûchette incandescente dans un tube rempli de gaz.' : s.o2 ? 'La bûchette incandescente <strong>se rallume</strong> : le gaz est du <strong>dioxygène O₂</strong>.' : 'La bûchette <strong>ne se rallume pas</strong> : ce n’est pas du dioxygène pur.']
+};
+function tube(x, top, bot, w, liq, lcol) {   // tube à essai, ouverture en haut
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2;
+  if (liq) { ctx.fillStyle = lcol; ctx.beginPath(); ctx.moveTo(x - w / 2 + 2, liq); ctx.lineTo(x - w / 2 + 2, bot); ctx.arc(x, bot, w / 2 - 2, Math.PI, 0, true); ctx.lineTo(x + w / 2 - 2, liq); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = 'rgba(160,185,215,.10)'; ctx.beginPath(); ctx.moveTo(x - w / 2, top); ctx.lineTo(x - w / 2, bot); ctx.arc(x, bot, w / 2, Math.PI, 0, true); ctx.lineTo(x + w / 2, top); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, top, w / 2 + 2, 4, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x - w / 2 + 4, top + 8, 3, bot - top - 8);
+}
+function flame(x, y, s, a = 1) {
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(x, y, 1, x, y - 6 * s, 18 * s); g.addColorStop(0, '#fff3a0'); g.addColorStop(.45, '#ffa21f'); g.addColorStop(1, 'rgba(240,70,0,.35)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y - 26 * s); ctx.quadraticCurveTo(x + 11 * s, y - 6 * s, x, y + 4 * s); ctx.quadraticCurveTo(x - 11 * s, y - 6 * s, x, y - 26 * s); ctx.fill(); ctx.restore();
+}
+function flacon(x, yb, lab, gaz) {
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.fillStyle = gaz ? 'rgba(160,185,215,.14)' : 'rgba(120,170,230,.35)';
+  ctx.beginPath(); ctx.moveTo(x - 16, yb - 150); ctx.lineTo(x - 16, yb - 110); ctx.lineTo(x - 60, yb - 10); ctx.quadraticCurveTo(x - 62, yb, x - 50, yb); ctx.lineTo(x + 50, yb); ctx.quadraticCurveTo(x + 62, yb, x + 60, yb - 10); ctx.lineTo(x + 16, yb - 110); ctx.lineTo(x + 16, yb - 150); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = css('--text'); ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lab, x, yb + 22);
+}
+function drawTest(now) {
+  const ink = css('--text'), mut = css('--muted'), T = TESTS[T3.t], s = SAMP[T3.s];
+  const p = clamp((now - T3.t0) / 3000, 0, 1), pos = !!s[T.k] && (s.g || T.id === 'chaux' || T.id === 'cuso4');
+  const on = T3.go && p > 0;
+  ctx.fillStyle = ink; ctx.font = '600 15px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`Test : ${T.n.toLowerCase()}`, 30, 36);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif';
+  ctx.fillText({ chaux: 'Il met en évidence le dioxyde de carbone CO₂.', cuso4: 'Il met en évidence l’eau.', allu: 'Il met en évidence le dihydrogène H₂.', buch: 'Il met en évidence le dioxygène O₂.' }[T.id], 30, 58);
+  const nm = s.n.replace(/ \(.*\)/, '');
+  if (T.id === 'chaux') {
+    const tx = 560, tt = 170, tb = 420, lv = 280, k = pos ? clamp((p - .25) / .55, 0, 1) : 0;
+    const lcol = `rgba(${Math.round(lerp(200, 238, k))},${Math.round(lerp(228, 238, k))},${Math.round(lerp(240, 232, k))},${lerp(.45, .95, k)})`;
+    tube(tx, tt, tb, 54, lv, lcol);
+    if (s.g) { flacon(200, 420, nm, 1);
+      ctx.strokeStyle = css('--glass'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(200, 270); ctx.lineTo(200, 130); ctx.lineTo(tx - 8, 130); ctx.lineTo(tx - 8, tb - 10); ctx.stroke();
+      if (on && p < .9) for (let i = 0; i < 9; i++) { const ph = ((now / 900) + i / 9) % 1, y = tb - 14 - ph * (tb - 14 - lv); ctx.strokeStyle = 'rgba(120,150,190,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(tx - 8 + Math.sin(i * 3 + ph * 6) * 8, y, 3 + ph * 2, 0, 7); ctx.stroke(); }
+      if (on && p < .9) { ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('le gaz barbote →', 360, 120); }
+    } else { flacon(200, 420, nm, 0);
+      if (on && p < .6) { const y = lerp(150, lv, (p * 4) % 1); ctx.fillStyle = 'rgba(120,170,230,.8)'; ctx.beginPath(); ctx.arc(tx, y, 4, 0, 7); ctx.fill(); } }
+    ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('eau de chaux', tx, tb + 44);
+  } else if (T.id === 'cuso4') {
+    const cx = 560, cy = 360, k = pos ? clamp((p - .3) / .5, 0, 1) : 0;
+    ctx.fillStyle = 'rgba(190,210,235,.35)'; ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, 110, 24, 0, 0, Math.PI); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, 110, 12, 0, 0, 7); ctx.stroke();
+    const pc = mix('#f4f4ee', '#2f78d0', k); ctx.fillStyle = pc; ctx.beginPath(); ctx.ellipse(cx, cy, 60, 9, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx - 58, cy); ctx.quadraticCurveTo(cx, cy - 32, cx + 58, cy); ctx.fill();
+    ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('sulfate de cuivre anhydre sur un verre de montre', cx, cy + 50);
+    if (s.g) { flacon(200, 420, nm, 1); ctx.strokeStyle = css('--glass'); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(200, 270); ctx.lineTo(200, 220); ctx.lineTo(cx - 30, 220); ctx.lineTo(cx - 30, cy - 40); ctx.stroke();
+      if (on && p < .9) { ctx.strokeStyle = 'rgba(140,170,210,.7)'; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const ph = (now / 600 + i / 3) % 1; ctx.beginPath(); ctx.arc(cx - 30, cy - 36 + ph * 14, 6 + ph * 16, .3, Math.PI - .3); ctx.stroke(); } } }
+    else { flacon(200, 420, nm, 0); ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.strokeRect(cx - 6, 150, 12, 120); ctx.fillStyle = '#c9cdd6'; ctx.beginPath(); ctx.roundRect(cx - 12, 120, 24, 34, 8); ctx.fill();
+      if (on && p < .7) { const y = lerp(272, cy - 18, (p * 3.5) % 1); ctx.fillStyle = 'rgba(120,170,230,.85)'; ctx.beginPath(); ctx.arc(cx, y, 4, 0, 7); ctx.fill(); } }
+  } else if (T.id === 'allu') {
+    const tx = 380, mouth = 340;
+    ctx.save(); ctx.translate(tx, (140 + mouth) / 2); ctx.rotate(Math.PI); ctx.translate(-tx, -(140 + mouth) / 2); tube(tx, 140, mouth, 52, 0); ctx.restore();
+    ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('tube retourné rempli de', tx, 110); ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif'; ctx.fillText(nm, tx, 128);
+    if (s.g) {
+      const mx = on ? lerp(640, tx + 8, clamp(p / .4, 0, 1)) : 640, my = on ? lerp(420, mouth + 30, clamp(p / .4, 0, 1)) : 420;
+      ctx.strokeStyle = '#c99a5c'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 110, my + 50); ctx.stroke(); ctx.lineCap = 'butt';
+      ctx.fillStyle = '#8b2318'; ctx.beginPath(); ctx.ellipse(mx, my, 6, 5, .4, 0, 7); ctx.fill();
+      const big = on && s.o2 && p > .4 ? 1.7 : 1;
+      if (!(on && pos && p > .42 && p < .7)) flame(mx, my - 4, big);
+      if (on && pos && p > .42) { const q = clamp((p - .42) / .3, 0, 1);
+        ctx.save(); ctx.globalAlpha = 1 - q; ctx.fillStyle = '#ffd24a'; ctx.beginPath();
+        for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = (i % 2 ? 24 : 60) * (0.5 + q); ctx.lineTo(tx + Math.cos(a) * r, mouth + 4 + Math.sin(a) * r * .8); } ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.fillStyle = '#d2382a'; ctx.font = '800 34px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('POP !', tx + 70, mouth - 40); }
+    } else { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.fillText('(test réservé aux gaz)', tx, 400); }
+  } else {
+    const tx = 420, tt = 160, tb = 395;
+    tube(tx, tt, tb, 56, 0);
+    ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('tube rempli de', tx, tb + 44); ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif'; ctx.fillText(nm, tx, tb + 62);
+    if (s.g) {
+      const dy = on ? clamp(p / .35, 0, 1) * 170 : 0, bx = tx + 4, by = 40 + dy;
+      ctx.strokeStyle = '#c99a5c'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 60, by - 150); ctx.stroke(); ctx.lineCap = 'butt';
+      const relit = on && pos && p > .45, glow = on && !pos && p > .5 ? 1 - clamp((p - .5) / .4, 0, .8) : 1;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, 12); g.addColorStop(0, `rgba(255,${Math.round(150 * glow)},40,${glow})`); g.addColorStop(1, 'rgba(255,60,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 7); ctx.fill(); ctx.fillStyle = '#3a1a10'; ctx.beginPath(); ctx.arc(bx, by, 4, 0, 7); ctx.fill();
+      if (relit) flame(bx + 3, by - 4, 2 + .3 * Math.sin(now / 80), clamp((p - .45) / .15, 0, 1));
+      ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('bûchette incandescente (sans flamme)', bx + 70, 70);
+    } else { ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.fillText('(test réservé aux gaz)', tx, 120); }
+  }
+  if (T3.go && p >= 1) { ctx.fillStyle = pos ? '#1f8a52' : mut; ctx.font = '700 16px system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(pos ? 'Test positif' : 'Test négatif', 800, 36); }
+}
+function testUI() {
+  $('tests').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === T3.t));
+  $('tinfo').innerHTML = T3.go ? RES[TESTS[T3.t].id][0](SAMP[T3.s]) : 'Choisis un test et un échantillon, puis réalise le test.';
+}
+$('tests').innerHTML = TESTS.map((t, i) => `<button type="button" class="seg" data-i="${i}" style="font-size:.85rem">${t.n}</button>`).join('');
+$('tsamp').innerHTML = SAMP.map((s, i) => `<option value="${i}">${s.n}</option>`).join('');
+$('tests').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; T3.t = +b.dataset.i; T3.go = false; testUI(); });
+$('tsamp').addEventListener('change', () => { T3.s = +$('tsamp').value; T3.go = false; testUI(); });
+$('tgo').addEventListener('click', () => { T3.go = true; T3.t0 = performance.now(); $('tinfo').innerHTML = 'Observation en cours…'; setTimeout(() => { if (T3.go) { testUI(); $('msg').innerHTML = RES[TESTS[T3.t].id][0](SAMP[T3.s]) + ' Un test chimique <strong>caractérise</strong> une espèce : il ne donne un résultat positif qu’avec elle.'; } }, 3050); });
+
+/* =====================================================================
+   3. Composition d'un mélange : air et pourcentage massique
+   ===================================================================== */
+const GAZ = [{ f: 'N₂', n: 'diazote', v: 78, M: 28.0, c: '#3f7fd8', di: 1 }, { f: 'O₂', n: 'dioxygène', v: 21, M: 32.0, c: '#e04848', di: 1 }, { f: 'Ar', n: 'argon (et autres)', v: 1, M: 40.0, c: '#a3a3a3', di: 0 }];
+const mTot = GAZ.reduce((s, g) => s + g.v * g.M, 0);
+GAZ.forEach(g => g.pm = g.v * g.M / mTot * 100);
+const A = { sub: 'air', fil: -1, V: 100, ms: 25, me: 200, mol: [] };
+GAZ.forEach((g, gi) => { for (let i = 0; i < g.v; i++) A.mol.push({ g: gi, x: Math.random(), y: Math.random(), z: Math.random(), vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, vz: (Math.random() - .5) * .25, a: Math.random() * 6, w: (Math.random() - .5) * 4 }); });
+let lastT = 0;
+function bar(x, y, w, h, parts, titre) {
+  const ink = css('--text');
+  ctx.fillStyle = ink; ctx.font = '600 13px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(titre, x, y - 8);
+  let cx = x; parts.forEach(([p, c, lab]) => { const ww = w * p / 100; ctx.fillStyle = c; ctx.fillRect(cx, y, ww, h);
+    if (ww > 44) { ctx.fillStyle = '#fff'; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(lab, cx + ww / 2, y + h / 2 + 5); } cx += ww; });
+  ctx.strokeStyle = css('--border'); ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+}
+function drawAir(now) {
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  const ink = css('--text'), mut = css('--muted');
+  const bx = 40, by = 130, bw = 330, bh = 300, ddx = 70, ddy = -60;
+  const proj = (x, y, z) => [bx + 14 + x * (bw - 28) + z * ddx, by + 14 + y * (bh - 28) + z * ddy];
+  // boîte : faces arrière
+  poly([[bx + ddx, by + ddy], [bx + bw + ddx, by + ddy], [bx + bw + ddx, by + bh + ddy], [bx + ddx, by + bh + ddy]], 'rgba(160,185,215,.10)', css('--glass'), 1);
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 1; ctx.beginPath();
+  [[0, 0], [bw, 0], [bw, bh], [0, bh]].forEach(([a, b]) => { ctx.moveTo(bx + a, by + b); ctx.lineTo(bx + a + ddx, by + b + ddy); }); ctx.stroke();
+  // molécules
+  A.mol.forEach(m => { ['x', 'y', 'z'].forEach(k => { m[k] += m['v' + k] * dt; if (m[k] < 0) { m[k] = -m[k]; m['v' + k] *= -1; } if (m[k] > 1) { m[k] = 2 - m[k]; m['v' + k] *= -1; } }); m.a += m.w * dt; });
+  A.mol.slice().sort((a, b) => b.z - a.z).forEach(m => {
+    const g = GAZ[m.g], [X, Y] = proj(m.x, m.y, m.z), s = 1 - .3 * m.z, r = (g.di ? 6 : 7.5) * s;
+    ctx.globalAlpha = A.fil < 0 || A.fil === m.g ? 1 : .13;
+    const sph = (x, y) => { const gr = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.35, g.c); gr.addColorStop(1, mix(g.c.length === 7 ? g.c : '#888888', '#000000', .35)); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+    if (g.di) { const ox = Math.cos(m.a) * r * .8, oy = Math.sin(m.a) * r * .55; sph(X - ox, Y - oy); sph(X + ox, Y + oy); } else sph(X, Y);
+  });
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(160,185,215,.06)'; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Un échantillon d’air : 100 molécules', bx, 40);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.fillText('(modèle : les molécules sont très agrandies)', bx, 60);
+  // légende
+  const lx = 470; let ly = 100;
+  GAZ.forEach((g, i) => { ctx.globalAlpha = A.fil < 0 || A.fil === i ? 1 : .35; ctx.fillStyle = g.c; ctx.beginPath(); ctx.arc(lx + 8, ly - 5, 7, 0, 7); ctx.fill(); if (g.di) { ctx.beginPath(); ctx.arc(lx + 18, ly - 5, 7, 0, 7); ctx.fill(); }
+    ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(`${g.f} : ${g.v} molécule${g.v > 1 ? 's' : ''} sur 100`, lx + 34, ly); ly += 28; });
+  ctx.globalAlpha = 1;
+  bar(lx, 220, 320, 34, GAZ.map(g => [g.v, g.c, g.f + ' ' + g.v + ' %']), 'Composition en volume (= en nombre de molécules)');
+  bar(lx, 310, 320, 34, GAZ.map(g => [g.pm, g.c, g.f + ' ' + nb(g.pm, 1) + ' %']), 'Composition en masse');
+  ctx.fillStyle = mut; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left';
+  ['Une molécule O₂ est plus lourde qu’une molécule N₂ :', 'le dioxygène représente 21 % du volume, mais', `${nb(GAZ[1].pm, 1)} % de la masse de l’air.`].forEach((t, i) => ctx.fillText(t, lx, 380 + i * 18));
+  ctx.fillText('Ar et autres : 1 % (argon, CO₂ 0,04 %, …)', lx, 446);
+}
+function drawMas(now) {
+  const ink = css('--text'), mut = css('--muted'), mt = A.ms + A.me, P = A.ms / mt * 100;
+  // balance
+  const cx = 230, py = 380;
+  poly([[cx - 150, py + 10], [cx + 150, py + 10], [cx + 180, py - 14], [cx - 120, py - 14]], '#d6dae2', '#9aa1ad', 1);
+  ctx.fillStyle = '#3c424d'; ctx.beginPath(); ctx.roundRect(cx - 150, py + 10, 300, 60, [0, 0, 10, 10]); ctx.fill();
+  ctx.fillStyle = '#c9f7d6'; ctx.beginPath(); ctx.roundRect(cx - 70, py + 22, 140, 36, 6); ctx.fill();
+  ctx.fillStyle = '#0d2a1c'; ctx.font = '700 24px ui-monospace, Menlo, Consolas, monospace'; ctx.textAlign = 'center'; ctx.fillText(nb(mt, 1) + ' g', cx, py + 49);
+  ctx.fillStyle = '#9aa3b6'; ctx.font = '11px system-ui, sans-serif'; ctx.fillText('(tare faite avec le bécher vide)', cx + 0, py + 86);
+  // bécher
+  const bw = 170, bt = 120, bb = py - 18, lvl = bb - 20 - A.me / 400 * 190;
+  const tint = clamp(P / 30, 0, 1);
+  ctx.fillStyle = `rgba(${Math.round(lerp(150, 225, tint))},${Math.round(lerp(200, 190, tint))},${Math.round(lerp(240, 140, tint))},.45)`;
+  ctx.fillRect(cx - bw / 2 + 2, lvl, bw - 4, bb - lvl);
+  ctx.beginPath(); ctx.ellipse(cx, lvl, bw / 2 - 2, 8, 0, 0, 7); ctx.fillStyle = 'rgba(200,225,245,.55)'; ctx.fill();
+  // grains de sucre en train de se dissoudre
+  for (let i = 0; i < Math.round(A.ms); i++) { const ph = ((now / 4000) + i * .137) % 1, x = cx - bw / 2 + 14 + ((i * 53) % (bw - 28)), y = lerp(lvl + 6, bb - 6, ((i * .31) % 1));
+    ctx.fillStyle = `rgba(255,255,255,${.85 * (1 - ph)})`; ctx.fillRect(x + Math.sin(ph * 6 + i) * 3, y - ph * 20, 3, 3); }
+  ctx.strokeStyle = css('--glass'); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - bw / 2 - 6, bt); ctx.lineTo(cx - bw / 2, bt + 6); ctx.lineTo(cx - bw / 2, bb); ctx.lineTo(cx + bw / 2, bb); ctx.lineTo(cx + bw / 2, bt); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(cx, bb, bw / 2, 6, 0, 0, Math.PI); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('Eau sucrée : un mélange homogène', 40, 40);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.fillText(`m(sucre) = ${nb(A.ms, 1)} g   ;   m(eau) = ${nb(A.me, 0)} g`, 40, 62);
+  // camembert
+  const ox = 610, oy = 200, R = 110, a0 = -Math.PI / 2, a1 = a0 + P / 100 * Math.PI * 2;
+  ctx.fillStyle = '#e6b84a'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, R, a0, a1); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#5a9be0'; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.arc(ox, oy, R, a1, a0 + Math.PI * 2); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = css('--surface'); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, R, 0, 7); ctx.stroke();
+  ctx.fillStyle = ink; ctx.font = '600 14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Composition en masse', ox, 66);
+  ctx.textAlign = 'left'; ctx.font = '13px system-ui, sans-serif';
+  ctx.fillStyle = '#e6b84a'; ctx.fillRect(ox - 110, 340, 14, 14); ctx.fillStyle = ink; ctx.fillText('sucre', ox - 90, 352);
+  ctx.fillStyle = '#5a9be0'; ctx.fillRect(ox + 10, 340, 14, 14); ctx.fillStyle = ink; ctx.fillText('eau', ox + 30, 352);
+  ctx.fillStyle = mut; ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('P(sucre) = m(sucre) / m(totale)', ox, 392);
+}
+function airUI() {
+  $('asub').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === A.sub));
+  $('air-a').hidden = A.sub !== 'air'; $('air-b').hidden = A.sub !== 'mas';
+  $('afil').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === A.fil));
+  $('avout').textContent = A.V + ' L';
+  const rho = 1.20, m = rho * A.V;
+  $('ainfo').innerHTML = `<table class="t"><thead><tr><th>Gaz</th><th>Volume</th><th>Masse</th></tr></thead><tbody>` +
+    GAZ.map((g, i) => `<tr class="${A.fil === i ? 'hl' : ''}"><td><span class="sw" style="background:${g.c}"></span>${g.f}</td><td>${fmt(A.V * g.v / 100, 3)} L</td><td>${fmt(m * g.pm / 100, 3)} g</td></tr>`).join('') +
+    `<tr><td><strong>Air</strong></td><td><strong>${A.V} L</strong></td><td><strong>${fmt(m, 3)} g</strong></td></tr></tbody></table><span class="small">Masse volumique de l’air à 20 °C : ρ ≈ 1,20 g/L.</span>`;
+  $('msout').textContent = nb(A.ms, 1) + ' g'; $('meout').textContent = A.me + ' g';
+  $('binfo').innerHTML = `Masse totale du mélange : m = ${nb(A.ms, 1)} + ${A.me} = <b>${nb(A.ms + A.me, 1)} g</b><br>Calcule le pourcentage massique de sucre (3 chiffres significatifs).`;
+}
+function airMsg() {
+  $('msg').innerHTML = A.sub === 'air' ? 'L’air est un <strong>mélange</strong> de gaz. Sur 100 molécules, environ 78 sont des molécules de diazote N₂ et 21 de dioxygène O₂. À même température et même pression, le volume d’un gaz est proportionnel au nombre de molécules : l’air contient <strong>78 % de N₂ et 21 % de O₂ en volume</strong>.'
+    : 'Le <strong>pourcentage massique</strong> d’une espèce dans un mélange est le quotient de sa masse par la masse totale du mélange : P = m<sub>espèce</sub> / m<sub>totale</sub>. Il est sans unité (on l’exprime souvent en %).';
+}
+$('afil').innerHTML = [['Tous', -1]].concat(GAZ.map((g, i) => [g.f, i])).map(([t, i]) => `<button type="button" class="seg" data-i="${i}">${t}</button>`).join('');
+$('afil').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; A.fil = +b.dataset.i; airUI();
+  if (A.fil >= 0) { const g = GAZ[A.fil]; $('msg').innerHTML = `${g.v} molécule${g.v > 1 ? 's' : ''} de ${g.n} sur 100 : ${g.f} représente <strong>${g.v} % du volume</strong> de l’air et <strong>${nb(g.pm, 1)} % de sa masse</strong>.`; } else airMsg(); });
+$('asub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; A.sub = b.dataset.s; airUI(); airMsg(); });
+$('av').addEventListener('input', () => { A.V = +$('av').value; airUI(); });
+$('ms').addEventListener('input', () => { A.ms = +$('ms').value; $('pfb').hidden = true; airUI(); });
+$('me').addEventListener('input', () => { A.me = +$('me').value; $('pfb').hidden = true; airUI(); });
+$('pchk').addEventListener('click', () => {
+  const fb = $('pfb'); fb.hidden = false; const P = A.ms / (A.ms + A.me) * 100, q = { rep: P, cs: 3 };
+  if (A.ms === 0) { fb.className = 'res mid'; fb.textContent = 'Ajoute du sucre d’abord !'; return; }
+  const r = Exo.comparer(q, $('prep').value);
+  if (r.etat === 'vide' || r.etat === 'illisible') { fb.className = 'res ko'; fb.textContent = 'Écris un nombre, par exemple 11,1.'; return; }
+  const exact = Exo.lire($('prep').value);
+  if (r.etat !== 'ok' && exact && Math.abs(exact.v - P / 100) < .002) { fb.className = 'res mid'; fb.innerHTML = `C’est le quotient ${Exo.fmt(P / 100, 3)} : multiplie par 100 pour l’exprimer en %.`; return; }
+  fb.className = 'res ' + (r.etat === 'ok' ? 'ok' : r.etat === 'cs' ? 'mid' : 'ko');
+  fb.innerHTML = r.etat === 'ok' ? `Juste : P = ${nb(A.ms, 1)} / ${nb(A.ms + A.me, 1)} × 100 = <strong>${Exo.fmt(P, 3)} %</strong>.` : r.etat === 'cs' ? 'Bonne valeur, mais donne 3 chiffres significatifs.' : 'Non : divise la masse de sucre par la masse <strong>totale</strong> (sucre + eau), puis multiplie par 100.';
+});
+
+/* ================= interface générale ================= */
+$('ksub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; K2.sub = b.dataset.s;
+  $('ksub').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('kof-a').hidden = K2.sub !== 'kof'; $('kof-b').hidden = K2.sub !== 'test'; kofMsg(); });
+function kofMsg() {
+  $('msg').innerHTML = K2.sub === 'kof' ? 'Le <strong>banc Kofler</strong> est une plaque métallique chauffée d’un côté : sa température augmente régulièrement de gauche à droite. On y dépose un peu de solide : il fond là où la température dépasse sa <strong>température de fusion</strong>, que l’on repère avec l’index.'
+    : 'Un <strong>test chimique</strong> met en évidence une espèce précise grâce à une observation simple (trouble, changement de couleur, détonation, rallumage).';
+}
+cv.addEventListener('pointerdown', e => {
+  const p = evPos(e);
+  if (mode === 'ccm') ccmClick(p);
+  else if (mode === 'kof' && K2.sub === 'kof' && p.y > 180 && p.y < 460) { K2.drag = true; cv.setPointerCapture(e.pointerId); K2.x = clamp(Math.round(thOf(p.x)), TH0, TH1); kofUI(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = evPos(e);
+  if (mode === 'ccm') { const z = zoomHit(p); C.hover = z && C.done ? p.y : null; cv.style.cursor = z && C.done ? 'crosshair' : 'default'; }
+  else if (mode === 'kof' && K2.sub === 'kof') { cv.style.cursor = p.y > 180 && p.y < 460 ? 'ew-resize' : 'default'; if (K2.drag) { K2.x = clamp(Math.round(thOf(p.x)), TH0, TH1); kofUI(); } }
+});
+cv.addEventListener('pointerup', () => { K2.drag = false; });
+cv.addEventListener('pointerleave', () => { C.hover = null; });
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['ccm', 'kof', 'air'].forEach(m => $('p-' + m).hidden = mode !== m);
+  if (mode === 'ccm') { ccmUI(); $('msg').innerHTML = C.done ? 'Clique sur la <strong>ligne de front</strong> puis sur une <strong>tache</strong> pour mesurer H et h, puis calcule R<sub>f</sub> = h / H.' : 'Choisis les dépôts (références et échantillons), puis lance l’élution.'; } else if (mode === 'kof') { kofUI(); kofMsg(); } else { airUI(); airMsg(); }
+}));
+function loop(now) {
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  if (mode === 'ccm') drawCcm(now); else if (mode === 'kof') (K2.sub === 'kof' ? drawKof : drawTest)(now); else (A.sub === 'air' ? drawAir : drawMas)(now);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+buildDeps(); resize(); ccmReset(false); kofUI(); testUI(); airUI();
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte, sci } = Exo;
+const nb = (x, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+/* chromatogramme SVG : lanes = [{lab, spots:[rf]}], Hf en cm, regle : afficher une règle graduée */
+function svgCCM({ lanes, Hf, regle = false, titre = 'chromatogramme' }) {
+  const k = 36, LD = 1, top = .8, Hp = Hf + LD + top, lw = 1.1, pad = regle ? 1.3 : .3, w = (lanes.length * lw + .5) * k, h = Hp * k;
+  const X = cm => (pad + cm) * k, Y = cm => h - cm * k + 6;
+  const vw = X(lanes.length * lw + .5) + 46, vh = h + 34;
+  let s = `<svg class="svgccm" viewBox="0 0 ${vw} ${vh}" style="width:${Math.round(vw * 330 / vh)}px" role="img" aria-label="${titre}">`;
+  s += `<rect x="${X(0)}" y="6" width="${w}" height="${h}" fill="#fbfbf7" stroke="#9aa1ad"/>`;
+  s += `<line x1="${X(.15)}" y1="${Y(LD)}" x2="${X(lanes.length * lw + .35)}" y2="${Y(LD)}" stroke="#777" stroke-width="1"/>`;
+  s += `<line x1="${X(.05)}" y1="${Y(Hf + LD)}" x2="${X(lanes.length * lw + .45)}" y2="${Y(Hf + LD)}" stroke="#333" stroke-width="1.3"/>`;
+  s += `<text x="${X(lanes.length * lw + .5) + 4}" y="${Y(Hf + LD) + 4}" font-size="12" fill="#5a6478">front</text>`;
+  s += `<text x="${X(lanes.length * lw + .5) + 4}" y="${Y(LD) + 4}" font-size="12" fill="#5a6478">dépôt</text>`;
+  lanes.forEach((l, i) => {
+    const cx = X(.5 + lw / 2 + i * lw - .3);
+    l.spots.forEach(rf => { s += `<ellipse cx="${cx}" cy="${Y(LD + rf * Hf)}" rx="${.2 * k}" ry="${(.15 + .1 * rf) * k}" fill="#8a5418" fill-opacity=".8" stroke="#555" stroke-width="1"/>`; });
+    s += `<text x="${cx}" y="${h + 26}" font-size="14" font-weight="700" text-anchor="middle" fill="#5a6478">${l.lab}</text>`;
+  });
+  if (regle) {
+    const rx = X(-1.2), rw = .9 * k;
+    s += `<rect x="${rx}" y="${Y(Hp)}" width="${rw}" height="${Hp * k}" fill="#f3e2a6" stroke="#b8a056"/>`;
+    for (let mm = 0; mm <= Hp * 10; mm++) { const yy = Y(mm / 10), L = mm % 10 === 0 ? 11 : mm % 5 === 0 ? 7 : 4;
+      s += `<line x1="${rx + rw - L}" y1="${yy}" x2="${rx + rw}" y2="${yy}" stroke="#3a3220" stroke-width=".8"/>`;
+      if (mm % 10 === 0 && mm >= 10 && mm / 10 - LD <= Hp - 1) s += `<text x="${rx + 3}" y="${yy + 4}" font-size="10" fill="#3a3220">${mm / 10 - LD}</text>`; }
+  }
+  return s + '</svg>';
+}
+const RAPPEL = 'R<sub>f</sub> = h / H : h est la distance entre la ligne de dépôt et le centre de la tache, H la distance entre la ligne de dépôt et le front de l’éluant. R<sub>f</sub> est sans unité et compris entre 0 et 1. Pourcentage massique : P = m<sub>espèce</sub> / m<sub>totale</sub>.';
+const lettres = ['A', 'B', 'C'];
+const TYPES = [
+  { id: 'rf', label: 'Calculer un Rf', rappel: RAPPEL, gen() {
+    if (Math.random() < .5) {
+      const Hf = irnd(52, 72) / 10, rf0 = rnd(.2, .9, 2), h = Math.max(1, Math.round(rf0 * Hf * 10) / 10), rf = h / Hf;
+      const rf2 = rnd(.15, .9, 2), h2 = rf2 * Hf;
+      return {
+        enonce: `<p>Après élution, on mesure : distance ligne de dépôt → front de l’éluant <strong>H = ${nb(Hf)} cm</strong> ; distance ligne de dépôt → centre d’une tache <strong>h = ${nb(h)} cm</strong>.</p>`,
+        questions: [{ label: '1. Rapport frontal R<sub>f</sub> de cette espèce ?', rep: rf, cs: 2 },
+          { label: `2. Sur la même plaque, une autre espèce a R<sub>f</sub> = ${nb(rf2, 2)}. À quelle distance h’ de la ligne de dépôt se trouve sa tache ?`, unite: 'cm', rep: h2, cs: 2 }],
+        correction: etape({ q: '1.', lit: 'R<sub>f</sub> = h / H', an: `R<sub>f</sub> = ${nb(h)} / ${nb(Hf)}`, res: `R<sub>f</sub> = ${res(rf, 2)} (sans unité)` }) +
+          etape({ q: '2.', lit: 'h’ = R<sub>f</sub> × H', an: `h’ = ${nb(rf2, 2)} × ${nb(Hf)}`, res: `h’ = ${res(h2, 2, 'cm')}` })
+      };
+    }
+    const Hf = irnd(50, 65) / 10, h = irnd(Math.round(Hf * 2.5), Math.round(Hf * 9)) / 10;
+    return {
+      enonce: `<p>Voici une plaque de CCM révélée, à côté d’une règle graduée en cm (le 0 est sur la ligne de dépôt). Mesure h et H.</p>${svgCCM({ lanes: [{ lab: 'X', spots: [h / Hf] }], Hf, regle: true })}`,
+      questions: [{ label: '1. Distance h (ligne de dépôt → centre de la tache) ?', unite: 'cm', rep: h, cs: 2, marge: 2 },
+        { label: '2. Distance H (ligne de dépôt → front) ?', unite: 'cm', rep: Hf, cs: 2, marge: 2 },
+        { label: '3. Rapport frontal R<sub>f</sub> ?', rep: h / Hf, cs: 2, marge: 3 }],
+      correction: texte('1. et 2.', `On lit h = <strong>${nb(h)} cm</strong> et H = <strong>${nb(Hf)} cm</strong> (au millimètre près).`) +
+        etape({ q: '3.', lit: 'R<sub>f</sub> = h / H', an: `R<sub>f</sub> = ${nb(h)} / ${nb(Hf)}`, res: `R<sub>f</sub> = ${res(h / Hf, 2)}` })
+    };
+  } },
+  { id: 'chromato', label: 'Interpréter un chromatogramme', gen() {
+    const pool = shuffle([.18, .32, .46, .60, .74, .88]);
+    const ref = pool.slice(0, 3), autre = pool[3];
+    let sub; do sub = [0, 1, 2].filter(() => Math.random() < .5); while (!sub.length);
+    const inconnue = Math.random() < .4;
+    const spotsM = sub.map(i => ref[i]).concat(inconnue ? [autre] : []);
+    const n = spotsM.length, combos = [[0], [1], [2], [0, 1], [0, 2], [1, 2], [0, 1, 2]];
+    const nomC = c => c.map(i => lettres[i]).join(' et ') + (c.length === 1 ? ' seulement' : '');
+    const repC = combos.findIndex(c => c.length === sub.length && c.every((x, j) => x === sub[j]));
+    return {
+      enonce: `<p>On a déposé trois espèces de référence A, B, C et un échantillon M à analyser. Après élution, la plaque est révélée au diiode.</p>${svgCCM({ lanes: [{ lab: 'A', spots: [ref[0]] }, { lab: 'B', spots: [ref[1]] }, { lab: 'C', spots: [ref[2]] }, { lab: 'M', spots: spotsM }], Hf: 6 })}`,
+      questions: [{ label: '1. Combien d’espèces chimiques (au moins) contient M ?', rep: n, entier: true },
+        { label: '2. M est…', choix: ['un corps pur', 'un mélange'], rep: n > 1 ? 1 : 0 },
+        { label: '3. Quelles espèces de référence M contient-il ?', choix: combos.map(nomC), rep: repC },
+        { label: '4. M contient-il une espèce qui n’est ni A, ni B, ni C ?', choix: ['oui', 'non'], rep: inconnue ? 0 : 1 }],
+      correction: texte('1.', `Le dépôt M donne <strong>${n} tache${n > 1 ? 's' : ''}</strong> : il contient au moins ${n} espèce${n > 1 ? 's' : ''}.`) +
+        texte('2.', n > 1 ? 'Plusieurs taches : <strong>mélange</strong>.' : 'Une seule tache : M est (probablement) un <strong>corps pur</strong>.') +
+        texte('3.', `Les taches de M situées à la même hauteur que celles des références (même R<sub>f</sub>) correspondent à <strong>${sub.map(i => lettres[i]).join(' et ')}</strong>.`) +
+        texte('4.', inconnue ? 'Une tache de M n’est à la hauteur d’aucune référence : <strong>oui</strong>, M contient une autre espèce.' : 'Toutes les taches de M correspondent à une référence : <strong>non</strong>.')
+    };
+  } },
+  { id: 'fusion', label: 'Identifier par θ de changement d’état', gen() {
+    const SOL = [['vanilline', 82], ['acide benzoïque', 122], ['urée', 133], ['acide citrique', 153], ['acide salicylique', 159], ['paracétamol', 169], ['caféine', 236]];
+    const LIQ = [['acétone', 56], ['éthanol', 78], ['eau', 100], ['acide acétique', 118], ['propan-1-ol', 97]];
+    const s = pick(SOL), l = pick(LIQ), lu = s[1] + irnd(-1, 1), lb = l[1] + irnd(-1, 1);
+    const ch = shuffle(SOL).slice(0, 4); if (!ch.includes(s)) ch[0] = s; const chS = shuffle(ch);
+    const chL = shuffle(LIQ);
+    const tab = (T, t) => `<table class="t" style="max-width:360px"><thead><tr><th>Espèce</th><th>${t}</th></tr></thead><tbody>${T.map(x => `<tr><td>${x[0]}</td><td>${x[1]} °C</td></tr>`).join('')}</tbody></table>`;
+    return {
+      enonce: `<p>Sur un banc Kofler étalonné, un solide blanc inconnu fond à partir de <strong>θ = ${lu} °C</strong>.</p>${tab(SOL, 'θ fusion')}
+        <p>Un liquide incolore inconnu bout à <strong>${lb} °C</strong> sous la pression atmosphérique normale.</p>${tab(LIQ, 'θ ébullition')}`,
+      questions: [{ label: '1. Le solide est probablement…', choix: chS.map(x => x[0]), rep: chS.indexOf(s) },
+        { label: '2. Le liquide est probablement…', choix: chL.map(x => x[0]), rep: chL.indexOf(l) },
+        { label: '3. Pendant la fusion d’un corps pur, la température…', choix: ['reste constante', 'augmente régulièrement', 'diminue'], rep: 0 }],
+      correction: texte('1.', `La valeur du tableau la plus proche de ${lu} °C est ${s[1]} °C : <strong>${s[0]}</strong> (l’écart vient de la précision de la lecture).`) +
+        texte('2.', `${lb} °C est proche de ${l[1]} °C : <strong>${l[0]}</strong>.`) +
+        texte('3.', 'Sous pression constante, un corps pur change d’état à <strong>température constante</strong> : c’est une caractéristique de l’espèce. Un mélange, lui, n’a en général pas de température de fusion fixe.')
+    };
+  } },
+  { id: 'pct', label: 'Pourcentage massique / volumique', rappel: RAPPEL, gen() {
+    const v = Math.random();
+    if (v < .34) {
+      const ms = rnd(5, 40, 3), me = rnd(100, 400, 3), mt = ms + me, P = ms / mt, m2 = rnd(20, 90, 3);
+      return {
+        enonce: `<p>On dissout <strong>m<sub>s</sub> = ${fmt(ms, 3)} g</strong> de sucre dans <strong>m<sub>e</sub> = ${fmt(me, 3)} g</strong> d’eau.</p>`,
+        questions: [{ label: '1. Pourcentage massique de sucre dans l’eau sucrée ?', unite: '%', rep: P * 100, cs: 3 },
+          { label: `2. Masse de sucre contenue dans ${fmt(m2, 3)} g de cette eau sucrée ?`, unite: 'g', rep: P * m2, cs: 3 }],
+        correction: etape({ q: '1.', note: `Masse totale : m = m<sub>s</sub> + m<sub>e</sub> = ${fmt(mt, 4)} g.`, lit: 'P = m<sub>s</sub> / (m<sub>s</sub> + m<sub>e</sub>)', an: `P = ${fmt(ms, 3)} / ${fmt(mt, 4)} = ${fmt(P, 3)}`, res: `P = ${res(P * 100, 3, '%')}` }) +
+          etape({ q: '2.', lit: 'm = P × m<sub>solution</sub>', an: `m = ${fmt(P, 3)} × ${fmt(m2, 3)}`, res: `m = ${res(P * m2, 3, 'g')}` })
+      };
+    }
+    if (v < .67) {
+      const L = rnd(5, 10, 3), l = rnd(4, 8, 3), h = rnd(2.5, 3.5, 3), V = L * l * h;
+      return {
+        enonce: `<p>Une salle de classe mesure <strong>${fmt(L, 3)} m × ${fmt(l, 3)} m × ${fmt(h, 3)} m</strong>. L’air contient en volume 21 % de dioxygène et 78 % de diazote.</p>`,
+        questions: [{ label: '1. Volume d’air dans la salle ?', unite: 'm³', rep: V, cs: 3 },
+          { label: '2. Volume de dioxygène ?', unite: 'm³', rep: .21 * V, cs: 2 },
+          { label: '3. Volume de diazote ?', unite: 'm³', rep: .78 * V, cs: 2 }],
+        correction: etape({ q: '1.', lit: 'V = L × l × h', an: `V = ${fmt(L, 3)} × ${fmt(l, 3)} × ${fmt(h, 3)}`, res: `V = ${res(V, 3, 'm³')}` }) +
+          etape({ q: '2.', note: '21 % n’a que 2 chiffres significatifs.', lit: 'V(O₂) = 0,21 × V', an: `V(O₂) = 0,21 × ${fmt(V, 3)}`, res: `V(O₂) = ${res(.21 * V, 2, 'm³')}` }) +
+          etape({ q: '3.', lit: 'V(N₂) = 0,78 × V', an: `V(N₂) = 0,78 × ${fmt(V, 3)}`, res: `V(N₂) = ${res(.78 * V, 2, 'm³')}` })
+    };
+    }
+    const deg = pick([11.5, 12.0, 12.5, 13.0, 13.5]), Vb = pick([75.0, 50.0, 37.5]), Ve = deg / 100 * Vb, rho = 0.789, m = Ve * 10 * rho;
+    return {
+      enonce: `<p>Un vin titre <strong>${nb(deg)} % vol</strong> : son pourcentage volumique en éthanol est ${nb(deg)} %. Une bouteille contient <strong>${nb(Vb)} cL</strong> de vin. Masse volumique de l’éthanol : <strong>ρ = 0,789 g/mL</strong>.</p>`,
+      questions: [{ label: '1. Volume d’éthanol dans la bouteille ?', unite: 'cL', rep: Ve, cs: 3 },
+        { label: '2. Masse de cet éthanol ?', unite: 'g', rep: m, cs: 3 }],
+      correction: etape({ q: '1.', lit: 'V<sub>éthanol</sub> = (pourcentage volumique) × V<sub>vin</sub>', an: `V<sub>éthanol</sub> = ${fmt(deg / 100, 3)} × ${nb(Vb)}`, res: `V<sub>éthanol</sub> = ${res(Ve, 3, 'cL')} = ${fmt(Ve * 10, 3)} mL` }) +
+        etape({ q: '2.', lit: 'm = ρ × V', an: `m = 0,789 × ${fmt(Ve * 10, 3)}`, res: `m = ${res(m, 3, 'g')}` })
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Un corps pur est constitué…', c: ['d’une seule espèce chimique', 'de plusieurs espèces chimiques', 'uniquement d’atomes isolés'], e: 'Corps pur : <strong>une seule espèce chimique</strong>. Mélange : plusieurs.' },
+      { q: 'Sur un chromatogramme, un corps pur donne…', c: ['une seule tache', 'plusieurs taches', 'aucune tache'], e: 'Un corps pur donne <strong>une seule tache</strong> ; plusieurs taches indiquent un mélange.' },
+      { q: 'Deux taches situées à la même hauteur sur une même plaque correspondent…', c: ['à la même espèce chimique', 'à deux espèces différentes', 'à deux espèces de même couleur seulement'], e: 'Même R<sub>f</sub> dans les mêmes conditions : <strong>même espèce</strong>.' },
+      { q: 'Le rapport frontal R<sub>f</sub> est…', c: ['sans unité, compris entre 0 et 1', 'exprimé en cm', 'toujours supérieur à 1'], e: 'R<sub>f</sub> = h / H est un quotient de deux longueurs : <strong>sans unité</strong>, et h ≤ H.' },
+      { q: 'L’eau de chaux se trouble en présence de…', c: ['dioxyde de carbone', 'dioxygène', 'dihydrogène'], e: 'Eau de chaux troublée : <strong>CO₂</strong>.' },
+      { q: 'Le sulfate de cuivre anhydre blanc devient bleu en présence…', c: ['d’eau', 'de dioxyde de carbone', 'de dioxygène'], e: 'Sulfate de cuivre anhydre bleui : présence d’<strong>eau</strong>.' },
+      { q: 'Une bûchette incandescente se rallume dans…', c: ['du dioxygène', 'du dihydrogène', 'du diazote'], e: 'Bûchette rallumée : <strong>O₂</strong>.' },
+      { q: 'Une détonation quand on approche une flamme caractérise…', c: ['le dihydrogène', 'le dioxygène', 'le dioxyde de carbone'], e: 'Petite détonation : <strong>H₂</strong>.' },
+      { q: 'En volume, l’air contient environ…', c: ['78 % de diazote et 21 % de dioxygène', '21 % de diazote et 78 % de dioxygène', '50 % de diazote et 50 % de dioxygène'], e: 'Air : <strong>78 % N₂, 21 % O₂</strong>, 1 % d’autres gaz (argon…).' },
+      { q: 'Une espèce de synthèse et la même espèce extraite d’un produit naturel…', c: ['ont les mêmes propriétés', 'ont des températures de fusion différentes', 'ont des R<sub>f</sub> différents'], e: 'C’est <strong>la même espèce</strong> : mêmes propriétés (θ<sub>fusion</sub>, R<sub>f</sub>…).' },
+      { q: 'Lors d’une CCM, la ligne de dépôt doit être…', c: ['au-dessus du niveau de l’éluant', 'sous le niveau de l’éluant', 'exactement au niveau de l’éluant'], e: 'Sinon les dépôts se dissolvent directement dans l’éluant de la cuve : la ligne de dépôt est <strong>au-dessus</strong> de l’éluant.' },
+      { q: 'Le banc Kofler permet de mesurer…', c: ['une température de fusion', 'une température d’ébullition', 'une masse volumique'], e: 'Banc Kofler : <strong>température de fusion</strong> d’un solide.' }
+    ];
+    const qs = shuffle(POOL).slice(0, 4).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return { enonce: '<p>Choisis la bonne réponse.</p>', questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })), correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('') };
+  } }
+];
+Exo.monter('exo-id', TYPES);
+})();
+</script>
+</body>
+</html>

@@ -214,6 +214,15 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "identification-especes",
+    titre: "Identifier une espèce chimique",
+    resume: "Chromatographie sur couche mince avec mesure du rapport frontal, banc Kofler, tests chimiques (eau de chaux, sulfate de cuivre anhydre, allumette, bûchette) et composition de l'air en volume et en masse. Exercices corrigés.",
+    theme: "matiere",
+    chapitre: "Corps purs et mélanges",
+    mots: ["CCM", "chromatographie", "rapport frontal", "Rf", "banc Kofler", "température de fusion", "tests chimiques", "eau de chaux", "sulfate de cuivre anhydre", "corps pur", "mélange", "composition de l'air", "pourcentage massique", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "combustions",
     titre: "Les combustions",
     resume: "Carbone, méthane ou dihydrogène brûlent dans un flacon fermé : les molécules se cassent et les atomes se réarrangent. Compter les atomes avant et après, voir la masse se conserver, tester les produits (eau de chaux, sulfate de cuivre anhydre). Exercices corrigés.",
