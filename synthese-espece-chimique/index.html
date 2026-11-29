@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthèse d'une espèce chimique</title>
+<meta name="description" content="Simulation interactive de Seconde : synthèse de l'acétate d'isoamyle (arôme de banane) par chauffage à reflux, rôle de chaque élément du montage, séparation à l'ampoule à décanter, identification par CCM, effets thermiques (endothermique, exothermique). Exercices corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#b8541a; --accent-soft:#fcefe4; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.12);
+  --bench:#cdb48c; --bench-2:#a88d66;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#f0a062; --accent-soft:#35230f; --accent-ink:#14111f;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.09);
+    --bench:#5a4a36; --bench-2:#3f3426;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#f0a062; --accent-soft:#35230f; --accent-ink:#14111f;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.09);
+  --bench:#5a4a36; --bench-2:#3f3426;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation;cursor:pointer}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .5rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.done{background:#e2f4ea;color:#14532f;border-color:#1f8a52}
+button:disabled{opacity:.38;cursor:not-allowed}
+button.done:disabled{opacity:.85}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.steps button{font-size:.86rem;line-height:1.25;padding:.4rem .45rem;text-align:center}
+.eqn{font-size:.9rem;line-height:1.55}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:left}
+table.t td:last-child,table.t th:last-child{text-align:right}
+[hidden]{display:none!important}
+.svgex{display:block;width:100%;max-width:340px;height:auto;margin:.4rem auto}
+.small{font-size:.9rem;color:var(--muted)}
+table.dat{border-collapse:collapse;font-size:.95rem;margin:.3rem 0;font-variant-numeric:tabular-nums}
+table.dat td,table.dat th{border:1px solid var(--border);padding:.2rem .55rem;text-align:center}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Synthèse d'une espèce chimique</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">L'<strong>acétate d'isoamyle</strong> donne son odeur à la banane. On peut le fabriquer au laboratoire : c'est une <strong>synthèse</strong>.
+    On chauffe les réactifs dans un <strong>montage à reflux</strong>, on <strong>isole</strong> le produit avec une ampoule à décanter,
+    puis on l'<strong>identifie</strong> par chromatographie sur couche mince (CCM). Enfin, on observe qu'une transformation peut <strong>libérer</strong> ou <strong>absorber</strong> de l'énergie thermique.</p>
+
+  <section class="scene" id="sc" aria-label="Simulation : synthèse d'une espèce chimique">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="mon" aria-pressed="true">🔥 Montage à reflux</button>
+      <button type="button" class="seg" data-mode="iso" aria-pressed="false">🧪 Isoler et identifier</button>
+      <button type="button" class="seg" data-mode="the" aria-pressed="false">🌡️ Effets thermiques</button>
+    </div>
+    <div class="layout">
+      <div>
+        <canvas id="cv" role="img" aria-label="Schéma du montage de chimie (cliquer un élément pour connaître son rôle)"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <!-- ===== Montage à reflux ===== -->
+        <div id="p-mon">
+          <h3>1. Assemble le montage <small id="m-cpt"></small></h3>
+          <p class="small" style="margin:0 0 6px">Clique les éléments dans l'ordre, du bas vers le haut (ou clique la silhouette qui clignote sur le schéma).</p>
+          <div class="steps" id="m-steps" role="group" aria-label="Éléments du montage"></div>
+          <div class="res" id="m-fb" hidden aria-live="polite"></div>
+          <div id="m-reg" hidden>
+            <h3 style="margin-top:12px">2. Réglages (teste des erreurs !)</h3>
+            <div class="grid2" role="group" aria-label="Branchement de l'eau">
+              <button type="button" class="seg" data-eau="bas" aria-pressed="true">Eau : entrée en bas</button>
+              <button type="button" class="seg" data-eau="haut" aria-pressed="false">Eau : entrée en haut</button>
+            </div>
+            <label class="check"><input type="checkbox" id="m-ponce" checked> Pierre ponce dans le ballon</label>
+            <label class="check"><input type="checkbox" id="m-bouch"> Bouchon en haut du réfrigérant</label>
+          </div>
+          <h3 style="margin-top:12px">3. Chauffage <small id="m-temps"></small></h3>
+          <div class="grid2">
+            <button type="button" id="m-go">🔥 Chauffer</button>
+            <button type="button" id="m-stop" class="ghost">⬇ Abaisser le support</button>
+          </div>
+          <div class="res" id="m-hfb" hidden aria-live="polite"></div>
+          <button type="button" id="m-raz" class="ghost" style="margin-top:8px;width:100%">↺ Démonter et recommencer</button>
+          <div class="info eqn" style="margin-top:10px">
+            <b>Synthèse de l'arôme de banane</b><br>
+            acide acétique + alcool isoamylique → acétate d'isoamyle + eau<br>
+            <span class="small">Quelques gouttes d'acide sulfurique concentré servent de catalyseur. Blouse, lunettes et gants obligatoires.</span>
+          </div>
+        </div>
+        <!-- ===== Isoler et identifier ===== -->
+        <div id="p-iso" hidden>
+          <div class="grid2" role="group" aria-label="Étape">
+            <button type="button" class="seg" data-sub="dec" aria-pressed="true">① Ampoule à décanter</button>
+            <button type="button" class="seg" data-sub="ccm" aria-pressed="false">② CCM</button>
+          </div>
+          <div id="s-dec" style="margin-top:12px">
+            <p class="small" style="margin:0 0 6px">Le mélange refroidi est versé dans une ampoule à décanter avec de l'eau salée. Les deux liquides ne sont pas miscibles.</p>
+            <table class="t" aria-label="Masses volumiques">
+              <tr><th>Espèce</th><th>ρ (g/mL)</th></tr>
+              <tr><td>acétate d'isoamyle (peu soluble dans l'eau)</td><td>0,87</td></tr>
+              <tr><td>alcool isoamylique (peu soluble dans l'eau)</td><td>0,81</td></tr>
+              <tr><td>eau salée (+ acides, très solubles dans l'eau)</td><td>≈ 1,2</td></tr>
+            </table>
+            <div class="grid2" style="margin-top:10px">
+              <button type="button" id="d-agit">↔ Agiter</button>
+              <button type="button" id="d-dec">⏳ Laisser décanter</button>
+            </div>
+            <h3 style="margin-top:12px">Quelle phase est en haut ?</h3>
+            <div class="grid2" role="group" aria-label="Phase du haut">
+              <button type="button" class="seg" data-haut="org">La phase organique</button>
+              <button type="button" class="seg" data-haut="aq">La phase aqueuse</button>
+            </div>
+            <div class="res" id="d-fb" hidden aria-live="polite"></div>
+            <button type="button" id="d-rob" style="margin-top:10px;width:100%">🚰 Ouvrir le robinet</button>
+            <div class="res" id="d-rfb" hidden aria-live="polite"></div>
+            <button type="button" id="d-raz" class="ghost" style="margin-top:8px;width:100%">↺ Recommencer</button>
+          </div>
+          <div id="s-ccm" hidden style="margin-top:12px">
+            <p class="small" style="margin:0 0 6px">Sur la ligne de dépôt : P = produit synthétisé, R = acétate d'isoamyle pur (référence), N = extrait de banane (espèce naturelle), A = alcool isoamylique (réactif).</p>
+            <div class="grid2">
+              <button type="button" id="c-elu">▶ Lancer l'élution</button>
+              <button type="button" id="c-uv" class="ghost" aria-pressed="false">🔦 Révéler sous UV</button>
+            </div>
+            <p class="small" style="margin:8px 0 0">Après révélation, clique une tache sur la plaque pour mesurer son rapport frontal R<sub>f</sub> = d / D.</p>
+            <div class="info" id="c-info" style="margin-top:8px"></div>
+            <h3 style="margin-top:12px">Conclusion ?</h3>
+            <div class="grid2" role="group" aria-label="Conclusion de la CCM">
+              <button type="button" class="seg" data-conc="0">P contient l'arôme de banane</button>
+              <button type="button" class="seg" data-conc="1">P ne contient pas l'arôme</button>
+            </div>
+            <div class="res" id="c-fb" hidden aria-live="polite"></div>
+            <button type="button" id="c-raz" class="ghost" style="margin-top:8px;width:100%">↺ Nouvelle plaque</button>
+          </div>
+        </div>
+        <!-- ===== Effets thermiques ===== -->
+        <div id="p-the" hidden>
+          <h3>1. Choisis la transformation</h3>
+          <div class="grid2" id="t-choix" role="group" aria-label="Transformation"></div>
+          <div class="info" id="t-desc" style="margin-top:8px"></div>
+          <h3 style="margin-top:12px">2. Ta prédiction</h3>
+          <div class="grid2" role="group" aria-label="Prédiction">
+            <button type="button" class="seg" data-pred="endo">Endothermique</button>
+            <button type="button" class="seg" data-pred="exo">Exothermique</button>
+          </div>
+          <h3 style="margin-top:12px">3. Mesure</h3>
+          <div class="grid2">
+            <button type="button" id="t-go">▶ Ajouter le réactif</button>
+            <button type="button" id="t-raz" class="ghost">↺ Recommencer</button>
+          </div>
+          <div class="res" id="t-fb" hidden aria-live="polite"></div>
+          <div class="info" id="t-info" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="memo">
+      <div><h3>Chauffage à reflux</h3>Le <strong>chauffage</strong> accélère la transformation. Le <strong>réfrigérant</strong> condense les vapeurs qui retombent dans le ballon : on ne perd ni réactif ni produit.
+        L'eau entre <strong>en bas</strong> et sort <strong>en haut</strong>. La <strong>pierre ponce</strong> régularise l'ébullition. Le montage reste <strong>ouvert</strong> en haut. Le <strong>support élévateur</strong> permet d'arrêter vite le chauffage.</div>
+      <div><h3>Isoler et identifier</h3>Dans l'ampoule à décanter, le liquide de plus <strong>faible masse volumique</strong> (ρ = m / V) forme la phase du <strong>haut</strong>.
+        En CCM, deux taches à la <strong>même hauteur</strong> (même R<sub>f</sub> = d / D) correspondent à la même espèce. Une espèce synthétique est <strong>identique</strong> à l'espèce naturelle.</div>
+      <div><h3>Effets thermiques</h3>Une transformation est <strong>exothermique</strong> si elle libère de l'énergie thermique (la température du milieu <strong>augmente</strong> : combustion, acide + soude),
+        <strong>endothermique</strong> si elle en absorbe (la température <strong>diminue</strong> : dissolution du chlorure d'ammonium).</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des valeurs tirées au hasard à chaque nouvel exercice. Rédige sur ta feuille, puis vérifie.</p>
+    <div id="exo-syn"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Données : ρ(acétate d'isoamyle) = 0,87 g/mL, ρ(alcool isoamylique) = 0,81 g/mL, ρ(acide acétique) = 1,05 g/mL.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const { fmt } = Exo;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d');
+let scale = 1, dpr = 1, mode = 'mon', C = {}, FS = 1;
+function resize() {
+  const w = cv.clientWidth || W; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  scale = w / W; FS = scale < .62 ? 1.4 : scale < .8 ? 1.15 : 1; cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr);
+}
+const nb = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const msg = h => { $('msg').innerHTML = h; };
+function fb(id, cls, html) { const e = $(id); e.hidden = false; e.className = 'res ' + cls; e.innerHTML = html; }
+const hide = id => { $(id).hidden = true; };
+
+/* ---------- petits outils de dessin ---------- */
+function T(s, x, y, { size = 12, w = 400, col = C.text, al = 'left' } = {}) {
+  if (size < 20) size = Math.round(size * FS);
+  ctx.font = `${w} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`; ctx.fillStyle = col; ctx.textAlign = al; ctx.fillText(s, x, y);
+}
+function glass(p, lw = 2) { ctx.fillStyle = C.gfill; ctx.fill(p); ctx.strokeStyle = C.glass; ctx.lineWidth = lw; ctx.stroke(p); }
+function bench(y = 440) {
+  ctx.fillStyle = C.bench; ctx.fillRect(0, y, W, 12);
+  ctx.fillStyle = C.bench2; ctx.fillRect(0, y + 12, W, H - y - 12);
+  ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); ctx.stroke();
+}
+function arrow(x1, y1, x2, y2, col, lw = 2, both = false) {
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const tip = (x, y, a) => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8 * Math.cos(a - .45), y - 8 * Math.sin(a - .45)); ctx.lineTo(x - 8 * Math.cos(a + .45), y - 8 * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); };
+  const a = Math.atan2(y2 - y1, x2 - x1); tip(x2, y2, a); if (both) tip(x1, y1, a + Math.PI);
+}
+function potence(x, top) {
+  ctx.fillStyle = '#4b525e'; ctx.beginPath(); ctx.roundRect(x - 50, 430, 110, 10, 3); ctx.fill();
+  const g = ctx.createLinearGradient(x - 3, 0, x + 3, 0); g.addColorStop(0, '#8e97a3'); g.addColorStop(.5, '#d7dce3'); g.addColorStop(1, '#7c8591');
+  ctx.fillStyle = g; ctx.fillRect(x - 3, top, 6, 430 - top);
+}
+function clamp(x0, x1, y, jaw) {
+  ctx.fillStyle = '#9aa3ae'; ctx.fillRect(x0, y - 2, x1 - x0, 4);
+  ctx.fillStyle = '#5c6470'; ctx.fillRect(x0 - 7, y - 7, 14, 14);
+  if (jaw) { ctx.fillStyle = '#b98b55'; ctx.beginPath(); ctx.roundRect(jaw[0], y - jaw[1] / 2, jaw[2], jaw[1], 3); ctx.fill(); }
+}
+
+/* =====================================================================
+   1. MONTAGE À REFLUX
+   ===================================================================== */
+const FX = 230, FY = 292, FR = 46, NW = 11, NT = 205, LV = 300;
+const BULBS = [84, 113, 142, 171], BR = 12;
+const ORDRE = ['sup', 'chauf', 'ballon', 'ponce', 'refr', 'eau'];
+const EL = {
+  sup: { nom: 'Support élévateur', role: 'il porte le chauffe-ballon. En l’abaissant, on <strong>arrête très vite le chauffage</strong> sans toucher au ballon brûlant (sécurité).' },
+  chauf: { nom: 'Chauffe-ballon', role: 'il <strong>chauffe</strong> le mélange réactionnel. À température élevée, la transformation chimique est <strong>plus rapide</strong>.' },
+  ballon: { nom: 'Ballon + réactifs', role: 'ballon à fond rond contenant le <strong>mélange réactionnel</strong> : acide acétique + alcool isoamylique + quelques gouttes d’acide sulfurique (catalyseur). On le remplit au plus à moitié.' },
+  ponce: { nom: 'Pierre ponce', role: 'ses petites cavités produisent de nombreuses petites bulles : elle <strong>régularise l’ébullition</strong> et évite les soubresauts et les projections.' },
+  refr: { nom: 'Réfrigérant à boules', role: 'les vapeurs qui montent sont refroidies au contact des parois froides : elles se <strong>condensent</strong> et <strong>retombent dans le ballon</strong>. On ne perd ni réactif ni produit.' },
+  eau: { nom: 'Tuyaux d’eau froide', role: 'l’eau froide circule dans la double enveloppe du réfrigérant. Elle doit <strong>entrer en bas et sortir en haut</strong> pour que l’enveloppe soit entièrement remplie.' },
+  bouch: { nom: 'Bouchon', role: 'un montage à reflux ne doit <strong>jamais être bouché</strong> : en chauffant, la pression des vapeurs augmente et le montage peut exploser.' },
+  pot: { nom: 'Potence et pinces', role: 'elles maintiennent le ballon et le réfrigérant : quand on abaisse le chauffe-ballon, le ballon reste en place.' }
+};
+const BTN = [
+  { id: 'sup', t: 'Support élévateur' }, { id: 'chauf', t: 'Chauffe-ballon' }, { id: 'ballon', t: 'Ballon + réactifs' }, { id: 'ponce', t: 'Pierre ponce' },
+  { id: 'refr', t: 'Réfrigérant à boules' }, { id: 'eauB', t: 'Tuyaux : eau entre en bas' }, { id: 'eauH', t: 'Tuyaux : eau entre en haut' }, { id: 'bouch', t: 'Bouchon en haut' }
+];
+const M = { placed: new Set(), eau: null, ponce: false, bouchon: false, heat: false, jack: 1, Tm: 20, min: 0, p: 0,
+  danger: false, pop: null, vap: [], drops: [], bub: [], splash: [], bb: null, bbT: 1, shake: 0, sel: null, said: {}, fin: false };
+const mHas = id => id === 'eau' ? M.eau !== null : id === 'ponce' ? M.ponce : M.placed.has(id);
+const complet = () => ['sup', 'chauf', 'ballon', 'refr'].every(id => M.placed.has(id)) && M.eau !== null;
+function nextStep() { for (const id of ORDRE) if (!mHas(id)) return id; return null; }
+function renderSteps() {
+  const box = $('m-steps');
+  if (!box.children.length) box.innerHTML = Exo.shuffle(BTN).map(b => `<button type="button" class="seg" data-p="${b.id}">${b.t}</button>`).join('');
+  box.querySelectorAll('button').forEach(b => {
+    const id = b.dataset.p, ok = id === 'eauB' ? M.eau === 'bas' : id === 'eauH' ? M.eau === 'haut' : id === 'bouch' ? M.bouchon : mHas(id);
+    b.className = ok ? 'done' : 'seg'; b.disabled = ok || ((id === 'eauB' || id === 'eauH') && M.eau !== null);
+    b.setAttribute('aria-pressed', ok);
+    if (ok && !b.textContent.startsWith('✓')) b.textContent = '✓ ' + b.textContent;
+  });
+  const n = ['sup', 'chauf', 'ballon', 'ponce', 'refr', 'eau'].filter(mHas).length;
+  $('m-cpt').textContent = `${n} / 6`;
+  $('m-reg').hidden = !complet();
+  document.querySelectorAll('[data-eau]').forEach(b => b.setAttribute('aria-pressed', b.dataset.eau === M.eau));
+  $('m-ponce').checked = M.ponce; $('m-bouch').checked = M.bouchon;
+  $('m-go').disabled = !complet() || M.danger || M.heat; $('m-stop').disabled = !M.heat;
+}
+const POURQUOI = {
+  sup: 'On commence par le bas : le <strong>support élévateur</strong> se pose sur la paillasse.',
+  chauf: 'Le <strong>chauffe-ballon</strong> se pose sur le support élévateur.',
+  ballon: 'Le <strong>ballon</strong> (tenu par une pince) se place dans le chauffe-ballon.',
+  ponce: 'Il faut ajouter la <strong>pierre ponce</strong> dans le ballon avant de placer le réfrigérant.',
+  refr: 'Le <strong>réfrigérant</strong> se place sur le col du ballon.',
+  eau: 'Il faut maintenant <strong>brancher l’eau</strong> du réfrigérant.'
+};
+function placer(id) {
+  if (M.heat) { fb('m-fb', 'mid', 'Arrête d’abord le chauffage avant de modifier le montage.'); return; }
+  const nx = nextStep();
+  if (id === 'bouch') {
+    if (!M.placed.has('refr')) { fb('m-fb', 'ko', 'Il n’y a pas encore de réfrigérant à boucher. ' + (nx ? POURQUOI[nx] : '')); return; }
+    M.bouchon = true; fb('m-fb', 'mid', 'Bouchon placé en haut du réfrigérant… Es-tu sûr ? Lance le chauffage pour voir.'); renderSteps(); return;
+  }
+  const real = id === 'eauB' || id === 'eauH' ? 'eau' : id;
+  if (real !== nx) { fb('m-fb', 'ko', `Pas encore ! ${POURQUOI[nx]}`); return; }
+  if (real === 'eau') M.eau = id === 'eauB' ? 'bas' : 'haut';
+  else if (real === 'ponce') M.ponce = true;
+  else M.placed.add(real);
+  M.sel = real;
+  const n2 = nextStep();
+  fb('m-fb', 'ok', `✓ ${EL[real].nom} : ${EL[real].role}` + (n2 ? '' : '<br><strong>Montage terminé.</strong> Vérifie-le, puis lance le chauffage.'));
+  msg(n2 ? `Étape suivante : ${POURQUOI[n2]}` : 'Le montage est prêt. Clique un élément du schéma pour revoir son rôle, ou modifie les réglages pour tester une erreur.');
+  renderSteps();
+}
+function razMon() {
+  Object.assign(M, { placed: new Set(), eau: null, ponce: false, bouchon: false, heat: false, jack: 1, Tm: 20, min: 0, p: 0, danger: false, pop: null,
+    vap: [], drops: [], bub: [], splash: [], bb: null, sel: null, said: {}, fin: false });
+  $('m-steps').innerHTML = ''; hide('m-fb'); hide('m-hfb'); renderSteps();
+  msg('Assemble le montage à reflux <strong>du bas vers le haut</strong>. Les silhouettes en pointillés montrent où se place chaque élément.');
+}
+function chauffer() {
+  if (!complet()) return;
+  M.heat = true; M.jack = 1; M.said = {}; M.fin = false; M.min = 0; M.p = 0; hide('m-hfb');
+  msg('Le chauffe-ballon est allumé : le mélange s’échauffe jusqu’à l’<strong>ébullition</strong>…'); renderSteps();
+}
+function arreter(auto) {
+  M.heat = false; M.jack = 0; renderSteps();
+  if (!auto) msg('On <strong>abaisse le support élévateur</strong> : le chauffe-ballon s’éloigne du ballon, l’ébullition s’arrête rapidement. On laisse refroidir avant de démonter.');
+}
+const hw = y => { if (y > 196) return 9; let r = 4.5; for (const c of BULBS) if (Math.abs(y - c) < BR) r = Math.max(r, Math.sqrt(BR * BR - (y - c) ** 2)); return r; };
+const largeur = y => y > LV - 4 ? 38 : y > NT ? 9 : hw(y) - 1.5;
+function stepMon(dt) {
+  const boil = M.Tm > 99;
+  if (M.heat && M.jack > .95) M.Tm += (112 - M.Tm) * dt / 2.2; else M.Tm += (20 - M.Tm) * dt / (M.jack < .5 ? 4 : 6);
+  M.shake = Math.max(0, M.shake - dt);
+  // erreurs
+  if (boil && M.heat) {
+    M.min = Math.min(90, M.min + dt * 1.5);
+    if (M.bouchon && !M.danger) {
+      M.p += dt;
+      if (M.p > 3.2) { M.danger = true; M.pop = { y: 22, vy: -260, a: 0 }; arreter(true); M.shake = .6;
+        for (let k = 0; k < 18; k++) M.splash.push({ x: FX + (Math.random() - .5) * 8, y: 26, vx: (Math.random() - .5) * 160, vy: -120 - Math.random() * 160, l: 1.2 });
+        msg('<strong>⚠ DANGER : surpression !</strong> Le montage était <strong>fermé</strong>. En chauffant, les vapeurs ne peuvent pas s’échapper : la pression augmente, le bouchon saute (ou le verre explose) et du liquide brûlant est projeté. Un montage à reflux doit toujours rester <strong>ouvert en haut</strong>.');
+        fb('m-hfb', 'ko', 'Erreur : montage bouché. Retire le bouchon (réglages), puis relance le chauffage.');
+        renderSteps(); }
+    }
+    if (!M.said.eb) { M.said.eb = true;
+      if (M.eau === 'haut' && !M.bouchon) { msg('<strong>Erreur : l’eau entre par le haut.</strong> Elle descend et ressort aussitôt par le tube du bas : la double enveloppe reste presque <strong>vide</strong>. Les vapeurs ne sont pas assez refroidies et <strong>s’échappent</strong> par le haut (perte de matière, vapeurs irritantes). L’eau doit entrer en bas et sortir en haut.');
+        fb('m-hfb', 'ko', 'Erreur : eau branchée à l’envers. Corrige le branchement dans les réglages.'); }
+      else if (!M.ponce && !M.bouchon) { msg('<strong>Erreur : pas de pierre ponce.</strong> L’ébullition est irrégulière : de grosses bulles se forment brutalement (<strong>soubresauts</strong>) et projettent du liquide dans le réfrigérant. Ajoute de la pierre ponce avant de chauffer.');
+        fb('m-hfb', 'ko', 'Erreur : ébullition irrégulière (soubresauts). Ajoute la pierre ponce.'); }
+      else if (!M.bouchon) { msg('<strong>Ébullition.</strong> Les vapeurs montent dans le réfrigérant, se <strong>condensent</strong> au contact des parois froides et <strong>retombent</strong> en gouttes dans le ballon : c’est le <strong>reflux</strong>. Aucune espèce chimique n’est perdue.');
+        fb('m-hfb', 'ok', 'Montage correct : ébullition douce et reflux.'); }
+    }
+    if (M.min >= 30 && !M.fin && M.eau === 'bas' && M.ponce && !M.bouchon) { M.fin = true;
+      msg('Après <strong>30 min de chauffage à reflux</strong>, le ballon contient de l’<strong>acétate d’isoamyle</strong> (odeur de banane), de l’eau et des restes de réactifs. On abaisse le support, on laisse refroidir, puis on passe à l’onglet <strong>« Isoler et identifier »</strong>.');
+      fb('m-hfb', 'ok', 'Synthèse terminée ! Abaisse le support pour arrêter le chauffage.'); }
+  }
+  // vapeurs
+  if (boil && !M.danger) {
+    const rate = (M.Tm - 99) * 3;
+    if (Math.random() < rate * dt) M.vap.push({ x: FX + (Math.random() - .5) * 50, y: LV - 4, yc: 0, esc: false });
+  }
+  const full = M.eau === 'bas';
+  M.vap.forEach(v => {
+    if (!v.yc) { v.yc = M.bouchon ? 30 + Math.random() * 150 : full ? 150 + Math.random() * 40 : (Math.random() < .55 ? -40 : 40 + Math.random() * 120); }
+    v.y -= (M.bouchon ? 34 : 48) * dt;
+    const L = largeur(v.y); v.x += (FX - v.x) * Math.min(1, dt * 3) + (Math.random() - .5) * 1.2; v.x = Math.max(FX - L, Math.min(FX + L, v.x));
+    if (v.y <= v.yc && v.yc > 0) { v.dead = true; if (!M.bouchon || Math.random() < .5) M.drops.push({ x: FX + (Math.random() < .5 ? -1 : 1) * (hw(v.y) - 2.2), y: v.y, vy: 10 }); }
+    if (v.y < -10) v.dead = true;
+  });
+  M.vap = M.vap.filter(v => !v.dead).slice(-160);
+  M.drops.forEach(d => { d.vy = Math.min(120, d.vy + 140 * dt); d.y += d.vy * dt; const L = d.y > NT ? 9 : hw(d.y) - 2; d.x = FX + Math.sign(d.x - FX || 1) * Math.min(L, Math.abs(d.x - FX)); if (d.y > LV) d.dead = true; });
+  M.drops = M.drops.filter(d => !d.dead);
+  // bulles
+  if (boil && !M.danger) {
+    if (M.ponce) { if (Math.random() < 40 * dt) M.bub.push({ x: FX - 10 + Math.random() * 20, y: 330, r: 1 + Math.random() * 1.5 }); }
+    else { M.bbT -= dt; if (!M.bb && M.bbT < 0) M.bb = { x: FX + (Math.random() - .5) * 30, y: 334, r: 2 };
+      if (M.bb) { M.bb.r += 40 * dt; if (M.bb.r > 14) M.bb.y -= 120 * dt;
+        if (M.bb.y < LV + 4) { for (let k = 0; k < 10; k++) M.splash.push({ x: M.bb.x, y: LV, vx: (Math.random() - .5) * 90, vy: -90 - Math.random() * 120, l: .8 });
+          M.bb = null; M.bbT = .7 + Math.random() * 1.2; M.shake = .3; } } }
+  }
+  M.bub.forEach(b => { b.y -= 50 * dt; b.r += dt * 1.2; if (b.y < LV + 2) b.dead = true; }); M.bub = M.bub.filter(b => !b.dead);
+  M.splash.forEach(s => { s.vy += 300 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt; if (s.l < 0 || (s.y > LV && s.vy > 0 && Math.abs(s.x - FX) < 40 && s.y < 340)) s.dead = true; });
+  M.splash = M.splash.filter(s => !s.dead);
+  if (M.pop) { M.pop.vy += 420 * dt; M.pop.y += M.pop.vy * dt; M.pop.a += dt * 9; if (M.pop.y > 520) M.pop.y = 520; }
+}
+function flaskPath() {
+  const a = Math.asin(NW / FR), p = new Path2D();
+  p.moveTo(FX - NW, NT); p.lineTo(FX - NW, FY - FR * Math.cos(a)); p.arc(FX, FY, FR, -Math.PI / 2 - a, -Math.PI / 2 + a, true); p.lineTo(FX + NW, NT);
+  return p;
+}
+function drawJack(oy) {
+  const top = 372 + oy;
+  ctx.strokeStyle = '#59616c'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(172, top + 8); ctx.lineTo(288, 430); ctx.moveTo(288, top + 8); ctx.lineTo(172, 430); ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(172, (top + 438) / 2); ctx.lineTo(312, (top + 438) / 2); ctx.stroke();
+  ctx.fillStyle = '#3d434c'; ctx.beginPath(); ctx.arc(316, (top + 438) / 2, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#aab3be'; ctx.beginPath(); ctx.moveTo(160, top); ctx.lineTo(300, top); ctx.lineTo(308, top - 5); ctx.lineTo(168, top - 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#8a939f'; ctx.fillRect(160, top, 140, 8);
+  ctx.fillStyle = '#8a939f'; ctx.fillRect(152, 430, 156, 10); ctx.fillStyle = '#aab3be'; ctx.fillRect(152, 427, 156, 3);
+}
+function drawHeaterBack(oy) {
+  const y = 326 + oy;
+  const g = ctx.createRadialGradient(FX, y + 3, 4, FX, y + 3, 50);
+  const hot = Math.max(0, Math.min(1, (M.Tm - 25) / 70)) * (M.jack > .9 && M.heat ? 1 : .5);
+  g.addColorStop(0, `rgb(${60 + 190 * hot},${55 + 60 * hot},${50})`); g.addColorStop(1, '#2a2d33');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(FX, y, 52, 9, 0, 0, 7); ctx.fill();
+}
+function drawHeaterFront(oy) {
+  const y = 326 + oy, yb = 372 + oy;
+  const g = ctx.createLinearGradient(166, 0, 294, 0); g.addColorStop(0, '#3e4652'); g.addColorStop(.35, '#7d8898'); g.addColorStop(1, '#353c47');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(FX, y, 62, 10, 0, 0, Math.PI); ctx.lineTo(FX - 60, yb); ctx.ellipse(FX, yb, 60, 6, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#2a2f37'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(FX, y, 62, 10, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#1f2329'; ctx.beginPath(); ctx.arc(FX - 18, y + 26, 7, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(FX - 18, y + 26); ctx.lineTo(FX - 18 + 5, y + 21); ctx.stroke();
+  ctx.fillStyle = M.heat ? '#ff4a3a' : '#5a2a28'; ctx.beginPath(); ctx.arc(FX + 18, y + 26, 4.5, 0, 7); ctx.fill();
+  if (M.heat) { ctx.fillStyle = 'rgba(255,80,60,.35)'; ctx.beginPath(); ctx.arc(FX + 18, y + 26, 9, 0, 7); ctx.fill(); }
+}
+function drawFlask(ghost) {
+  const p = flaskPath();
+  if (!ghost) {
+    ctx.save(); ctx.beginPath(); ctx.arc(FX, FY, FR - 1.5, 0, 7); ctx.clip();
+    const lv = LV + (M.Tm > 99 ? Math.sin(performance.now() / 90) * 1.2 : 0);
+    const g = ctx.createLinearGradient(0, lv, 0, FY + FR); g.addColorStop(0, M.fin ? 'rgba(238,206,96,.75)' : 'rgba(236,220,150,.65)'); g.addColorStop(1, M.fin ? 'rgba(214,170,60,.8)' : 'rgba(214,190,110,.75)');
+    ctx.fillStyle = g; ctx.fillRect(FX - FR, lv, 2 * FR, 2 * FR);
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(FX, lv, Math.sqrt(FR * FR - (lv - FY) ** 2) - 2, 3.5, 0, 0, 7); ctx.fill();
+    if (M.ponce) { ctx.fillStyle = '#8f8a82'; [[-9, 331, 3.5], [3, 333, 4], [11, 330, 3], [-1, 328, 3]].forEach(([dx, y, r]) => { ctx.beginPath(); ctx.ellipse(FX + dx, y, r + 1, r, .4, 0, 7); ctx.fill(); }); }
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
+    M.bub.forEach(b => { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); });
+    if (M.bb) { ctx.lineWidth = 1.6; ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(M.bb.x, M.bb.y, M.bb.r, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  }
+  glass(p, 2.2);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(FX, FY, FR - 8, Math.PI * 1.1, Math.PI * 1.35); ctx.stroke();
+}
+function innerPath() {
+  const p = new Path2D(); p.moveTo(FX - hw(24), 24);
+  for (let y = 24; y <= 228; y += 1) p.lineTo(FX - hw(y), y);
+  for (let y = 228; y >= 24; y -= 1) p.lineTo(FX + hw(y), y);
+  p.closePath(); return p;
+}
+const INNER = innerPath();
+function drawCondenser(ghost, now) {
+  const jk = new Path2D(); jk.roundRect(FX - 22, 56, 44, 140, 10);
+  const arm = (y) => { const a = new Path2D(); a.rect(FX + 21, y - 4, 30, 8); return a; };
+  [74, 182].forEach(y => glass(arm(y), 1.6));
+  glass(jk, 2);
+  if (!ghost && M.eau) {
+    ctx.save(); ctx.clip(jk); ctx.fillStyle = 'rgba(70,150,230,.32)';
+    if (M.eau === 'bas') ctx.fillRect(FX - 22, 56, 44, 140);
+    else { ctx.fillRect(FX - 22, 184, 44, 14); ctx.fillStyle = 'rgba(70,150,230,.55)'; const w = 3 + Math.sin(now / 200); ctx.fillRect(FX + 17 - w, 74, w + 4, 112); }
+    ctx.restore();
+    ctx.fillStyle = 'rgba(70,150,230,.45)'; ctx.fillRect(FX + 22, 179, 29, 6); if (M.eau === 'bas') ctx.fillRect(FX + 22, 71, 29, 6);
+  }
+  ctx.fillStyle = C.canvas; ctx.fill(INNER); glass(INNER, 1.8);
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(FX - 16, 64); ctx.lineTo(FX - 16, 188); ctx.stroke();
+  if (!ghost && (M.bouchon || M.pop)) {
+    const y = M.pop ? M.pop.y : 22, x = M.pop ? FX + (22 - M.pop.y) * -.25 : FX;
+    ctx.save(); ctx.translate(x, y); if (M.pop) ctx.rotate(M.pop.a);
+    ctx.fillStyle = '#8a3b2a'; ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(9, -8); ctx.lineTo(6, 8); ctx.lineTo(-6, 8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
+function hosePts(y, toX) { return [[FX + 51, y], [toX, y], [toX, y + 90], [toX, 436]]; }
+function hose(pts, rev, now, flow) {
+  const q = rev ? pts.slice().reverse() : pts, p = new Path2D();
+  p.moveTo(...q[0]); p.bezierCurveTo(...q[1], ...q[2], ...q[3]);
+  ctx.strokeStyle = 'rgba(60,40,30,.55)'; ctx.lineWidth = 9; ctx.stroke(p);
+  ctx.strokeStyle = '#d0704f'; ctx.lineWidth = 6; ctx.stroke(p);
+  if (flow) { ctx.strokeStyle = 'rgba(120,195,255,.95)'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 9]); ctx.lineDashOffset = -now / 25; ctx.stroke(p); ctx.setLineDash([]); }
+}
+function drawMon(now) {
+  const oy = (1 - M.jack) * 40, nx = nextStep(), pulse = .3 + .15 * Math.sin(now / 220);
+  bench();
+  potence(105, 26);
+  const L = (id, fn) => { if (mHas(id)) { fn(false); return; } ctx.save(); ctx.globalAlpha = id === nx ? pulse : .09; ctx.setLineDash([5, 4]); fn(true); ctx.restore(); };
+  L('sup', () => drawJack(oy));
+  L('chauf', () => drawHeaterBack(oy));
+  let sx = 0, sy = 0; if (M.shake > 0) { sx = (Math.random() - .5) * 5; sy = (Math.random() - .5) * 3; }
+  ctx.save(); ctx.translate(sx, sy);
+  L('ballon', g => drawFlask(g));
+  if (!mHas('ponce') && nx === 'ponce') { ctx.save(); ctx.globalAlpha = pulse + .2; ctx.strokeStyle = C.accent; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(FX, 332, 18, 8, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+  L('refr', g => drawCondenser(g, now));
+  // vapeurs et gouttes
+  M.vap.forEach(v => { const esc = v.y < 24; ctx.fillStyle = esc ? `rgba(230,150,60,${Math.max(0, .5 + v.y / 80)})` : 'rgba(250,236,200,.55)'; ctx.beginPath(); ctx.arc(v.x, v.y, esc ? 6 : 3.4, 0, 7); ctx.fill(); });
+  ctx.fillStyle = 'rgba(80,140,220,.9)'; M.drops.forEach(d => { ctx.beginPath(); ctx.ellipse(d.x, d.y, 1.8, 2.8, 0, 0, 7); ctx.fill(); });
+  ctx.fillStyle = 'rgba(214,180,80,.9)'; M.splash.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, 2.2, 0, 7); ctx.fill(); });
+  ctx.restore();
+  L('chauf', () => drawHeaterFront(oy));
+  // pinces (devant)
+  clamp(108, 217, 226, mHas('ballon') ? [216, 12, 28] : null);
+  clamp(108, 206, 130, mHas('refr') ? [204, 14, 52] : null);
+  // tuyaux
+  if (M.eau) {
+    const bas = hosePts(182, 322), haut = hosePts(74, 356);
+    const flow = true;
+    if (M.eau === 'bas') { hose(bas, true, now, flow); hose(haut, false, now, flow); }
+    else { hose(haut, true, now, flow); hose(bas, false, now, flow); }
+    const inX = M.eau === 'bas' ? 322 : 356, outX = M.eau === 'bas' ? 356 : 322;
+    ctx.fillStyle = '#6b737e'; ctx.fillRect(inX - 5, 432, 10, 8); ctx.fillRect(outX - 7, 436, 14, 4);
+    T('robinet', inX, 462, { size: 11, col: '#2b2218', al: inX < outX ? 'right' : 'left' });
+    T('évier', outX, 462, { size: 11, col: '#2b2218', al: inX < outX ? 'left' : 'right' });
+  } else if (nx === 'eau') {
+    ctx.save(); ctx.globalAlpha = pulse; ctx.setLineDash([5, 4]); ctx.strokeStyle = C.accent; ctx.lineWidth = 3;
+    [hosePts(182, 322), hosePts(74, 356)].forEach(q => { ctx.beginPath(); ctx.moveTo(...q[0]); ctx.bezierCurveTo(...q[1], ...q[2], ...q[3]); ctx.stroke(); }); ctx.restore();
+  }
+  // légendes
+  const LBL = [
+    ['bouch', 'Bouchon (danger !)', [FX + 10, 22], 22, M.bouchon && !M.pop],
+    ['eau', M.eau === 'haut' ? 'Entrée d’eau (en haut ✗)' : 'Sortie d’eau', [FX + 52, 74], 62, !!M.eau],
+    ['refr', 'Réfrigérant à boules', [FX + 22, 120], 118, mHas('refr')],
+    ['eau', M.eau === 'haut' ? 'Sortie d’eau (en bas ✗)' : 'Entrée d’eau froide', [FX + 52, 182], 182, !!M.eau],
+    ['ballon', 'Ballon : mélange réactionnel', [FX + 40, 270], 244, mHas('ballon')],
+    ['ponce', 'Pierre ponce', [FX + 14, 332], 290, M.ponce],
+    ['chauf', 'Chauffe-ballon', [FX + 58, 352 + oy], 340, mHas('chauf')],
+    ['sup', 'Support élévateur', [FX + 72, 400], 400, mHas('sup')]
+  ];
+  LBL.forEach(([id, s, [ax, ay], ly, vis]) => {
+    if (!vis) return; const on = M.sel === id;
+    ctx.strokeStyle = on ? C.accent : C.muted; ctx.lineWidth = on ? 1.6 : 1; ctx.setLineDash(on ? [] : [3, 3]);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(452, ly); ctx.lineTo(462, ly); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = on ? C.accent : C.muted; ctx.beginPath(); ctx.arc(ax, ay, 2.5, 0, 7); ctx.fill();
+    T(s, 468, ly + 4, { size: 13, w: on ? 700 : 600, col: on ? C.accent : C.text });
+  });
+  // état
+  if (complet()) T((M.heat ? (M.Tm > 99 ? '♨ Ébullition à reflux' : '🔥 Chauffage en cours…') : (M.Tm > 60 ? 'Chauffage arrêté (refroidissement)' : 'Chauffage arrêté')) + (M.min > 0 ? ` · ${Math.floor(M.min)} min` : ''), 468, 432, { size: 13, w: 700, col: M.heat ? '#d2452c' : C.muted });
+  if (M.danger) {
+    ctx.fillStyle = 'rgba(210,40,40,' + (.75 + .2 * Math.sin(now / 120)) + ')'; ctx.beginPath(); ctx.roundRect(20, 14, 170, 40, 8); ctx.fill();
+    T('⚠ SURPRESSION !', 105, 40, { size: 15, w: 800, col: '#fff', al: 'center' });
+  }
+  if (M.eau === 'haut' && M.vap.some(v => v.y < 24)) T('vapeurs perdues !', FX, 12, { size: 12, w: 700, col: '#d2452c', al: 'center' });
+}
+function hitMon(x, y) {
+  const oy = (1 - M.jack) * 40;
+  if (x > 455) { const L = [[22, 'bouch'], [62, 'eau'], [118, 'refr'], [182, 'eau'], [244, 'ballon'], [290, 'ponce'], [340, 'chauf'], [400, 'sup']]; let b = null, d = 22; L.forEach(([ly, id]) => { if (Math.abs(y - ly) < d) { d = Math.abs(y - ly); b = id; } }); return b; }
+  if (Math.abs(x - FX) < 14 && y < 32 && M.bouchon) return 'bouch';
+  if (x > FX + 20 && x < 370 && (Math.abs(y - 74) < 14 || Math.abs(y - 182) < 14 || (y > 190 && y < 440 && (Math.abs(x - 322) < 10 || Math.abs(x - 356) < 10)))) return 'eau';
+  if (Math.abs(x - FX) < 26 && y > 16 && y < 200) return 'refr';
+  if (Math.abs(x - FX) < 22 && y > 318 && y < 344 && (M.ponce || nextStep() === 'ponce')) return 'ponce';
+  if (Math.hypot(x - FX, y - FY) < 48 || (Math.abs(x - FX) < 13 && y > 200 && y < 250)) return 'ballon';
+  if (Math.abs(x - FX) < 66 && y > 322 + oy && y < 372 + oy) return 'chauf';
+  if (Math.abs(x - FX) < 90 && y > 366 + oy && y < 442) return 'sup';
+  if (Math.abs(x - 105) < 12 && y < 440) return 'pot';
+  if (x > 105 && x < 220 && (Math.abs(y - 226) < 8 || Math.abs(y - 130) < 8)) return 'pot';
+  return null;
+}
+function clickMon(x, y) {
+  const id = hitMon(x, y); if (!id) return;
+  if (x > 455 && !(id === 'bouch' ? M.bouchon : mHas(id))) return;
+  if (id === 'bouch' && !M.bouchon) return;
+  const placedId = id === 'bouch' ? M.bouchon : id === 'pot' ? true : mHas(id);
+  if (!placedId) { if (id === 'eau') { fb('m-fb', 'mid', 'Choisis le branchement de l’eau dans la liste : entrée en bas ou entrée en haut ?'); return; } placer(id); return; }
+  M.sel = id; msg(`<strong>${EL[id].nom}</strong> : ${EL[id].role}`);
+}
+
+/* =====================================================================
+   2a. AMPOULE À DÉCANTER
+   ===================================================================== */
+const AX = 250;
+const R = new Float32Array(400);
+(function profil() {
+  for (let y = 0; y < 400; y++) R[y] = 0;
+  const P0 = [240, 92], P1 = [148, 120], P2 = [162, 240], P3 = [245, 330];
+  for (let k = 0; k <= 2000; k++) { const t = k / 2000, u = 1 - t;
+    const x = u * u * u * P0[0] + 3 * u * u * t * P1[0] + 3 * u * t * t * P2[0] + t * t * t * P3[0];
+    const y = u * u * u * P0[1] + 3 * u * u * t * P1[1] + 3 * u * t * t * P2[1] + t * t * t * P3[1];
+    R[Math.round(y)] = Math.max(R[Math.round(y)], AX - x); }
+  for (let y = 60; y < 92; y++) R[y] = 10;
+  for (let y = 93; y <= 330; y++) if (!R[y]) R[y] = R[y - 1];
+})();
+const CUM = new Float32Array(400);
+for (let y = 330; y >= 60; y--) CUM[y] = CUM[y + 1] + R[y] * R[y];
+const yDeVol = v => { for (let y = 330; y >= 60; y--) if (CUM[y] >= v) return y; return 60; };
+const VA0 = CUM[236], VTOT = CUM[150], VO = VTOT - VA0;
+const D = { st: 'verse', agT: 0, dec: 0, va: VA0, rob: false, rep: null, gouttes: [] };
+for (let k = 0; k < 90; k++) { const y = 155 + Math.random() * 170, r = R[Math.round(y)] - 6; D.gouttes.push({ x: AX + (Math.random() * 2 - 1) * Math.max(2, r), y, org: k % 2 === 0, r: 2 + Math.random() * 3 }); }
+function funnelPath() {
+  const p = new Path2D(); p.moveTo(AX - 10, 60);
+  for (let y = 60; y <= 330; y++) p.lineTo(AX - R[y], y);
+  p.lineTo(AX - 5, 340); p.lineTo(AX + 5, 340);
+  for (let y = 330; y >= 60; y--) p.lineTo(AX + R[y], y);
+  p.closePath(); return p;
+}
+const FUN = funnelPath();
+function stepDec(dt) {
+  if (D.st === 'agite') { D.agT -= dt; if (D.agT <= 0) { D.st = 'emul'; renderDec(); } }
+  if (D.st === 'decante') { D.dec = Math.min(1, D.dec + dt / 3); if (D.dec >= 1) { D.st = 'sep'; renderDec();
+    msg('Les deux phases sont bien séparées. Laquelle est en haut ? Compare les <strong>masses volumiques</strong> (tableau), puis réponds dans le panneau.'); } }
+  if (D.rob && D.va > 0) { D.va = Math.max(0, D.va - VA0 * dt / 4.5);
+    if (D.va <= 0) { D.rob = false; D.st = 'fini'; renderDec();
+      fb('d-rfb', 'ok', 'On ferme le robinet quand l’interface arrive au robinet. La phase aqueuse est éliminée ; la <strong>phase organique</strong> (arôme de banane) reste dans l’ampoule.');
+      msg('La phase organique contient l’acétate d’isoamyle (et un peu d’alcool isoamylique qui n’a pas réagi). On la sèche puis on l’<strong>identifie par CCM</strong> : clique « ② CCM ».'); } }
+}
+function drawDec(now) {
+  bench();
+  potence(110, 40);
+  const ag = D.st === 'agite' ? Math.sin(now / 70) * .22 : 0;
+  ctx.save(); ctx.translate(AX, 200); ctx.rotate(ag); ctx.translate(-AX, -200);
+  // liquides
+  const yi = yDeVol(D.va), yt = yDeVol(D.va + VO);
+  ctx.save(); ctx.clip(FUN);
+  const orgC = 'rgba(240,205,90,.62)', aqC = 'rgba(120,175,225,.45)', emC = 'rgba(200,200,170,.55)';
+  const s = D.st === 'verse' || D.st === 'sep' || D.st === 'fini' ? 1 : D.st === 'decante' ? D.dec : 0;
+  if (D.st === 'verse' || s > 0) {
+    ctx.globalAlpha = D.st === 'decante' ? s : 1;
+    ctx.fillStyle = orgC; ctx.fillRect(150, yt, 200, yi - yt);
+    ctx.fillStyle = aqC; ctx.fillRect(150, yi, 200, 345 - yi);
+    ctx.globalAlpha = 1;
+  }
+  if (s < 1) {
+    ctx.globalAlpha = 1 - s; ctx.fillStyle = emC; ctx.fillRect(150, yt, 200, 345 - yt); ctx.globalAlpha = 1;
+    D.gouttes.forEach(g => {
+      const ty = g.org ? yt + 8 + (g.y - 155) * .3 : yi + 8 + (g.y - 155) * .45;
+      const y = g.y + (ty - g.y) * s + (D.st === 'agite' ? Math.sin(now / 50 + g.x) * 4 : 0);
+      ctx.fillStyle = g.org ? `rgba(240,200,70,${.9 * (1 - s)})` : `rgba(90,150,220,${.8 * (1 - s)})`;
+      ctx.beginPath(); ctx.arc(g.x, y, g.r, 0, 7); ctx.fill();
+    });
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5;
+  if (s > .6) { ctx.beginPath(); ctx.ellipse(AX, yi, R[yi], 3, 0, 0, 7); ctx.stroke(); }
+  ctx.restore();
+  glass(FUN, 2.2);
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(AX - 60, 140); ctx.quadraticCurveTo(AX - 66, 200, AX - 40, 250); ctx.stroke();
+  // bouchon, robinet, tige
+  if (['verse', 'agite', 'emul'].includes(D.st)) { ctx.fillStyle = '#7c8a99'; ctx.beginPath(); ctx.roundRect(AX - 9, 46, 18, 18, 3); ctx.fill(); }
+  const st = new Path2D(); st.rect(AX - 4, 352, 8, 44); glass(st, 1.6);
+  ctx.fillStyle = '#d8dde4'; ctx.strokeStyle = C.glass; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.roundRect(AX - 18, 340, 36, 12, 5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1f6fbf'; if (D.rob) ctx.fillRect(AX - 3, 330, 6, 32); else ctx.fillRect(AX - 26, 343, 52, 6);
+  ctx.restore();
+  // anneau
+  ctx.strokeStyle = '#5c6470'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(AX, 222, R[222] + 4, 5, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#9aa3ae'; ctx.fillRect(113, 220, AX - R[222] - 117, 4); ctx.fillStyle = '#5c6470'; ctx.fillRect(103, 215, 14, 14);
+  // bécher
+  const bv = (VA0 - D.va) / VA0, bx0 = 205, bx1 = 295, by0 = 384, by1 = 440;
+  ctx.fillStyle = aqC; const lh = 6 + 40 * bv; if (bv > 0) ctx.fillRect(bx0 + 2, by1 - lh, bx1 - bx0 - 4, lh - 1);
+  const bk = new Path2D(); bk.moveTo(bx0 - 4, by0); bk.lineTo(bx0, by0 + 3); bk.lineTo(bx0, by1); bk.lineTo(bx1, by1); bk.lineTo(bx1, by0 + 3); bk.lineTo(bx1 + 4, by0); glass(bk, 2);
+  if (D.rob) { ctx.strokeStyle = 'rgba(100,160,225,.8)'; ctx.lineWidth = 3; ctx.setLineDash([5, 3]); ctx.lineDashOffset = -now / 20; ctx.beginPath(); ctx.moveTo(AX, 396); ctx.lineTo(AX, by1 - lh); ctx.stroke(); ctx.setLineDash([]); }
+  // légendes des phases
+  if (D.st === 'sep' || D.st === 'fini' || D.st === 'verse') {
+    const ok = D.rep !== null, lab = (y, a, b, c) => { ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(AX + R[Math.round(y)] - 6, y); ctx.lineTo(372, y); ctx.stroke(); T(a, 378, y - 2, { size: 13, w: 700, col: c }); T(b, 378, y + 14, { size: 12, col: C.muted }); };
+    if (yi - yt > 6) lab((yt + yi) / 2, ok ? 'Phase organique' : 'Phase du haut : ?', ok ? 'acétate d’isoamyle, alcool restant (ρ ≈ 0,87 g/mL)' : '', '#b8860b');
+    if (D.va > 0) lab(Math.min(318, (yi + 330) / 2), ok ? 'Phase aqueuse' : 'Phase du bas : ?', ok ? 'eau salée, acides dissous (ρ ≈ 1,2 g/mL)' : '', '#2a78c2');
+  }
+  if (D.st === 'fini' && bv > .95) T('phase aqueuse éliminée', 300, 470, { size: 12, col: '#2b2218', al: 'left' });
+  // étapes
+  const E = [['Verser le mélange + eau salée', true], ['Agiter (et dégazer)', D.st !== 'verse'], ['Laisser décanter', ['sep', 'fini'].includes(D.st)], ['Éliminer la phase aqueuse', D.st === 'fini']];
+  T('Étapes de l’extraction', 560, 40, { size: 14, w: 700 });
+  E.forEach(([s, ok], i) => T(`${ok ? '✓' : '○'} ${i + 1}. ${s}`, 560, 66 + i * 22, { size: 13, col: ok ? '#1f8a52' : C.muted, w: ok ? 600 : 400 }));
+}
+function renderDec() {
+  $('d-agit').disabled = D.st !== 'verse' && D.st !== 'emul' && D.st !== 'sep';
+  $('d-dec').disabled = D.st !== 'emul';
+  $('d-rob').disabled = !(D.st === 'sep' && D.rep !== null) && !D.rob;
+  $('d-rob').textContent = D.rob ? '⏸ Fermer le robinet' : '🚰 Ouvrir le robinet';
+  if (D.st === 'fini' || D.rob || D.va < VA0) $('d-agit').disabled = true;
+  document.querySelectorAll('[data-haut]').forEach(b => b.setAttribute('aria-pressed', b.dataset.haut === D.rep));
+}
+function razDec() {
+  Object.assign(D, { st: 'verse', agT: 0, dec: 0, va: VA0, rob: false, rep: null }); hide('d-fb'); hide('d-rfb'); renderDec();
+  msg('Le mélange réactionnel refroidi est versé dans l’ampoule à décanter avec de l’<strong>eau salée</strong>. Bouche l’ampoule, puis <strong>agite</strong> pour que l’arôme passe bien dans la phase organique.');
+}
+
+/* =====================================================================
+   2b. CCM
+   ===================================================================== */
+const PL = { x0: 165, x1: 355, y0: 92, y1: 432 }, LD = 392, FRONT = 122, PXCM = 45;   // D = 270 px = 6,0 cm
+const DEP = [['P', 'produit synthétisé'], ['R', 'référence (acétate d’isoamyle pur)'], ['N', 'extrait de banane (naturel)'], ['A', 'alcool isoamylique (réactif)']];
+const SPOTS = [
+  { i: 0, rf: .65, a: 1 }, { i: 0, rf: .35, a: .45 },
+  { i: 1, rf: .65, a: 1 },
+  { i: 2, rf: .2, a: .7 }, { i: 2, rf: .65, a: .9 }, { i: 2, rf: .85, a: .6 },
+  { i: 3, rf: .35, a: 1 }
+];
+const CC = { e: 0, run: false, uv: false, sel: null, conc: null };
+const spotX = i => PL.x0 + 30 + i * 43;
+const frontY = () => 412 - CC.e * (412 - FRONT);
+const spotY = s => { const d = Math.max(0, LD - frontY()); return LD - s.rf * d; };
+function stepCcm(dt) {
+  if (CC.run) { CC.e = Math.min(1, CC.e + dt / 6); if (CC.e >= 1) { CC.run = false; renderCcm();
+    msg('Le front de l’éluant est arrivé près du haut : on sort la plaque et on <strong>trace le front au crayon</strong>. Les espèces sont incolores : il faut <strong>révéler</strong> la plaque (lampe UV).'); } }
+}
+function drawCcm(now) {
+  bench();
+  // cuve
+  const cx0 = 140, cx1 = 380, cy0 = 70, cy1 = 438;
+  const el = new Path2D(); el.rect(cx0 + 3, 410, cx1 - cx0 - 6, cy1 - 410);
+  ctx.fillStyle = 'rgba(150,190,230,.28)'; ctx.fill(el);
+  // plaque
+  const bg = CC.uv ? '#c8f2a8' : '#f4f1ea';
+  ctx.fillStyle = bg; ctx.fillRect(PL.x0, PL.y0, PL.x1 - PL.x0, PL.y1 - PL.y0);
+  if (CC.uv) { ctx.fillStyle = 'rgba(140,90,255,.14)'; ctx.fillRect(PL.x0, PL.y0, PL.x1 - PL.x0, PL.y1 - PL.y0); }
+  ctx.strokeStyle = '#b9b2a4'; ctx.lineWidth = 1; ctx.strokeRect(PL.x0, PL.y0, PL.x1 - PL.x0, PL.y1 - PL.y0);
+  // zone mouillée
+  const fy = frontY();
+  ctx.fillStyle = CC.uv ? 'rgba(80,140,60,.10)' : 'rgba(120,140,160,.13)'; ctx.fillRect(PL.x0, fy, PL.x1 - PL.x0, PL.y1 - fy);
+  if (CC.e > 0) { ctx.strokeStyle = CC.e >= 1 ? '#555' : 'rgba(110,130,150,.6)'; ctx.lineWidth = CC.e >= 1 ? 1.2 : 2; if (CC.e >= 1) ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(PL.x0, fy); ctx.lineTo(PL.x1, fy); ctx.stroke(); ctx.setLineDash([]); }
+  ctx.strokeStyle = '#666'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PL.x0 + 8, LD); ctx.lineTo(PL.x1 - 8, LD); ctx.stroke();
+  DEP.forEach(([l], i) => T(l, spotX(i), LD + 15, { size: 12, w: 700, col: '#444', al: 'center' }));
+  if (CC.e >= 1) T('front', PL.x1 - 6, fy - 5, { size: 11, col: '#555', al: 'right' });
+  // taches
+  SPOTS.forEach((s, k) => {
+    const x = spotX(s.i), y = CC.e > 0 ? spotY(s) : LD, sp = 1 + CC.e * 1.2;
+    let a = CC.uv ? .75 * s.a : (CC.e > 0 ? .06 : .18);
+    ctx.fillStyle = CC.uv ? `rgba(70,40,110,${a})` : `rgba(120,110,90,${a})`;
+    ctx.beginPath(); ctx.ellipse(x, y, 7 * sp * .8, 4.5 * sp * .8, 0, 0, 7); ctx.fill();
+    if (CC.sel === k) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, 13, 9, 0, 0, 7); ctx.stroke(); }
+  });
+  // cuve en verre + couvercle
+  const cuve = new Path2D(); cuve.moveTo(cx0, cy0); cuve.lineTo(cx0, cy1 - 8); cuve.quadraticCurveTo(cx0, cy1, cx0 + 8, cy1); cuve.lineTo(cx1 - 8, cy1); cuve.quadraticCurveTo(cx1, cy1, cx1, cy1 - 8); cuve.lineTo(cx1, cy0);
+  ctx.fillStyle = C.gfill; ctx.fill(cuve); ctx.strokeStyle = C.glass; ctx.lineWidth = 2.2; ctx.stroke(cuve);
+  ctx.strokeStyle = 'rgba(100,150,200,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx0 + 2, 410); ctx.lineTo(cx1 - 2, 410); ctx.stroke();
+  ctx.fillStyle = C.gfill; ctx.strokeStyle = C.glass; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse((cx0 + cx1) / 2, cy0 - 4, (cx1 - cx0) / 2 + 10, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx0 + 10, 100); ctx.lineTo(cx0 + 10, 400); ctx.stroke();
+  T('éluant', cx1 - 8, 428, { size: 11, col: '#2a5f95', al: 'right' });
+  if (CC.uv) { ctx.fillStyle = 'rgba(120,60,255,.10)'; ctx.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0); T('lampe UV (254 nm)', (cx0 + cx1) / 2, 30, { size: 12, w: 700, col: '#7a4fd6', al: 'center' }); }
+  // mesure
+  if (CC.sel !== null && CC.e >= 1) {
+    const s = SPOTS[CC.sel], x = spotX(s.i), y = spotY(s), xa = PL.x0 - 14;
+    arrow(x + 16, LD, x + 16, y, C.accent, 2, true); T('d', x + 22, (LD + y) / 2 + 4, { size: 13, w: 700, col: C.accent });
+    arrow(xa, LD, xa, fy, '#2a78c2', 2, true); T('D', xa - 6, (LD + fy) / 2, { size: 13, w: 700, col: '#2a78c2', al: 'right' });
+  }
+  // légende
+  const lx = 420;
+  T('Dépôts', lx, 60, { size: 14, w: 700 });
+  DEP.forEach(([l, s], i) => { T(l, lx, 86 + i * 22, { size: 13, w: 800, col: C.accent }); T(s, lx + 20, 86 + i * 22, { size: 13 }); });
+  T('Éluant : cyclohexane + acétate d’éthyle', lx, 186, { size: 12, col: C.muted });
+  if (CC.sel !== null && CC.e >= 1) {
+    const s = SPOTS[CC.sel], d = Exo.round(s.rf * 6.0, 2);
+    ctx.fillStyle = C.accentSoft; ctx.beginPath(); ctx.roundRect(lx - 8, 214, 380, 92, 10); ctx.fill();
+    T(`Tache du dépôt ${DEP[s.i][0]}`, lx + 4, 238, { size: 13, w: 700 });
+    T(`d = ${nb(d)} cm     D = 6,0 cm`, lx + 4, 262, { size: 13 });
+    T(`Rf = d / D = ${nb(d)} / 6,0 = ${fmt(s.rf, 2)}`, lx + 4, 288, { size: 15, w: 700, col: C.accent });
+  }
+  if (CC.uv && CC.e >= 1) {
+    T('Même hauteur ⇒ même espèce chimique', lx, 340, { size: 13, w: 700 });
+    ctx.strokeStyle = 'rgba(31,138,82,.8)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; const y65 = LD - .65 * (LD - FRONT);
+    ctx.beginPath(); ctx.moveTo(PL.x0 + 8, y65); ctx.lineTo(PL.x1 - 8, y65); ctx.stroke(); ctx.setLineDash([]);
+    T('Rf = 0,65 : acétate d’isoamyle', lx, 364, { size: 12, col: '#1f8a52', w: 600 });
+    T('(présent dans P, R et N)', lx, 382, { size: 12, col: '#1f8a52' });
+  }
+}
+function renderCcm() {
+  $('c-elu').disabled = CC.run || CC.e >= 1;
+  $('c-uv').disabled = CC.e < 1; $('c-uv').setAttribute('aria-pressed', CC.uv); $('c-uv').className = CC.uv ? '' : 'ghost';
+  document.querySelectorAll('[data-conc]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.conc === CC.conc)); b.disabled = !CC.uv; });
+  $('c-info').innerHTML = !CC.uv ? 'Lance l’élution : l’éluant monte par capillarité et entraîne les espèces plus ou moins haut.'
+    : '<table class="t"><tr><th>Dépôt</th><th>Taches (R<sub>f</sub>)</th></tr>' + DEP.map(([l], i) => `<tr><td>${l}</td><td>${SPOTS.filter(s => s.i === i).map(s => fmt(s.rf, 2)).join(' ; ')}</td></tr>`).join('') + '</table>';
+}
+function razCcm() { Object.assign(CC, { e: 0, run: false, uv: false, sel: null, conc: null }); hide('c-fb'); renderCcm();
+  msg('Sur la plaque de CCM, on a déposé au crayon 4 gouttes : le <strong>produit synthétisé</strong> P, la <strong>référence</strong> R, l’<strong>extrait de banane</strong> N et le <strong>réactif</strong> A. L’éluant doit rester <strong>sous</strong> la ligne de dépôt.'); }
+function clickCcm(x, y) {
+  if (!CC.uv) { if (CC.e >= 1) msg('Révèle d’abord la plaque sous UV pour voir les taches.'); return; }
+  let b = null, d = 18; SPOTS.forEach((s, k) => { const dd = Math.hypot(x - spotX(s.i), y - spotY(s)); if (dd < d) { d = dd; b = k; } });
+  if (b === null) return; CC.sel = b; const s = SPOTS[b];
+  const qui = { '0.65': 'C’est l’<strong>acétate d’isoamyle</strong> : même hauteur que la référence R.', '0.35': 'C’est l’<strong>alcool isoamylique</strong> (même hauteur que A) : un reste de réactif.', '0.2': 'Une autre espèce présente dans la banane.', '0.85': 'Une autre espèce présente dans la banane.' }[String(s.rf)];
+  msg(`Dépôt ${DEP[s.i][0]} : R<sub>f</sub> = d / D = ${fmt(s.rf, 2)}. ${qui}`);
+}
+
+/* =====================================================================
+   3. EFFETS THERMIQUES
+   ===================================================================== */
+const RX = [
+  { nom: 'Chlorure d’ammonium dans l’eau', d: 'On dissout 10 g de chlorure d’ammonium NH<sub>4</sub>Cl (solide) dans 100 mL d’eau. C’est une <strong>dissolution</strong> (transformation physique).', dT: -6.6, tau: 14, kind: 'poudre', col: '#ffffff', type: 'endo' },
+  { nom: 'Acide citrique + bicarbonate', d: 'On ajoute 10 g d’hydrogénocarbonate de sodium (bicarbonate) à 100 mL d’une solution d’acide citrique. Il se forme du dioxyde de carbone (effervescence). C’est une <strong>transformation chimique</strong>.', dT: -6.0, tau: 22, kind: 'gaz', col: '#ffffff', type: 'endo' },
+  { nom: 'Acide chlorhydrique + soude', d: 'On mélange 50 mL d’acide chlorhydrique et 50 mL de soude (hydroxyde de sodium en solution), à 1 mol/L. C’est une <strong>transformation chimique</strong>.', dT: 6.8, tau: 5, kind: 'liquide', col: 'rgba(180,210,240,.8)', type: 'exo' },
+  { nom: 'Soude solide dans l’eau', d: 'On dissout 4 g d’hydroxyde de sodium NaOH (pastilles) dans 100 mL d’eau. C’est une <strong>dissolution</strong>. ⚠ Produit corrosif : gants et lunettes.', dT: 10.2, tau: 16, kind: 'pastilles', col: '#ffffff', type: 'exo' }
+];
+const TH = { r: 0, t: 0, run: false, pts: [], pred: null, said: false, part: [] };
+const T0 = 20.0, TADD = 30, TMAX = 300, SPEED = 25;
+const theta = t => { const r = RX[TH.r]; if (t < TADD) return T0; const s = t - TADD; return T0 + r.dT * (1 - Math.exp(-s / r.tau)) * Math.exp(-s / 1500); };
+function stepThe(dt) {
+  if (!TH.run) return;
+  const r = RX[TH.r];
+  TH.t = Math.min(TMAX, TH.t + dt * SPEED);
+  const last = TH.pts.length ? TH.pts[TH.pts.length - 1][0] : -1;
+  if (TH.t - last >= 1) TH.pts.push([TH.t, theta(TH.t) + (Math.random() - .5) * .06]);
+  if (TH.t > TADD && TH.t < TADD + 14) for (let k = 0; k < 3; k++) TH.part.push({ x: 160 + (Math.random() - .5) * 30, y: 120, vy: 80 + Math.random() * 60, l: 1.6 });
+  if (r.kind === 'gaz' && TH.t > TADD && TH.t < TADD + 150 && Math.random() < .7) TH.part.push({ x: 90 + Math.random() * 140, y: 395, vy: -70 - Math.random() * 40, l: 2, bub: true });
+  TH.part.forEach(p => { p.y += p.vy * dt; p.l -= dt; if (!p.bub && p.y > 262) p.dead = true; if (p.bub && p.y < 262) p.dead = true; if (p.l < 0) p.dead = true; });
+  TH.part = TH.part.filter(p => !p.dead);
+  const dth = theta(TH.t) - T0;
+  if (!TH.said && Math.abs(dth) > 2) { TH.said = true; const endo = r.dT < 0;
+    msg(endo ? `<strong>La température diminue</strong> : la transformation <strong>absorbe de l’énergie thermique</strong> (elle la prend à l’eau et au bécher). Elle est <strong>endothermique</strong>.`
+      : `<strong>La température augmente</strong> : la transformation <strong>libère de l’énergie thermique</strong> (elle la cède à l’eau et au bécher). Elle est <strong>exothermique</strong>.`);
+    if (TH.pred) { const ok = TH.pred === r.type; fb('t-fb', ok ? 'ok' : 'ko', ok ? `Bonne prédiction : transformation ${endo ? 'endothermique' : 'exothermique'}.` : `Raté : la température ${endo ? 'diminue, c’est endothermique' : 'augmente, c’est exothermique'}.`); }
+    else fb('t-fb', 'mid', `Transformation ${endo ? 'endothermique' : 'exothermique'}. La prochaine fois, fais une prédiction avant la mesure !`);
+  }
+  if (TH.t >= TMAX) { TH.run = false; renderThe(); }
+  infoThe();
+}
+function infoThe() {
+  const th = TH.pts.length ? TH.pts[TH.pts.length - 1][1] : T0, ext = TH.pts.reduce((m, p) => RX[TH.r].dT < 0 ? Math.min(m, p[1]) : Math.max(m, p[1]), T0);
+  $('t-info').innerHTML = `θ initiale : <b>${fmt(T0, 3)} °C</b><br>θ actuelle : <b>${(Math.round(th * 10) / 10).toFixed(1).replace('.', ',')} °C</b>` +
+    (TH.t > TADD + 20 ? `<br>${RX[TH.r].dT < 0 ? 'Minimum' : 'Maximum'} atteint : <b>${(Math.round(ext * 10) / 10).toFixed(1).replace('.', ',')} °C</b> (Δθ = ${(ext - T0 > 0 ? '+' : '−') + Math.abs(Math.round((ext - T0) * 10) / 10).toFixed(1).replace('.', ',')} °C)` : '');
+}
+function drawThe(now) {
+  bench();
+  const th = TH.pts.length ? TH.pts[TH.pts.length - 1][1] : T0, r = RX[TH.r], dth = th - T0;
+  // agitateur magnétique
+  ctx.fillStyle = '#e8eaee'; ctx.beginPath(); ctx.roundRect(50, 404, 220, 36, 6); ctx.fill(); ctx.strokeStyle = '#8b939e'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#2f6fb3'; ctx.beginPath(); ctx.arc(80, 422, 7, 0, 7); ctx.fill();
+  T('agitateur magnétique', 245, 427, { size: 10, col: '#555', al: 'right' });
+  // bécher
+  const bx0 = 80, bx1 = 240, by0 = 180, by1 = 400, lv = 262;
+  const hot = Math.max(-1, Math.min(1, dth / 8));
+  ctx.fillStyle = hot > 0 ? `rgba(230,120,90,${.28 + .25 * hot})` : `rgba(110,170,235,${.28 - .25 * hot})`;
+  ctx.fillRect(bx0 + 2, lv, bx1 - bx0 - 4, by1 - lv - 2);
+  ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse((bx0 + bx1) / 2, lv, (bx1 - bx0) / 2 - 2, 6, 0, 0, 7); ctx.fill();
+  // barreau aimanté
+  const ang = now / 150; ctx.save(); ctx.translate(160, 392); ctx.scale(1, .35); ctx.rotate(ang); ctx.fillStyle = '#f5f5f5'; ctx.strokeStyle = '#999'; ctx.beginPath(); ctx.roundRect(-18, -4, 36, 8, 4); ctx.fill(); ctx.stroke(); ctx.restore();
+  // particules
+  TH.part.forEach(p => { if (p.bub) { ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, 7); ctx.stroke(); }
+    else { ctx.fillStyle = r.kind === 'liquide' ? 'rgba(120,170,230,.8)' : '#ffffff'; ctx.strokeStyle = '#999'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(p.x, p.y, r.kind === 'pastilles' ? 4 : 2, 0, 7); ctx.fill(); ctx.stroke(); } });
+  const bk = new Path2D(); bk.moveTo(bx0 - 6, by0); bk.lineTo(bx0, by0 + 6); bk.lineTo(bx0, by1); bk.lineTo(bx1, by1); bk.lineTo(bx1, by0 + 6); bk.lineTo(bx1 + 6, by0);
+  glass(bk, 2.4);
+  ctx.strokeStyle = C.glass; ctx.lineWidth = 1; for (let k = 1; k <= 4; k++) { ctx.beginPath(); ctx.moveTo(bx0, by1 - k * 40); ctx.lineTo(bx0 + 14, by1 - k * 40); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx0 + 22, by0 + 20); ctx.lineTo(bx0 + 22, by1 - 20); ctx.stroke();
+  // thermomètre électronique
+  ctx.fillStyle = '#9aa3ae'; ctx.fillRect(206, 100, 5, 280); ctx.fillStyle = '#6b737e'; ctx.fillRect(205, 370, 7, 12);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(208, 100); ctx.quadraticCurveTo(208, 60, 170, 60); ctx.stroke();
+  ctx.fillStyle = '#ffd84d'; ctx.beginPath(); ctx.roundRect(40, 30, 130, 62, 10); ctx.fill(); ctx.strokeStyle = '#8a6d00'; ctx.stroke();
+  ctx.fillStyle = '#d9f2dc'; ctx.beginPath(); ctx.roundRect(50, 40, 110, 42, 6); ctx.fill();
+  T((Math.round(th * 10) / 10).toFixed(1).replace('.', ',') + ' °C', 105, 70, { size: 24, w: 700, col: '#0d2a1c', al: 'center' });
+  // flèches d'énergie thermique
+  if (Math.abs(dth) > .8) {
+    const n = 3, col = dth > 0 ? '#d2452c' : '#2a78c2', ph = (now / 900) % 1;
+    for (let k = 0; k < n; k++) { const y = 290 + k * 34; const o = ph * 14;
+      if (dth > 0) { arrow(bx1 + 6 + o, y, bx1 + 34 + o, y, col, 2.5); arrow(bx0 - 6 - o, y, bx0 - 34 - o, y, col, 2.5); }
+      else { arrow(bx1 + 40 - o, y, bx1 + 10 - o, y, col, 2.5); arrow(bx0 - 40 + o, y, bx0 - 10 + o, y, col, 2.5); } }
+    T(dth > 0 ? 'énergie thermique libérée' : 'énergie thermique absorbée', 160, 166, { size: 12, w: 700, col, al: 'center' });
+  }
+  // graphique
+  const gx = 345, gy = 40, gw = 440, gh = 340, tm = 5, ymin = 10, ymax = 32;
+  const X = t => gx + t / 60 / tm * gw, Y = v => gy + gh - (v - ymin) / (ymax - ymin) * gh;
+  ctx.strokeStyle = C.border; ctx.lineWidth = 1;
+  for (let v = ymin; v <= ymax; v += 2) { ctx.beginPath(); ctx.moveTo(gx, Y(v)); ctx.lineTo(gx + gw, Y(v)); ctx.stroke(); T(String(v), gx - 6, Y(v) + 4, { size: 11, col: C.muted, al: 'right' }); }
+  for (let m = 0; m <= tm; m++) { ctx.beginPath(); ctx.moveTo(X(m * 60), gy); ctx.lineTo(X(m * 60), gy + gh); ctx.stroke(); T(String(m), X(m * 60), gy + gh + 16, { size: 11, col: C.muted, al: 'center' }); }
+  ctx.strokeStyle = C.text; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(gx, gy - 6); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw + 8, gy + gh); ctx.stroke();
+  T('θ (°C)', gx - 4, gy - 12, { size: 12, w: 700, al: 'center' }); T('t (min)', gx + gw, gy + gh + 34, { size: 12, w: 700, al: 'right' });
+  ctx.strokeStyle = C.muted; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(TADD), gy); ctx.lineTo(X(TADD), gy + gh); ctx.stroke(); ctx.setLineDash([]);
+  T('ajout', X(TADD) + 4, gy + 14, { size: 11, col: C.muted });
+  if (TH.pts.length > 1) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2.6; ctx.beginPath(); TH.pts.forEach(([t, v], i) => i ? ctx.lineTo(X(t), Y(v)) : ctx.moveTo(X(t), Y(v))); ctx.stroke();
+    const [lt, lvv] = TH.pts[TH.pts.length - 1]; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(X(lt), Y(lvv), 4, 0, 7); ctx.fill(); }
+  if (TH.said) {
+    const endo = r.dT < 0, col = endo ? '#2a78c2' : '#d2452c';
+    const bw = 190 * FS, by = endo ? gy + 14 : gy + gh - 54;
+    ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(gx + gw - 10 - bw, by, bw, 40, 8); ctx.fill();
+    T(endo ? 'ENDOTHERMIQUE' : 'EXOTHERMIQUE', gx + gw - 10 - bw / 2, by + 26, { size: 16, w: 800, col: '#fff', al: 'center' });
+  }
+}
+function renderThe() {
+  $('t-choix').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', i === TH.r));
+  document.querySelectorAll('[data-pred]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pred === TH.pred));
+  $('t-desc').innerHTML = RX[TH.r].d;
+  $('t-go').disabled = TH.run || TH.t > 0;
+  infoThe();
+}
+function razThe() { Object.assign(TH, { t: 0, run: false, pts: [], said: false, part: [] }); hide('t-fb'); renderThe();
+  msg('Le thermomètre plonge dans le bécher. Choisis une transformation, fais ta <strong>prédiction</strong>, puis ajoute le réactif : la courbe θ = f(t) se trace.'); }
+
+/* ================= interface ================= */
+$('m-steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) placer(b.dataset.p); });
+document.querySelectorAll('[data-eau]').forEach(b => b.addEventListener('click', () => { if (M.heat) { fb('m-hfb', 'mid', 'Arrête d’abord le chauffage.'); return; } M.eau = b.dataset.eau; M.said = {}; renderSteps();
+  msg(M.eau === 'bas' ? 'L’eau froide entre <strong>en bas</strong> et sort <strong>en haut</strong> : la double enveloppe est entièrement remplie.' : 'L’eau entre maintenant <strong>en haut</strong>… Lance le chauffage pour voir ce qui se passe.'); }));
+$('m-ponce').addEventListener('change', () => { if (M.heat) { $('m-ponce').checked = M.ponce; fb('m-hfb', 'mid', 'Arrête d’abord le chauffage (on n’ajoute jamais de pierre ponce dans un liquide chaud).'); return; } M.ponce = $('m-ponce').checked; M.said = {}; renderSteps(); });
+$('m-bouch').addEventListener('change', () => { if (M.heat) { $('m-bouch').checked = M.bouchon; return; } M.bouchon = $('m-bouch').checked; M.said = {}; if (!M.bouchon) { M.danger = false; M.pop = null; M.p = 0; } renderSteps(); });
+$('m-go').addEventListener('click', chauffer);
+$('m-stop').addEventListener('click', () => arreter(false));
+$('m-raz').addEventListener('click', razMon);
+
+let sub = 'dec';
+document.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => { sub = b.dataset.sub;
+  document.querySelectorAll('[data-sub]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('s-dec').hidden = sub !== 'dec'; $('s-ccm').hidden = sub !== 'ccm';
+  if (sub === 'ccm') { renderCcm(); if (CC.e === 0) razCcm(); } else { renderDec(); if (D.st === 'verse') razDec(); } }));
+$('d-agit').addEventListener('click', () => { D.st = 'agite'; D.agT = 1.6; D.dec = 0; hide('d-rfb'); renderDec();
+  msg('On <strong>agite</strong> l’ampoule bouchée : les deux liquides se mélangent intimement, l’arôme passe dans la phase organique. On <strong>dégaze</strong> régulièrement (ampoule tête en bas, robinet ouvert).'); });
+$('d-dec').addEventListener('click', () => { D.st = 'decante'; D.dec = 0; renderDec(); msg('On pose l’ampoule sur son support, <strong>sans bouchon</strong>, et on attend : les gouttelettes se rassemblent selon leur masse volumique.'); });
+document.querySelectorAll('[data-haut]').forEach(b => b.addEventListener('click', () => {
+  D.rep = b.dataset.haut; renderDec();
+  if (D.rep === 'org') fb('d-fb', 'ok', 'Oui ! ρ(phase organique) ≈ 0,87 g/mL &lt; ρ(eau salée) ≈ 1,2 g/mL : la phase organique, <strong>moins dense</strong>, flotte au-dessus.');
+  else fb('d-fb', 'ko', 'Non : c’est le liquide de <strong>plus faible masse volumique</strong> qui est en haut. Ici ρ(phase organique) ≈ 0,87 g/mL &lt; ρ(eau salée) ≈ 1,2 g/mL : la phase organique est en haut.');
+}));
+$('d-rob').addEventListener('click', () => { D.rob = !D.rob; renderDec(); if (D.rob) msg('On <strong>enlève le bouchon</strong> puis on ouvre le robinet : la phase du bas (aqueuse) s’écoule dans le bécher.'); });
+$('d-raz').addEventListener('click', razDec);
+$('c-elu').addEventListener('click', () => { CC.run = true; renderCcm(); msg('L’éluant monte par <strong>capillarité</strong> et entraîne chaque espèce à sa propre vitesse. On ferme la cuve pour qu’elle reste saturée en vapeur d’éluant.'); });
+$('c-uv').addEventListener('click', () => { CC.uv = !CC.uv; renderCcm(); if (CC.uv) msg('Sous la lampe UV, la plaque fluoresce et les taches apparaissent sombres. <strong>Clique une tache</strong> pour mesurer son R<sub>f</sub>.'); });
+document.querySelectorAll('[data-conc]').forEach(b => b.addEventListener('click', () => { CC.conc = +b.dataset.conc; renderCcm();
+  if (CC.conc === 0) fb('c-fb', 'ok', 'Oui : P présente une tache à la <strong>même hauteur</strong> que R (R<sub>f</sub> = 0,65) : il contient de l’acétate d’isoamyle. L’extrait de banane N aussi : l’espèce <strong>synthétique</strong> est <strong>identique</strong> à l’espèce <strong>naturelle</strong>. La petite tache de P à R<sub>f</sub> = 0,35 (comme A) montre qu’il reste un peu de réactif : P n’est pas pur.');
+  else fb('c-fb', 'ko', 'Regarde mieux : P a une tache à la même hauteur que la référence R. Même R<sub>f</sub> ⇒ même espèce.'); }));
+$('c-raz').addEventListener('click', razCcm);
+$('t-choix').innerHTML = RX.map((r, i) => `<button type="button" class="seg" data-i="${i}">${r.nom}</button>`).join('');
+$('t-choix').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { TH.r = +b.dataset.i; razThe(); }));
+document.querySelectorAll('[data-pred]').forEach(b => b.addEventListener('click', () => { TH.pred = b.dataset.pred; renderThe(); }));
+$('t-go').addEventListener('click', () => { TH.run = true; TH.t = 0; TH.pts = []; TH.said = false; hide('t-fb'); renderThe(); msg('Mesure en cours (temps accéléré). Le réactif est ajouté à t = 30 s.'); });
+$('t-raz').addEventListener('click', razThe);
+
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['mon', 'iso', 'the'].forEach(m => $('p-' + m).hidden = mode !== m);
+  if (mode === 'mon') { renderSteps(); msg(complet() ? 'Clique un élément du schéma pour voir son rôle.' : 'Assemble le montage à reflux <strong>du bas vers le haut</strong>.'); }
+  else if (mode === 'iso') { if (sub === 'dec') { renderDec(); if (D.st === 'verse') razDec(); else msg('Ampoule à décanter : sépare les deux phases.'); } else { renderCcm(); if (CC.e === 0) razCcm(); } }
+  else { renderThe(); if (!TH.run && TH.t === 0) razThe(); }
+}));
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (mode === 'mon') clickMon(x, y); else if (mode === 'iso' && sub === 'ccm') clickCcm(x, y);
+});
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  C = { text: css('--text'), muted: css('--muted'), accent: css('--accent'), accentSoft: css('--accent-soft'), glass: css('--glass'), gfill: css('--glass-fill'), canvas: css('--canvas'), border: css('--border'), bench: css('--bench'), bench2: css('--bench-2') };
+  stepMon(dt); stepDec(dt); stepCcm(dt); stepThe(dt);
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'alphabetic';
+  if (mode === 'mon') drawMon(now); else if (mode === 'iso') (sub === 'dec' ? drawDec : drawCcm)(now); else drawThe(now);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+resize(); razMon(); renderDec(); renderCcm(); renderThe();
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte, sci, round } = Exo;
+const nb = x => x.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+const d1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace('-', '−');
+
+/* --- schéma de réfrigérant (SVG) --- */
+function svgRefr(basLabel, gauche) {
+  const s = gauche ? -1 : 1, ax = 110, armX = ax + s * 22, endX = ax + s * 62;
+  const lb = basLabel === 1 ? ['②', '①'] : ['①', '②'];   // [haut, bas]
+  let bulbs = ''; [60, 92, 124, 156].forEach(y => { bulbs += `<circle cx="${ax}" cy="${y}" r="11"/>`; });
+  return `<svg class="svgex" viewBox="0 0 220 230" role="img" aria-label="Réfrigérant à boules avec deux tubes numérotés">
+    <rect x="${ax - 20}" y="34" width="40" height="150" rx="9" fill="rgba(160,185,215,.18)" stroke="currentColor" stroke-width="2"/>
+    <line x1="${ax}" y1="8" x2="${ax}" y2="210" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+    <g fill="none" stroke="currentColor" stroke-width="2">${bulbs}</g>
+    <rect x="${Math.min(armX, endX)}" y="50" width="40" height="8" fill="rgba(160,185,215,.3)" stroke="currentColor" stroke-width="1.6"/>
+    <rect x="${Math.min(armX, endX)}" y="160" width="40" height="8" fill="rgba(160,185,215,.3)" stroke="currentColor" stroke-width="1.6"/>
+    <text x="${endX + s * 14}" y="59" font-size="18" font-weight="700" text-anchor="middle" fill="currentColor">${lb[0]}</text>
+    <text x="${endX + s * 14}" y="169" font-size="18" font-weight="700" text-anchor="middle" fill="currentColor">${lb[1]}</text>
+    <text x="${ax}" y="226" font-size="12" text-anchor="middle" fill="currentColor">vers le ballon</text></svg>`;
+}
+/* --- plaque de CCM (SVG) --- */
+function svgCcm(dep, Dcm) {
+  const pxcm = 30, w = 60 + dep.length * 55, h = Dcm * pxcm + 80, ld = h - 30, fr = ld - Dcm * pxcm;
+  let g = `<rect x="2" y="2" width="${w - 4}" height="${h - 4}" fill="#f6f3ea" stroke="#999"/><line x1="12" y1="${ld}" x2="${w - 12}" y2="${ld}" stroke="#555"/>
+    <line x1="12" y1="${fr}" x2="${w - 12}" y2="${fr}" stroke="#555" stroke-dasharray="5 3"/><text x="${w - 14}" y="${fr - 5}" font-size="11" text-anchor="end" fill="#555">front</text>`;
+  dep.forEach((d, i) => { const x = 45 + i * 55; g += `<text x="${x}" y="${ld + 17}" font-size="13" font-weight="700" text-anchor="middle" fill="#333">${d.l}</text>`;
+    d.s.forEach(dd => { g += `<ellipse cx="${x}" cy="${ld - dd * pxcm}" rx="9" ry="6" fill="rgba(80,50,120,.75)"/>`; }); });
+  return `<svg class="svgex" viewBox="0 0 ${w} ${h}" style="max-width:${Math.min(340, w * 1.2)}px" role="img" aria-label="Plaque de CCM après révélation">${g}</svg>`;
+}
+
+Exo.monter('exo-syn', [
+  { id: 'mont', label: 'Montage à reflux', gen() {
+    const POOL = [
+      { q: 'Quel est le rôle du réfrigérant à boules ?', c: ['condenser les vapeurs, qui retombent dans le ballon', 'refroidir le mélange pour arrêter la transformation', 'filtrer le mélange'], e: 'Le réfrigérant <strong>condense les vapeurs</strong> qui retombent dans le ballon : on ne perd ni réactif ni produit.' },
+      { q: 'Pourquoi chauffe-t-on le mélange réactionnel ?', c: ['pour rendre la transformation plus rapide', 'pour évaporer le produit', 'pour stériliser le mélange'], e: 'La température est un <strong>facteur cinétique</strong> : à chaud, la transformation est <strong>plus rapide</strong>.' },
+      { q: 'Quel est le rôle de la pierre ponce ?', c: ['régulariser l’ébullition', 'accélérer la réaction (catalyseur)', 'absorber l’eau formée'], e: 'La pierre ponce <strong>régularise l’ébullition</strong> : elle évite les soubresauts.' },
+      { q: 'À quoi sert le support élévateur ?', c: ['à retirer rapidement le chauffe-ballon', 'à agiter le mélange', 'à mesurer la température'], e: 'En l’abaissant, on éloigne le chauffe-ballon : on <strong>arrête rapidement le chauffage</strong>.' },
+      { q: 'Pourquoi le haut du réfrigérant doit-il rester ouvert ?', c: ['pour éviter une surpression (risque d’explosion)', 'pour laisser entrer l’air froid', 'pour laisser sortir le produit'], e: 'Un montage chauffé et fermé subit une <strong>surpression</strong> : il pourrait exploser.' },
+      { q: 'L’acétate d’isoamyle de synthèse et celui de la banane sont…', c: ['la même espèce chimique, aux propriétés identiques', 'deux espèces différentes', 'identiques mais l’espèce naturelle est plus pure par nature'], e: 'Une espèce synthétique est <strong>identique</strong> à l’espèce naturelle (mêmes propriétés, même R<sub>f</sub> en CCM).' }
+    ];
+    const qs = shuffle(POOL).slice(0, 2).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    const basLabel = irnd(1, 2), gauche = Math.random() < .5;
+    return {
+      enonce: `<p>Questions sur le montage de chauffage à reflux.</p>`,
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })).concat([
+        { label: `3. Sur ce réfrigérant, par quel tube doit <strong>entrer</strong> l’eau froide ?${svgRefr(basLabel, gauche)}`, choix: ['par le tube ①', 'par le tube ②'], rep: basLabel - 1 }
+      ]),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('') +
+        texte('3.', `L’eau entre par le tube du <strong>bas</strong> (tube ${basLabel === 1 ? '①' : '②'}) et sort par le haut : ainsi la double enveloppe est <strong>entièrement remplie</strong> d’eau froide et le refroidissement est efficace.`)
+    };
+  } },
+  { id: 'dec', label: 'Ampoule à décanter', rappel: 'ρ = m / V. Dans une ampoule à décanter, le liquide de plus faible masse volumique est en haut.', gen() {
+    const ORG = [{ n: 'acétate d’isoamyle', r: 0.87 }, { n: 'cyclohexane', r: 0.78 }, { n: 'dichlorométhane', r: 1.33 }, { n: 'éther diéthylique', r: 0.71 }];
+    const AQ = [{ n: 'eau', r: 1.00 }, { n: 'eau salée', r: 1.18 }];
+    const o = pick(ORG), a = pick(AQ), Vo = pick([10.0, 20.0, 25.0, 50.0]), Va = pick([10.0, 20.0, 25.0, 50.0]);
+    const mo = round(o.r * Vo * (1 + (Math.random() - .5) * .02), 3), ma = round(a.r * Va * (1 + (Math.random() - .5) * .02), 3);
+    const ro = mo / Vo, ra = ma / Va, haut = ro < ra ? 0 : 1;
+    return {
+      enonce: `<p>On verse dans une ampoule à décanter du <strong>${o.n}</strong> et de l’<strong>${a.n}</strong>, deux liquides non miscibles. Au laboratoire, on a pesé :</p>
+        <table class="dat"><tr><th></th><th>${o.n}</th><th>${a.n}</th></tr><tr><td>volume V</td><td>${fmt(Vo, 3)} mL</td><td>${fmt(Va, 3)} mL</td></tr><tr><td>masse m</td><td>${fmt(mo, 3)} g</td><td>${fmt(ma, 3)} g</td></tr></table>`,
+      questions: [
+        { label: `1. Masse volumique du ${o.n} ?`, unite: 'g/mL', rep: ro, cs: 3 },
+        { label: `2. Masse volumique de l’${a.n} ?`, unite: 'g/mL', rep: ra, cs: 3 },
+        { label: '3. Quel liquide forme la phase du haut ?', choix: [`le ${o.n}`, `l’${a.n}`], rep: haut }
+      ],
+      correction: etape({ q: '1.', lit: 'ρ = m / V', an: `ρ = ${fmt(mo, 3)} / ${fmt(Vo, 3)}`, res: `ρ = ${res(ro, 3, 'g/mL')}` }) +
+        etape({ q: '2.', lit: 'ρ = m / V', an: `ρ = ${fmt(ma, 3)} / ${fmt(Va, 3)}`, res: `ρ = ${res(ra, 3, 'g/mL')}` }) +
+        texte('3.', `${fmt(Math.min(ro, ra), 3)} g/mL &lt; ${fmt(Math.max(ro, ra), 3)} g/mL : le liquide de plus faible masse volumique, <strong>${haut === 0 ? 'le ' + o.n : 'l’' + a.n}</strong>, est en haut.` +
+          (o.r > 1 ? ' Attention : ici la phase <strong>organique</strong> est en <strong>bas</strong> ! Ce n’est pas toujours la phase aqueuse qui est en dessous.' : ''))
+    };
+  } },
+  { id: 'ccm', label: 'Interpréter une CCM', rappel: 'R<sub>f</sub> = d / D, d : distance parcourue par la tache, D : distance parcourue par le front de l’éluant (depuis la ligne de dépôt). Même R<sub>f</sub> (même hauteur) ⇒ même espèce.', gen() {
+    const Dcm = pick([5.0, 5.5, 6.0, 6.5, 7.0, 7.5]), rfR = rnd(.45, .8, 2), dR = round(Dcm * rfR, 2);
+    const rfA = round(Math.max(.22, rfR - rnd(.2, .3, 2)), 2), dA = Math.round(Dcm * rfA * 10) / 10;
+    const dRr = Math.round(dR * 10) / 10;
+    const pOk = Math.random() < .8, pPur = Math.random() < .5, nOk = Math.random() < .75;
+    const P = pOk ? (pPur ? [dRr] : [dRr, dA]) : [dA];
+    const N = (nOk ? [dRr] : []).concat([Math.round(Dcm * .1 * 10) / 10, Math.round(Dcm * (nOk ? .9 : rfR > .6 ? rfR - .12 : rfR + .14) * 10) / 10]);
+    const dep = [{ l: 'P', s: P }, { l: 'R', s: [dRr] }, { l: 'A', s: [dA] }, { l: 'N', s: N }];
+    const rf = dRr / Dcm;
+    return {
+      enonce: `<p>On réalise la CCM du <strong>produit synthétisé P</strong>, de l’<strong>acétate d’isoamyle pur R</strong> (référence), de l’<strong>alcool isoamylique A</strong> (réactif) et d’un <strong>extrait de banane N</strong>.
+        On mesure D = <strong>${fmt(Dcm, 2)} cm</strong> pour le front et d = <strong>${fmt(dRr, 2)} cm</strong> pour la tache de R.</p>${svgCcm(dep, Dcm)}`,
+      questions: [
+        { label: '1. Calcule le rapport frontal R<sub>f</sub> de l’acétate d’isoamyle.', rep: rf, cs: 2 },
+        { label: '2. Le produit P contient-il de l’acétate d’isoamyle ?', choix: ['oui', 'non'], rep: pOk ? 0 : 1 },
+        { label: '3. Le produit P est-il pur ?', choix: ['oui, une seule tache', 'non, plusieurs taches'], rep: P.length === 1 ? 0 : 1 },
+        { label: '4. L’extrait de banane contient-il de l’acétate d’isoamyle ?', choix: ['oui', 'non'], rep: nOk ? 0 : 1 }
+      ],
+      correction: etape({ q: '1.', lit: 'R<sub>f</sub> = d / D', an: `R<sub>f</sub> = ${fmt(dRr, 2)} / ${fmt(Dcm, 2)}`, res: `R<sub>f</sub> = ${res(rf, 2)}`, note: 'R<sub>f</sub> n’a pas d’unité. Il est compris entre 0 et 1.' }) +
+        texte('2.', pOk ? 'P présente une tache à la <strong>même hauteur</strong> que R : il contient de l’acétate d’isoamyle.' : 'Aucune tache de P n’est à la hauteur de R : la synthèse a échoué, P ne contient pas d’acétate d’isoamyle (seulement du réactif A).') +
+        texte('3.', P.length === 1 ? 'Une seule tache : le produit est <strong>pur</strong> (aux impuretés détectables près).' : `P présente ${P.length} taches : il n’est <strong>pas pur</strong>. ${pOk ? 'La seconde tache, à la hauteur de A, montre qu’il reste du réactif.' : ''}`) +
+        texte('4.', nOk ? 'N présente une tache à la même hauteur que R : la banane contient de l’acétate d’isoamyle. L’espèce synthétique est <strong>identique</strong> à l’espèce naturelle. Les autres taches de N sont d’autres espèces de la banane.' : 'Aucune tache de N n’est à la hauteur de R : cet extrait ne contient pas d’acétate d’isoamyle.')
+    };
+  } },
+  { id: 'masse', label: 'Masse d’un réactif liquide', rappel: 'm = ρ × V (ρ en g/mL et V en mL donne m en g). 1 g/mL = 1 g/cm³ = 1 000 kg/m³. n = m / M.', gen() {
+    const R = pick([
+      { n: 'alcool isoamylique', r: 0.810, rs: '0,810 g/mL', M: 88.1, Ms: '88,1 g/mol' },
+      { n: 'alcool isoamylique', r: 0.810, rs: '810 kg/m³', M: 88.1, Ms: '88,1 g/mol', conv: true },
+      { n: 'acide acétique', r: 1.05, rs: '1,05 g/mL', M: 60.1, Ms: '60,1 g/mol' },
+      { n: 'acide acétique', r: 1.05, rs: '1,05 × 10³ kg/m³', M: 60.1, Ms: '60,1 g/mol', conv: true },
+      { n: 'acétate d’isoamyle', r: 0.876, rs: '0,876 g/mL', M: 130, Ms: '1,30 × 10² g/mol' }
+    ]);
+    const V = rnd(10.0, 30.0, 3), m = R.r * V, mr = round(m, 3), n = mr / R.M;
+    return {
+      enonce: `<p>Pour la synthèse, on prélève à l’éprouvette graduée <strong>V = ${fmt(V, 3)} mL</strong> d’${R.n}.</p>
+        <p>Données : masse volumique ρ = <strong>${R.rs}</strong> ; masse molaire M = <strong>${R.Ms}</strong>.</p>`,
+      questions: [
+        { label: `1. Quelle masse d’${R.n} a-t-on prélevée ?`, unite: 'g', rep: m, cs: 3 },
+        { label: '2. Quelle quantité de matière cela représente-t-il ?', unite: 'mol', rep: n, cs: 3 }
+      ],
+      correction: etape({ q: '1.', note: R.conv ? `Conversion : ρ = ${R.rs} = ${fmt(R.r, 3)} g/mL (1 g/mL = 1 000 kg/m³).` : '', lit: 'm = ρ × V', an: `m = ${fmt(R.r, 3)} g/mL × ${fmt(V, 3)} mL`, res: `m = ${res(m, 3, 'g')}` }) +
+        etape({ q: '2.', lit: 'n = m / M', an: `n = ${fmt(mr, 3)} / ${R.M === 130 ? '(1,30 × 10<sup>2</sup>)' : fmt(R.M, 3)}`, res: `n = ${res(n, 3, 'mol')}` })
+    };
+  } },
+  { id: 'therm', label: 'Endothermique ou exothermique ?', rappel: 'Exothermique : la transformation libère de l’énergie thermique, la température du milieu augmente. Endothermique : elle absorbe de l’énergie thermique, la température diminue.', gen() {
+    const L = pick([
+      ['On dissout du nitrate d’ammonium dans l’eau.', -1], ['On dissout du chlorure d’ammonium dans l’eau.', -1], ['On mélange de l’acide chlorhydrique et de la soude.', 1],
+      ['On dissout des pastilles de soude dans l’eau.', 1], ['On verse du bicarbonate de soude dans du vinaigre.', -1], ['On plonge du magnésium dans de l’acide chlorhydrique.', 1],
+      ['On dissout du chlorure de calcium anhydre dans l’eau.', 1]
+    ]);
+    const ti = rnd(18.0, 23.0, 3), mag = rnd(2.0, 9.5, 2), tf = Math.round((ti + L[1] * mag) * 10) / 10, dth = Math.round((tf - ti) * 10) / 10;
+    const ad = Math.abs(dth), cs = ad >= 10 ? 3 : ad >= 1 ? 2 : 1;
+    const ts = [0, 1, 2, 3, 4], vals = ts.map(t => t === 0 ? ti : Math.round((ti + (tf - ti) * (1 - Math.exp(-t / .7)) / (1 - Math.exp(-4 / .7))) * 10) / 10);
+    vals[4] = tf;
+    const endo = dth < 0;
+    return {
+      enonce: `<p>${L[0]} On relève la température du mélange au cours du temps :</p>
+        <table class="dat"><tr><td>t (min)</td>${ts.map(t => `<td>${t}</td>`).join('')}</tr><tr><td>θ (°C)</td>${vals.map(v => `<td>${d1(v)}</td>`).join('')}</tr></table>`,
+      questions: [
+        { label: '1. Calcule la variation de température Δθ = θ<sub>finale</sub> − θ<sub>initiale</sub>.', unite: '°C', rep: dth, cs },
+        { label: '2. Cette transformation est…', choix: ['endothermique', 'exothermique'], rep: endo ? 0 : 1 },
+        { label: '3. Pendant la transformation, le système…', choix: ['cède de l’énergie thermique au milieu extérieur', 'reçoit de l’énergie thermique du milieu extérieur'], rep: endo ? 1 : 0 }
+      ],
+      correction: etape({ q: '1.', lit: 'Δθ = θ<sub>f</sub> − θ<sub>i</sub>', an: `Δθ = ${d1(tf)} − ${d1(ti)}`, res: `Δθ = ${res(dth, cs, '°C')}`, note: 'Les températures sont au dixième de degré : Δθ aussi.' }) +
+        texte('2.', endo ? 'Δθ &lt; 0 : la température <strong>diminue</strong>, la transformation est <strong>endothermique</strong>.' : 'Δθ &gt; 0 : la température <strong>augmente</strong>, la transformation est <strong>exothermique</strong>.') +
+        texte('3.', endo ? 'Le système <strong>reçoit</strong> de l’énergie thermique de l’eau et du bécher, qui se refroidissent.' : 'Le système <strong>cède</strong> de l’énergie thermique à l’eau et au bécher, qui se réchauffent.')
+    };
+  } }
+]);
+})();
+</script>
+</body>
+</html>
