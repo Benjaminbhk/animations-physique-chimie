@@ -39,6 +39,9 @@ Site : https://benjaminbhk.github.io/animations-physique-chimie/ (choix du nivea
 | Lumière et couleurs (4e) | https://benjaminbhk.github.io/animations-physique-chimie/lumiere-couleurs/ |
 | Conducteurs, isolants et court-circuit (4e) | https://benjaminbhk.github.io/animations-physique-chimie/conducteurs-court-circuit/ |
 | Actions mécaniques et forces (4e) | https://benjaminbhk.github.io/animations-physique-chimie/actions-mecaniques/ |
+| Atomes, molécules et formules (4e) | https://benjaminbhk.github.io/animations-physique-chimie/molecules-formules/ |
+| Les changements d'état (4e) | https://benjaminbhk.github.io/animations-physique-chimie/changements-etat/ |
+| Vitesse et nature d'un mouvement (4e) | https://benjaminbhk.github.io/animations-physique-chimie/vitesse-mouvement/ |
 
 ## Organisation
 

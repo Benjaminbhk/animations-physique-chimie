@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitesse et nature d'un mouvement</title>
+<meta name="description" content="Simulation interactive : chronophotographie d'un piéton, d'un cycliste ou d'une voiture, mouvement uniforme, accéléré ou ralenti, calcul de la vitesse v = d / t en m/s et km/h, et relativité du mouvement dans un train (physique-chimie, Quatrième).">
+<style>
+/*ACCENT:#1f7fbf|#e3f0fa|#6cb6ec|#16293a*/
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#1f7fbf; --accent-soft:#e3f0fa; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --glass-fill:rgba(160,185,215,0.10);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#6cb6ec; --accent-soft:#16293a; --accent-ink:#14111f;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#6cb6ec; --accent-soft:#16293a; --accent-ink:#14111f;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --glass-fill:rgba(140,170,210,0.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:75ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .3rem;font-size:1.2rem}
+.sub{color:var(--muted);margin:0 0 .8rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation}
+.panel{display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:1rem;margin:0 0 .4rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:.82rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+button{font:inherit;font-weight:600;padding:.5rem .8rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.seg{background:var(--bg);color:var(--text);border-color:var(--border);font-size:.9rem;padding:.4rem .4rem}
+button.seg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.row label{font-weight:600;font-size:.92rem;min-width:8.5em}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:2.5ch;text-align:right}
+.eq{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.5rem .7rem;font-size:.95rem}
+.eq b{display:block;font-size:1.08rem;margin-top:.15rem}
+table.cnt{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.cnt th,table.cnt td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:center}
+table.cnt th:first-child,table.cnt td:first-child{text-align:left}
+table.cnt td.same{color:#1f8a52;font-weight:700}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tube{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.tube i{flex:none;width:18px;height:40px;border:2px solid var(--glass);border-top:none;border-radius:0 0 9px 9px;background:var(--glass-fill);transition:background .6s}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:3.2em}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .2rem;font-size:.95rem}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<style>
+#cv{aspect-ratio:820/480}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tabs button{border-radius:999px}
+.info{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.6;font-variant-numeric:tabular-nums}
+.info b{color:var(--accent)}
+.check{display:flex;align-items:center;gap:6px;font-size:.92rem;margin-top:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lbl{font-weight:600;font-size:.92rem;margin:8px 0 4px}
+.res{margin-top:8px;border-radius:10px;padding:.55rem .75rem;font-size:.93rem;line-height:1.5;border:1px solid}
+.res.ok{background:#e2f4ea;border-color:#1f8a52;color:#14532f}
+.res.ko{background:#fbe8e7;border-color:#c8323a;color:#7c1d22}
+.res.mid{background:#fdf1de;border-color:#b86a00;color:#6b3e00}
+select{font:inherit;padding:.35rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);min-height:38px}
+table.t{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--border);padding:.25rem .35rem;text-align:left}
+[hidden]{display:none!important}
+
+#cv,#cv2{aspect-ratio:820/480}
+#cv{cursor:pointer}
+.nat button{font-size:.88rem}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Vitesse et nature d’un mouvement</h1>
+    <a href="../quatrieme/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">Enregistre la <strong>chronophotographie</strong> d’un piéton, d’un cycliste ou d’une voiture : les positions sont notées à intervalles de temps égaux.
+    Reconnais un mouvement <strong>uniforme, accéléré ou ralenti</strong>, calcule la <strong>vitesse v = d / t</strong>, puis découvre que le mouvement
+    dépend du <strong>référentiel</strong> choisi.</p>
+
+  <section class="scene" aria-label="Simulation vitesse et mouvement">
+    <div class="tabs" role="group" aria-label="Choisir l'activité">
+      <button type="button" class="seg" data-mode="mvt" aria-pressed="true">📏 Chronophotographie et vitesse</button>
+      <button type="button" class="seg" data-mode="rel" aria-pressed="false">🚆 Relativité du mouvement</button>
+    </div>
+
+    <div class="layout" id="v-mvt">
+      <div>
+        <canvas id="cv" role="img" aria-label="Chronophotographie d'un mobile sur une route ou une piste circulaire"></canvas>
+        <p class="explain" id="msg" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>1. Le mobile</h3>
+          <div class="grid2" id="mobs" role="group" aria-label="Mobile"></div>
+        </div>
+        <div>
+          <h3>2. Le mouvement</h3>
+          <div class="grid3 nat" id="nats" role="group" aria-label="Nature du mouvement"></div>
+          <div class="grid2" id="trajs" role="group" aria-label="Trajectoire" style="margin-top:6px"></div>
+          <div class="grid2" id="dts" role="group" aria-label="Intervalle de temps" style="margin-top:6px"></div>
+        </div>
+        <div>
+          <div class="grid3">
+            <button id="go" type="button">▶ Lancer</button>
+            <button id="raz" type="button" class="ghost">Recommencer</button>
+            <button id="myst" type="button" class="ghost" title="La nature du mouvement est tirée au hasard et cachée">❓ Mystère</button>
+          </div>
+          <div class="info" id="live" style="margin-top:10px"></div>
+        </div>
+        <div id="guess" hidden>
+          <h3>Quelle est la nature du mouvement ?</h3>
+          <div class="grid3 nat" id="gbtn"></div>
+          <div class="res" id="gres" aria-live="polite" hidden></div>
+        </div>
+        <div>
+          <h3>3. Mesurer une vitesse <small>clique sur 2 points</small></h3>
+          <div class="info" id="mes">Clique sur deux points de la chronophotographie.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout" id="v-rel" hidden>
+      <div>
+        <canvas id="cv2" role="img" aria-label="Un train passe devant un quai, vu depuis le quai ou depuis le train"></canvas>
+        <p class="explain" id="msg2" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>1. Le référentiel</h3>
+          <div class="grid2" id="refs" role="group" aria-label="Référentiel">
+            <button type="button" class="seg" data-r="quai" aria-pressed="true">Le quai</button>
+            <button type="button" class="seg" data-r="train" aria-pressed="false">Le train</button>
+          </div>
+        </div>
+        <div>
+          <h3>2. Observer</h3>
+          <div class="grid2">
+            <button id="balle" type="button">Lâcher une balle</button>
+            <button id="pause" type="button" class="ghost">⏸ Pause</button>
+          </div>
+          <label class="check"><input type="checkbox" id="chrono2" checked> Chronophotographie du passager et de la balle</label>
+        </div>
+        <div>
+          <h3>3. En mouvement ou immobile ?</h3>
+          <div class="row" style="margin-top:0"><select id="obj" aria-label="Objet observé">
+            <option value="passager">le passager</option>
+            <option value="pieton">la personne sur le quai</option>
+            <option value="arbre">l’arbre</option>
+            <option value="balle">la balle (pendant sa chute)</option>
+          </select></div>
+          <div class="grid2" style="margin-top:6px">
+            <button type="button" class="seg" data-a="mvt">En mouvement</button>
+            <button type="button" class="seg" data-a="imm">Immobile</button>
+          </div>
+          <div class="res" id="rres" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="memo">
+      <div><h3>Vitesse moyenne</h3><strong>v = d / t</strong> : d en m et t en s → v en m/s ; d en km et t en h → v en km/h.
+        Pour passer des km/h aux m/s on divise par 3,6 (1 km/h = 1 000 m / 3 600 s).</div>
+      <div><h3>Nature du mouvement</h3>Points <strong>équidistants</strong> : mouvement uniforme. Écart qui <strong>augmente</strong> : accéléré.
+        Écart qui <strong>diminue</strong> : ralenti. La trajectoire peut être rectiligne, circulaire ou curviligne.</div>
+      <div><h3>Référentiel</h3>Le mouvement d’un objet est décrit <strong>par rapport à un autre objet</strong>, le référentiel.
+        Un passager assis est immobile par rapport au train mais en mouvement par rapport au quai.</div>
+    </div>
+  </section>
+
+  <section class="scene exercices" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t’entraîner</h2>
+    <p class="sub">Des petits exercices avec des valeurs tirées au hasard, corrigés pas à pas.</p>
+    <div id="exo-v"></div>
+  </section>
+</div>
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>Vitesses arrondies, échelles non réalistes pour le train.</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const W = 820, H = 480;
+const { fmt } = Exo;
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const cv = $('cv'), ctx = cv.getContext('2d'), cv2 = $('cv2'), ctx2 = cv2.getContext('2d');
+let dpr = 1, mode = 'mvt';
+const sc = c => (c.clientWidth || W) / W;
+function resize() {
+  dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  [cv, cv2].forEach(c => { const w = c.clientWidth || W; c.width = Math.round(w * dpr); c.height = Math.round(w * H / W * dpr); });
+}
+/* =================== 1. Chronophotographie =================== */
+const MOB = [
+  { id: 'pieton', nom: '🚶 Piéton', du: 'du piéton', v: 1.40, c: '#2f8f6b' },
+  { id: 'velo', nom: '🚲 Cycliste', du: 'du cycliste', v: 5.00, c: '#d9822b' },
+  { id: 'ville', nom: '🚗 Voiture en ville', du: 'de la voiture', v: 50 / 3.6, c: '#1f7fbf' },
+  { id: 'auto', nom: '🏎 Voiture sur autoroute', du: 'de la voiture', v: 130 / 3.6, c: '#c0392b' }
+];
+const NAT = [{ id: 'uni', nom: 'Uniforme' }, { id: 'acc', nom: 'Accéléré' }, { id: 'ral', nom: 'Ralenti' }];
+const NOMNAT = { uni: 'uniforme', acc: 'accéléré', ral: 'ralenti' };
+const T = 8;                                  // durée d'un enregistrement (s)
+const S = { m: 1, nat: 'uni', traj: 'rect', dt: 1, t: 0, run: false, myst: false, sel: [], guessed: false };
+const mob = () => MOB[S.m];
+const L = () => dist(T);                      // distance totale parcourue
+function vit(t) { const V = mob().v; return S.nat === 'uni' ? V : S.nat === 'acc' ? V * (0.1 + 0.9 * t / T) : V * (1 - 0.9 * t / T); }   // la vitesse de référence est le maximum
+function dist(t) { const V = mob().v; return S.nat === 'uni' ? V * t : S.nat === 'acc' ? V * (0.1 * t + 0.45 * t * t / T) : V * (t - 0.45 * t * t / T); }
+const X0 = 50, X1 = 770, YR = 250, CX = 330, CY = 250, R = 170;
+function pos(s) {                             // position sur le canevas + angle de la tangente
+  if (S.traj === 'rect') return { x: X0 + (X1 - X0) * s / (L() * 1.04), y: YR, a: 0 };
+  const th = -Math.PI / 2 + 2 * Math.PI * s / (L() * 1.04);
+  return { x: CX + R * Math.cos(th), y: CY + R * Math.sin(th), a: th + Math.PI / 2 };
+}
+function points() { const p = []; for (let k = 0; k * S.dt <= S.t + 1e-9; k++) p.push({ k, t: k * S.dt, s: dist(k * S.dt) }); return p; }
+function pasRegle(Lm) { for (const p of [0.5, 1, 2, 5, 10, 20, 25, 50, 100]) if (Lm / p <= 12) return p; return 100; }
+function drawMobile(c, x, y, a, col) {
+  c.save(); c.translate(x, y); c.rotate(a);
+  const id = mob().id, ink = css('--text');
+  c.lineWidth = 2.2; c.strokeStyle = col; c.fillStyle = col;
+  if (id === 'pieton') {
+    c.beginPath(); c.arc(0, -44, 7, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(0, -37); c.lineTo(0, -16); c.moveTo(0, -16); c.lineTo(-7, 0); c.moveTo(0, -16); c.lineTo(7, 0);
+    c.moveTo(0, -31); c.lineTo(-8, -22); c.moveTo(0, -31); c.lineTo(8, -23); c.stroke();
+  } else if (id === 'velo') {
+    c.strokeStyle = ink; c.lineWidth = 1.8;
+    c.beginPath(); c.arc(-13, -9, 9, 0, 7); c.moveTo(22, -9); c.arc(13, -9, 9, 0, 7); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-13, -9); c.lineTo(-2, -22); c.lineTo(10, -22); c.lineTo(13, -9); c.moveTo(-2, -22); c.lineTo(0, -9); c.lineTo(-13, -9); c.stroke();
+    c.beginPath(); c.arc(-1, -44, 6, 0, 7); c.fill(); c.beginPath(); c.moveTo(-2, -38); c.lineTo(-4, -24); c.moveTo(-1, -34); c.lineTo(9, -24); c.stroke();
+  } else {
+    c.beginPath(); c.roundRect(-26, -24, 52, 15, 5); c.fill();
+    c.beginPath(); c.moveTo(-14, -24); c.lineTo(-8, -34); c.lineTo(10, -34); c.lineTo(17, -24); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(-7, -31, 7, 6); c.fillRect(3, -31, 8, 6);
+    c.fillStyle = ink; c.beginPath(); c.arc(-15, -8, 6, 0, 7); c.arc(15, -8, 6, 0, 7); c.fill();
+  }
+  c.restore();
+}
+function compteur(c, x, y, vms) {
+  const max = Math.ceil(mob().v * 3.6 * 1.2 / 10) * 10, kmh = vms * 3.6, ink = css('--text');
+  c.fillStyle = css('--surface'); c.strokeStyle = css('--border'); c.lineWidth = 2;
+  c.beginPath(); c.arc(x, y, 64, 0, 7); c.fill(); c.stroke();
+  c.font = '10px system-ui, sans-serif'; c.textAlign = 'center'; c.fillStyle = css('--muted'); c.strokeStyle = ink; c.lineWidth = 1;
+  for (let k = 0; k <= 10; k++) {
+    const a = Math.PI * (0.8 + 1.4 * k / 10);
+    c.beginPath(); c.moveTo(x + 52 * Math.cos(a), y + 52 * Math.sin(a)); c.lineTo(x + 58 * Math.cos(a), y + 58 * Math.sin(a)); c.stroke();
+    if (k % 2 === 0) c.fillText(Math.round(max * k / 10), x + 42 * Math.cos(a), y + 42 * Math.sin(a) + 4);
+  }
+  const a = Math.PI * (0.8 + 1.4 * Math.min(1, kmh / max));
+  c.strokeStyle = '#c0392b'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 50 * Math.cos(a), y + 50 * Math.sin(a)); c.stroke();
+  c.fillStyle = ink; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill();
+  c.font = '700 14px system-ui, sans-serif'; c.fillText(Math.round(kmh) + ' km/h', x, y + 40);
+}
+function draw1() {
+  const c = ctx, ink = css('--text'), mut = css('--muted'), col = mob().c;
+  c.setTransform(sc(cv) * dpr, 0, 0, sc(cv) * dpr, 0, 0); c.clearRect(0, 0, W, H);
+  // trajectoire
+  c.strokeStyle = 'rgba(120,130,150,.35)'; c.lineWidth = 34; c.lineCap = 'butt';
+  c.beginPath(); if (S.traj === 'rect') { c.moveTo(X0 - 20, YR); c.lineTo(X1 + 20, YR); } else c.arc(CX, CY, R, 0, 7); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.setLineDash([14, 12]);
+  c.beginPath(); if (S.traj === 'rect') { c.moveTo(X0 - 20, YR); c.lineTo(X1 + 20, YR); } else c.arc(CX, CY, R, 0, 7); c.stroke(); c.setLineDash([]);
+  // règle
+  const Lm = L() * 1.04, p = pasRegle(L());
+  c.font = '11px system-ui, sans-serif'; c.fillStyle = mut; c.strokeStyle = ink; c.lineWidth = 1; c.textAlign = 'center';
+  if (S.traj === 'rect') {
+    c.beginPath(); c.moveTo(X0, YR + 40); c.lineTo(X1, YR + 40); c.stroke();
+    for (let d = 0; d <= Lm + 1e-9; d += p / 2) { const x = X0 + (X1 - X0) * d / Lm, big = Math.abs(d / p - Math.round(d / p)) < 1e-6;
+      c.beginPath(); c.moveTo(x, YR + 40); c.lineTo(x, YR + 40 + (big ? 9 : 5)); c.stroke(); if (big) c.fillText(fmt(d, 3).replace(/,0+$/, ''), x, YR + 62); }
+    c.textAlign = 'right'; c.fillText('distance (m)', X1, YR + 80);
+  } else {
+    for (let d = 0; d <= Lm + 1e-9; d += p) { const th = -Math.PI / 2 + 2 * Math.PI * d / Lm, r1 = R + 20, r2 = R + 28;
+      c.beginPath(); c.moveTo(CX + r1 * Math.cos(th), CY + r1 * Math.sin(th)); c.lineTo(CX + r2 * Math.cos(th), CY + r2 * Math.sin(th)); c.stroke();
+      if (d < L()) c.fillText(fmt(d, 3).replace(/,0+$/, ''), CX + (R + 42) * Math.cos(th), CY + (R + 42) * Math.sin(th) + 4); }
+    c.fillText('distance parcourue sur la piste (m)', CX, CY + 4);
+  }
+  // points de chronophotographie
+  const pts = points(); let lastLab = -1e9;
+  pts.forEach(q => {
+    const P = pos(q.s), sel = S.sel.includes(q.k);
+    c.fillStyle = sel ? '#c0392b' : ink; c.beginPath(); c.arc(P.x, P.y, sel ? 6 : 4, 0, 7); c.fill();
+    if (sel) { c.strokeStyle = '#c0392b'; c.lineWidth = 2; c.beginPath(); c.arc(P.x, P.y, 10, 0, 7); c.stroke(); }
+    c.fillStyle = mut; c.font = '10px system-ui, sans-serif'; c.textAlign = 'center';
+    const ox = S.traj === 'rect' ? 0 : -16 * Math.cos(-Math.PI / 2 + 2 * Math.PI * q.s / Lm), oy = S.traj === 'rect' ? 26 : -16 * Math.sin(-Math.PI / 2 + 2 * Math.PI * q.s / Lm);
+    const lx = S.traj === 'rect' ? P.x : q.s / Lm * 2 * Math.PI * R;
+    if (lx - lastLab > 17 || sel) { c.fillText('M' + q.k, P.x + ox, P.y + oy + 4); lastLab = lx; }
+  });
+  if (S.sel.length === 2 && S.traj === 'rect') {
+    const [a, b] = S.sel.map(k => pos(dist(k * S.dt)));
+    c.strokeStyle = '#c0392b'; c.fillStyle = '#c0392b'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(a.x, YR - 70); c.lineTo(b.x, YR - 70); c.stroke();
+    [a, b].forEach(P => { c.beginPath(); c.moveTo(P.x, YR - 76); c.lineTo(P.x, YR - 8); c.setLineDash([3, 3]); c.stroke(); c.setLineDash([]); });
+  }
+  // mobile
+  const P = pos(dist(S.t)); drawMobile(c, P.x, P.y, P.a, col);
+  compteur(c, 730, 110, vit(S.t));
+  c.fillStyle = ink; c.font = '600 14px system-ui, sans-serif'; c.textAlign = 'left';
+  c.fillText(`t = ${S.t.toFixed(1).replace('.', ',')} s`, 20, 30);
+  c.fillStyle = mut; c.font = '12px system-ui, sans-serif';
+  c.fillText(`Une position toutes les ${fmt(S.dt, 1)} s`, 20, 50);
+}
+function live() {
+  $('live').innerHTML = `t = <b>${S.t.toFixed(1).replace('.', ',')} s</b> · distance parcourue d = <b>${fmt(dist(S.t), 3)} m</b><br>
+    vitesse instantanée : <b>${fmt(vit(S.t), 3)} m/s</b> = <b>${fmt(vit(S.t) * 3.6, 3)} km/h</b>`;
+}
+function mesure() {
+  const m = $('mes');
+  if (S.sel.length < 2) { m.innerHTML = S.sel.length ? `Point M${S.sel[0]} choisi : clique sur un deuxième point.` : 'Clique sur deux points de la chronophotographie.'; return; }
+  const [i, j] = S.sel.slice().sort((a, b) => a - b), d = dist(j * S.dt) - dist(i * S.dt), t = (j - i) * S.dt, v = d / t;
+  m.innerHTML = `Entre M${i} et M${j} : ${j - i} intervalle${j - i > 1 ? 's' : ''} de ${fmt(S.dt, 1)} s.<br>
+    d = <b>${fmt(d, 3)} m</b> ; t = ${j - i} × ${fmt(S.dt, 1)} = <b>${fmt(t, 2)} s</b><br>
+    v = d / t = ${fmt(d, 3)} / ${fmt(t, 2)} = <b>${fmt(v, 3)} m/s</b><br>
+    v = ${fmt(v, 3)} × 3,6 = <b>${fmt(v * 3.6, 3)} km/h</b>`;
+}
+function reset(txt) {
+  S.t = 0; S.run = false; S.sel = []; $('go').textContent = '▶ Lancer'; live(); mesure();
+  $('msg').innerHTML = txt || `Lance l’enregistrement : une position ${mob().du} est notée toutes les ${fmt(S.dt, 1)} s.`;
+}
+function seg(id, list, key, cur, onPick) {
+  $(id).innerHTML = list.map(o => `<button type="button" class="seg" data-v="${o.id}" aria-pressed="${o.id === cur}">${o.nom}</button>`).join('');
+  $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); onPick(b.dataset.v);
+  }));
+}
+seg('mobs', MOB.map((m, i) => ({ id: String(i), nom: m.nom })), 'm', '1', v => { S.m = +v; reset(); });
+seg('nats', NAT, 'nat', 'uni', v => { S.nat = v; S.myst = false; $('guess').hidden = true; reset(); });
+seg('trajs', [{ id: 'rect', nom: 'Trajectoire rectiligne' }, { id: 'circ', nom: 'Trajectoire circulaire' }], 'traj', 'rect', v => { S.traj = v; reset(); });
+seg('dts', [{ id: '0.5', nom: 'Δt = 0,5 s' }, { id: '1', nom: 'Δt = 1 s' }], 'dt', '1', v => { S.dt = +v; S.sel = []; mesure(); });
+$('gbtn').innerHTML = NAT.map(n => `<button type="button" class="seg" data-v="${n.id}">${n.nom}</button>`).join('');
+$('gbtn').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+  const r = $('gres'); r.hidden = false;
+  if (S.t < 3) { r.className = 'res mid'; r.innerHTML = 'Lance d’abord l’enregistrement et observe les écarts entre les points.'; return; }
+  const ok = b.dataset.v === S.nat;
+  r.className = 'res ' + (ok ? 'ok' : 'ko');
+  r.innerHTML = ok ? `<strong>Bravo !</strong> Le mouvement est ${NOMNAT[S.nat]} : ${S.nat === 'uni' ? 'les points sont équidistants' : S.nat === 'acc' ? 'les écarts entre les points augmentent' : 'les écarts entre les points diminuent'}, pendant des durées égales.`
+    : `<strong>Non.</strong> Compare les distances entre deux points successifs : pendant la même durée Δt, le mobile parcourt-il toujours la même distance ?`;
+  if (ok) { NAT.forEach(n => { if (n.id === S.nat) $('nats').querySelector(`[data-v="${n.id}"]`).setAttribute('aria-pressed', 'true'); }); }
+}));
+$('myst').addEventListener('click', () => {
+  S.nat = Exo.pick(NAT).id; S.myst = true;
+  $('nats').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  $('guess').hidden = false; $('gres').hidden = true;
+  reset('Mouvement mystère ! Lance l’enregistrement, observe les écarts entre les points, puis réponds à la question.');
+  S.run = true; $('go').textContent = '⏸ Pause';
+});
+$('go').addEventListener('click', () => {
+  if (S.t >= T) { S.t = 0; S.sel = []; mesure(); }
+  S.run = !S.run; $('go').textContent = S.run ? '⏸ Pause' : '▶ Lancer';
+});
+$('raz').addEventListener('click', () => reset());
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+  let best = null, bd = 16;
+  points().forEach(q => { const P = pos(q.s), d = Math.hypot(P.x - x, P.y - y); if (d < bd) { bd = d; best = q.k; } });
+  if (best === null) return;
+  if (S.sel.includes(best)) S.sel = S.sel.filter(k => k !== best);
+  else { if (S.sel.length >= 2) S.sel = []; S.sel.push(best); }
+  mesure();
+});
+
+/* =================== 2. Relativité =================== */
+const R2 = { ref: 'quai', t: 0, run: true, balle: null, trail: [], chrono: [] };
+const VT = 110, TX0 = -330, TW = 300, BASE = 372;   // vitesse du train (px/s), position de départ, largeur, bas du wagon
+const trainX = t => TX0 + VT * t;
+const camOff = t => R2.ref === 'quai' ? 0 : trainX(t) - 260;
+const PAS = { x: 95, y: 318 };                        // passager (repère du train)
+const BAL = { x: 150, y: 300, sol: 360, g: 150 };
+function balleLoc(t) { if (!R2.balle) return null; const u = t - R2.balle; return { x: BAL.x, y: Math.min(BAL.sol, BAL.y + 0.5 * BAL.g * u * u) }; }
+function arbre(c, x) {
+  c.fillStyle = '#7a5230'; c.fillRect(x - 5, 330, 10, 60);
+  c.fillStyle = '#3f9a55'; c.beginPath(); c.arc(x, 312, 30, 0, 7); c.arc(x - 18, 330, 20, 0, 7); c.arc(x + 18, 330, 20, 0, 7); c.fill();
+}
+function bonhomme(c, x, y, col, assis) {
+  c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
+  c.beginPath(); c.arc(x, y - 30, 8, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(x, y - 22); c.lineTo(x, y);
+  if (assis) { c.lineTo(x + 18, y); c.lineTo(x + 18, y + 18); } else { c.lineTo(x - 8, y + 26); c.moveTo(x, y); c.lineTo(x + 8, y + 26); }
+  c.moveTo(x, y - 16); c.lineTo(x + 14, y - 8); c.stroke();
+}
+function draw2(dt) {
+  const c = ctx2, ink = css('--text'), mut = css('--muted');
+  if (R2.run) {
+    R2.t += dt;
+    if (trainX(R2.t) > W + 40) { R2.t = 0; R2.balle = null; R2.trail = []; R2.chrono = []; }
+    const k = Math.floor(R2.t / 0.5);
+    if (!R2.chrono.length || R2.chrono[R2.chrono.length - 1].k < k) {
+      const b = balleLoc(R2.t), bt = R2.balle;
+      R2.chrono.push({ k, t: k * 0.5, b: b && bt !== null && R2.t - bt < 1.6 ? b : null });
+    }
+    const b = balleLoc(R2.t); if (b && R2.t - R2.balle < 1.6) R2.trail.push({ t: R2.t, ...b });
+  }
+  const t = R2.t, off = camOff(t);
+  c.setTransform(sc(cv2) * dpr, 0, 0, sc(cv2) * dpr, 0, 0); c.clearRect(0, 0, W, H);
+  // ciel / sol
+  c.fillStyle = 'rgba(120,180,240,.12)'; c.fillRect(0, 0, W, 395);
+  for (let i = -2; i < 12; i++) { const wx = 120 + i * 230, x = ((wx - off) % (230 * 12) + 230 * 12) % (230 * 12) - 230; if (x > -60 && x < W + 60) arbre(c, x); }
+  c.fillStyle = 'rgba(120,130,150,.35)'; c.fillRect(0, 395, W, 85);
+  c.fillStyle = mut; c.fillRect(0, 392, W, 5);
+  c.strokeStyle = mut; c.lineWidth = 2;
+  for (let x = -((off % 34) + 34) % 34; x < W; x += 34) { c.beginPath(); c.moveTo(x, 395); c.lineTo(x + 10, 405); c.stroke(); }
+  // personne sur le quai
+  const px = 610 - off; bonhomme(c, px, 440, '#2f8f6b', false);
+  c.fillStyle = mut; c.font = '12px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('personne sur le quai', px, 486 - 10);
+  // wagon
+  const tx = trainX(t) - off;
+  c.fillStyle = css('--surface'); c.beginPath(); c.roundRect(tx, BASE - 140, TW, 140, 14); c.fill();
+  c.fillStyle = 'rgba(31,127,191,.16)'; c.strokeStyle = '#1f7fbf'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(tx, BASE - 140, TW, 140, 14); c.fill(); c.stroke();
+  c.strokeStyle = 'rgba(31,127,191,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(tx, BAL.sol + 2); c.lineTo(tx + TW, BAL.sol + 2); c.stroke();
+  c.fillStyle = ink; [40, TW - 40].forEach(dx => { c.beginPath(); c.arc(tx + dx, BASE + 8, 12, 0, 7); c.fill(); });
+  c.fillStyle = '#1f7fbf'; c.font = '600 13px system-ui, sans-serif'; c.fillText('wagon', tx + TW - 45, BASE - 118);
+  // siège + passager
+  c.fillStyle = 'rgba(31,127,191,.45)'; c.fillRect(tx + PAS.x - 12, PAS.y - 20, 8, 42); c.fillRect(tx + PAS.x - 12, PAS.y + 2, 30, 8);
+  bonhomme(c, tx + PAS.x, PAS.y, '#d9822b', true);
+  c.fillStyle = mut; c.font = '12px system-ui, sans-serif'; c.fillText('passager', tx + PAS.x + 6, BASE - 6);
+  // chronophotographie (dans le référentiel choisi)
+  if ($('chrono2').checked) {
+    R2.chrono.forEach(q => {
+      const o = camOff(q.t), x = trainX(q.t) - o + PAS.x;
+      c.fillStyle = '#d9822b'; c.beginPath(); c.arc(x, PAS.y - 30, 3.5, 0, 7); c.fill();
+      if (q.b) { const bx = trainX(q.t) - o + q.b.x; c.fillStyle = '#c0392b'; c.beginPath(); c.arc(bx, q.b.y, 3.5, 0, 7); c.fill(); }
+    });
+  }
+  // trace de la balle
+  if (R2.trail.length > 1) {
+    c.strokeStyle = 'rgba(192,57,43,.7)'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath();
+    R2.trail.forEach((p, i) => { const x = trainX(p.t) - camOff(p.t) + p.x; i ? c.lineTo(x, p.y) : c.moveTo(x, p.y); }); c.stroke(); c.setLineDash([]);
+  }
+  const b = balleLoc(t); if (b) { c.fillStyle = '#c0392b'; c.beginPath(); c.arc(tx + b.x, b.y, 7, 0, 7); c.fill(); }
+  // bandeau
+  c.fillStyle = ink; c.font = '600 15px system-ui, sans-serif'; c.textAlign = 'left';
+  c.fillText(R2.ref === 'quai' ? 'Vu depuis le quai (référentiel : le quai)' : 'Vu depuis le train (référentiel : le train)', 16, 28);
+  c.fillStyle = mut; c.font = '12px system-ui, sans-serif';
+  c.fillText(R2.ref === 'quai' ? 'La caméra est fixée au quai.' : 'La caméra est fixée au wagon : le paysage défile.', 16, 46);
+}
+document.querySelectorAll('#refs button').forEach(b => b.addEventListener('click', () => {
+  R2.ref = b.dataset.r; document.querySelectorAll('#refs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('rres').hidden = true;
+  $('msg2').innerHTML = R2.ref === 'quai' ? 'Dans le référentiel du quai, le train et le passager se déplacent vers la droite ; l’arbre et la personne sur le quai sont immobiles.'
+    : 'Dans le référentiel du train, le passager reste à la même place : c’est le quai, l’arbre et la personne qui défilent vers la gauche.';
+}));
+$('balle').addEventListener('click', () => {
+  if (trainX(R2.t) > W - 200) { R2.t = 0; R2.chrono = []; }
+  R2.balle = R2.t; R2.trail = []; R2.run = true; $('pause').textContent = '⏸ Pause';
+  $('msg2').innerHTML = 'Le passager lâche une balle. Observe sa trajectoire dans les deux référentiels : verticale dans le train, courbe vue du quai.';
+});
+$('pause').addEventListener('click', () => { R2.run = !R2.run; $('pause').textContent = R2.run ? '⏸ Pause' : '▶ Reprendre'; });
+const NOMOBJ = { passager: 'Le passager', pieton: 'La personne sur le quai', arbre: 'L’arbre', balle: 'La balle' };
+document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+  const o = $('obj').value, r = $('rres'), q = R2.ref === 'quai';
+  const mvt = o === 'balle' ? true : o === 'passager' ? q : !q;
+  const ok = (b.dataset.a === 'mvt') === mvt;
+  let why;
+  if (o === 'balle') why = q ? 'Vue du quai, la balle tombe et avance avec le train : sa trajectoire est une courbe.' : 'Dans le train, la balle tombe verticalement : elle est en mouvement (vers le bas), sa trajectoire est une droite.';
+  else if (o === 'passager') why = q ? 'Sa position change par rapport au quai : il avance avec le train.' : 'Sa position ne change pas par rapport au wagon.';
+  else why = q ? `${NOMOBJ[o]} ne bouge pas par rapport au quai.` : `Par rapport au train, ${NOMOBJ[o].toLowerCase()} recule : sa position change.`;
+  r.hidden = false; r.className = 'res ' + (ok ? 'ok' : 'ko');
+  r.innerHTML = `<strong>${ok ? 'Exact' : 'Non'}.</strong> Dans le référentiel ${q ? 'du quai' : 'du train'}, ${NOMOBJ[o].toLowerCase()} est <strong>${mvt ? 'en mouvement' : 'immobile'}</strong>. ${why}`
+    + (o !== 'balle' ? ' Change de référentiel et pose-toi la même question !' : '');
+}));
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('v-mvt').hidden = mode !== 'mvt'; $('v-rel').hidden = mode !== 'rel'; resize();
+  if (mode === 'rel') $('msg2').innerHTML = 'Un passager est assis dans un train qui roule à vitesse constante. Choisis le référentiel, lâche une balle, puis réponds aux questions.';
+}));
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (mode === 'mvt') {
+    if (S.run) { S.t = Math.min(T, S.t + dt); live();
+      if (S.t >= T) { S.run = false; $('go').textContent = '▶ Rejouer';
+        $('msg').innerHTML = S.myst ? 'Enregistrement terminé. Quelle est la nature du mouvement ?' : `Enregistrement terminé : mouvement <strong>${S.traj === 'rect' ? 'rectiligne' : 'circulaire'} ${NOMNAT[S.nat]}</strong>. ${S.nat === 'uni' ? 'Les points sont équidistants.' : S.nat === 'acc' ? 'Les points sont de plus en plus espacés.' : 'Les points sont de plus en plus rapprochés.'} Clique sur deux points pour calculer une vitesse moyenne.`; } }
+    draw1();
+  } else draw2(dt);
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', resize);
+resize(); reset();
+requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(() => {
+'use strict';
+const { pick, rnd, irnd, fmt, res, shuffle, etape, texte } = Exo;
+const RAPPEL = `v = d / t, donc d = v × t et t = d / v. Si d est en m et t en s, v est en m/s ; si d est en km et t en h, v est en km/h.
+  1 km/h = 1 000 m / 3 600 s : pour passer des km/h aux m/s on divise par 3,6, des m/s aux km/h on multiplie par 3,6. 1 h = 60 min.`;
+const MOBS = [['Un coureur', 150, 800, 30, 160], ['Un cycliste', 500, 3000, 60, 500], ['Une voiture', 800, 5000, 30, 300], ['Un guépard', 100, 400, 3.5, 20]];
+Exo.monter('exo-v', [
+  { id: 'v', label: 'Calculer une vitesse', rappel: RAPPEL, gen() {
+    const M = pick(MOBS); let d = rnd(M[1], M[2], 3), t = rnd(M[3], M[4], 3);
+    const v = d / t;
+    return {
+      enonce: `<p>${M[0]} parcourt <strong>d = ${fmt(d, 3)} m</strong> en <strong>t = ${fmt(t, 3)} s</strong>.</p>`,
+      questions: [
+        { label: '1. Calcule sa vitesse moyenne en m/s.', unite: 'm/s', rep: v, cs: 3 },
+        { label: '2. Convertis-la en km/h.', unite: 'km/h', rep: v * 3.6, cs: 3 }
+      ],
+      correction: etape({ q: '1.', lit: 'v = d / t', an: `v = ${fmt(d, 3)} / ${fmt(t, 3)}`, res: `v = ${res(v, 3, 'm/s')}` }) +
+        etape({ q: '2.', note: 'Pour passer des m/s aux km/h, on multiplie par 3,6.', an: `v = ${fmt(v, 3)} × 3,6`, res: `v = ${res(v * 3.6, 3, 'km/h')}` })
+    };
+  } },
+  { id: 'conv', label: 'Convertir km/h ↔ m/s', rappel: RAPPEL, gen() {
+    const kmh = rnd(20, 300, 3), ms = rnd(1, 90, 3);
+    return {
+      enonce: `<p>Un TGV, un scooter ou un sprinteur… les vitesses s’expriment souvent en km/h, mais en physique on utilise le m/s.</p>`,
+      questions: [
+        { label: `1. Convertis ${fmt(kmh, 3)} km/h en m/s.`, unite: 'm/s', rep: kmh / 3.6, cs: 3 },
+        { label: `2. Convertis ${fmt(ms, 3)} m/s en km/h.`, unite: 'km/h', rep: ms * 3.6, cs: 3 }
+      ],
+      correction: etape({ q: '1.', note: '1 km/h = 1 000 m / 3 600 s = 1 / 3,6 m/s : on divise par 3,6.', an: `v = ${fmt(kmh, 3)} / 3,6`, res: `v = ${res(kmh / 3.6, 3, 'm/s')}` }) +
+        etape({ q: '2.', note: 'On multiplie par 3,6.', an: `v = ${fmt(ms, 3)} × 3,6`, res: `v = ${res(ms * 3.6, 3, 'km/h')}` })
+    };
+  } },
+  { id: 'd', label: 'Calculer une distance', rappel: RAPPEL, gen() {
+    const v = rnd(40, 320, 3), tmin = pick([15, 30, 45, 90, 120, 150]), th = tmin / 60, d = v * th;
+    return {
+      enonce: `<p>Un véhicule roule à la vitesse constante <strong>v = ${fmt(v, 3)} km/h</strong> pendant <strong>${tmin} min</strong>.</p>`,
+      questions: [
+        { label: '1. Convertis la durée en heures.', unite: 'h', rep: th, cs: 0 },
+        { label: '2. Calcule la distance parcourue.', unite: 'km', rep: d, cs: 3 },
+        { label: '3. Exprime cette distance en mètres.', unite: 'm', rep: d * 1000, cs: 3 }
+      ],
+      correction: etape({ q: '1.', lit: 't (h) = t (min) / 60', an: `t = ${tmin} / 60`, res: `t = <span class="exo-res">${fmt(th, 3)} h</span>` }) +
+        etape({ q: '2.', lit: 'v = d / t donc d = v × t', an: `d = ${fmt(v, 3)} × ${fmt(th, 3)}`, res: `d = ${res(d, 3, 'km')}` }) +
+        etape({ q: '3.', lit: '1 km = 1 000 m', an: `d = ${fmt(d, 3)} × 1 000`, res: `d = ${res(d * 1000, 3, 'm')}` })
+    };
+  } },
+  { id: 't', label: 'Calculer une durée', rappel: RAPPEL, gen() {
+    const C = pick([['Un TGV', 200, 320, 150, 800], ['Un avion', 750, 950, 500, 9000], ['Un cycliste', 15, 30, 20, 120], ['Une voiture', 60, 130, 50, 600]]);
+    const v = rnd(C[1], C[2], 3), d = rnd(C[3], C[4], 3), t = d / v;
+    return {
+      enonce: `<p>${C[0]} roule à la vitesse moyenne <strong>v = ${fmt(v, 3)} km/h</strong> sur une distance <strong>d = ${fmt(d, 3)} km</strong>.</p>`,
+      questions: [
+        { label: '1. Calcule la durée du trajet en heures.', unite: 'h', rep: t, cs: 3 },
+        { label: '2. Exprime cette durée en minutes.', unite: 'min', rep: t * 60, cs: 3 }
+      ],
+      correction: etape({ q: '1.', lit: 'v = d / t donc t = d / v', an: `t = ${fmt(d, 3)} / ${fmt(v, 3)}`, res: `t = ${res(t, 3, 'h')}` }) +
+        etape({ q: '2.', lit: '1 h = 60 min', an: `t = ${fmt(t, 3)} × 60`, res: `t = ${res(t * 60, 3, 'min')}` })
+    };
+  } },
+  { id: 'nat', label: 'Nature d’un mouvement', gen() {
+    const nat = pick(['uniforme', 'accéléré', 'ralenti']), traj = pick(['rectiligne', 'circulaire']);
+    const d0 = irnd(12, 30) / 10, k = irnd(3, 8) / 10;
+    const ec = [0, 1, 2, 3, 4].map(i => nat === 'uniforme' ? d0 : nat === 'accéléré' ? d0 + k * i : d0 + k * (4 - i));
+    const tx = traj === 'rectiligne' ? 'sont alignés sur une droite' : 'sont placés sur un cercle';
+    return {
+      enonce: `<p>Sur une chronophotographie, les positions d’un mobile sont relevées toutes les 0,040 s. Les points ${tx}.
+        Les distances entre deux points successifs sont, dans l’ordre : <strong>${ec.map(e => fmt(e, 2) + ' cm').join(' ; ')}</strong>.</p>`,
+      questions: [
+        { label: '1. La trajectoire est…', choix: ['rectiligne', 'circulaire', 'curviligne quelconque'], rep: traj === 'rectiligne' ? 0 : 1 },
+        { label: '2. Le mouvement est…', choix: ['uniforme', 'accéléré', 'ralenti'], rep: ['uniforme', 'accéléré', 'ralenti'].indexOf(nat) },
+        { label: '3. Entre les deux premiers points, la vitesse moyenne vaut (sur la photo) :', unite: 'cm/s', rep: ec[0] / 0.04, cs: 2 }
+      ],
+      correction: texte('1.', `Les points ${tx} : la trajectoire est <strong>${traj}</strong>.`) +
+        texte('2.', `Pendant des durées égales, les distances ${nat === 'uniforme' ? 'sont égales' : nat === 'accéléré' ? 'augmentent' : 'diminuent'} : le mouvement est <strong>${nat}</strong>.`) +
+        etape({ q: '3.', lit: 'v = d / t', an: `v = ${fmt(ec[0], 2)} / 0,040`, res: `v = ${res(ec[0] / 0.04, 2, 'cm/s')}` })
+    };
+  } },
+  { id: 'qcm', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'Un passager assis dans un train qui roule est immobile…', c: ['par rapport au train', 'par rapport au quai', 'par rapport aux arbres'], e: 'Sa position ne change pas <strong>par rapport au train</strong> : c’est le référentiel où il est immobile.' },
+      { q: 'Pour décrire un mouvement, il faut d’abord choisir…', c: ['un référentiel', 'une masse', 'une température'], e: 'Le mouvement dépend du <strong>référentiel</strong> (l’objet de référence) choisi.' },
+      { q: 'Un mouvement est uniforme quand…', c: ['la vitesse reste constante', 'la trajectoire est une droite', 'le mobile est immobile'], e: 'Uniforme = <strong>vitesse constante</strong>. Rectiligne concerne la trajectoire.' },
+      { q: 'Une voiture qui freine a un mouvement…', c: ['ralenti', 'accéléré', 'uniforme'], e: 'Sa vitesse diminue : mouvement <strong>ralenti</strong>.' },
+      { q: '36 km/h correspondent à…', c: ['10 m/s', '130 m/s', '3,6 m/s'], e: '36 / 3,6 = <strong>10 m/s</strong>.' },
+      { q: 'La trajectoire d’un point d’une roue de manège est…', c: ['circulaire', 'rectiligne', 'parabolique'], e: 'Le point tourne autour de l’axe : trajectoire <strong>circulaire</strong>.' },
+      { q: 'Vue du quai, une balle lâchée par un passager d’un train qui roule tombe…', c: ['en suivant une courbe', 'verticalement', 'vers l’arrière du train'], e: 'Elle tombe et avance avec le train : vue du quai, sa trajectoire est <strong>une courbe</strong> (verticale dans le train).' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return {
+      enonce: '<p>Choisis la bonne réponse à chaque question.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('')
+    };
+  } }
+]);
+})();
+</script>
+</body>
+</html>
