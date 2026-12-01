@@ -78,6 +78,7 @@ La SNT a son propre espace, géré par le projet « SNT seconde », qui travaill
 
 Chaque simulation se termine par une section d'exercices courts, sur **fond bleu ciel** (la modélisation reste sur fond blanc), compatible avec le mode sombre.
 
+- `commun/integre.js` : à mettre dans le `<head>` de chaque simulation (`<script src="../commun/integre.js"></script>`, ou `../../` depuis `snt/<nom>/`). Quand la page est ouverte dans le site élèves (dans un cadre avec son propre bouton « ← Retour »), il cache le lien « ← Toutes les simulations », qui mènerait au site public. Seule, la page ne change pas.
 - `commun/exercices.css` : le style de la section. Ajouter `<link rel="stylesheet" href="../commun/exercices.css">` après le `<style>` de la page et donner la classe `exercices` à la section (`<section class="scene exercices">`), avec le badge `<span class="ex-badge">✎ Exercices</span>` dans le titre.
 - `commun/exercices.js` : un moteur d'exercices à valeurs aléatoires (`Exo.monter(id, types)`), avec vérification immédiate (valeur juste, chiffres significatifs), score et correction rédigée (expression littérale, application numérique, résultat en écriture scientifique). Le mode d'emploi est en tête du fichier ; `dissolution-dilution/index.html` sert d'exemple.
 
