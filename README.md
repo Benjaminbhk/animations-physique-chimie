@@ -64,7 +64,7 @@ Pour ajouter une simulation : créer `nom-de-la-simulation/index.html` (avec le 
 
 ## SNT (Sciences numériques et technologie, Seconde)
 
-La SNT a son propre espace, géré par le projet « SNT seconde », qui travaille directement dans ce dépôt. Ici, on met les **modélisations** de SNT (publiques). Les **exercices** de SNT pour les élèves connectés vont dans le site élèves privé (dépôt `site-eleves-benjamin-barre`, fichier `public/snt/exercices.js`). Pour ne jamais toucher aux fichiers de physique-chimie :
+La SNT a son propre espace, géré par le projet « SNT seconde », qui travaille directement dans ce dépôt. Ici, on met les **modélisations** de SNT (publiques) ; elles apparaissent aussi automatiquement dans l'espace SNT du site élèves privé, qui lit `snt/catalogue-snt.js`. Pour ne jamais toucher aux fichiers de physique-chimie :
 
 - **Tout le contenu SNT va dans `snt/`** : une modélisation = un dossier `snt/<nom>/` avec `index.html` (autonome, sans dépendance) et `apercu.jpg` (vignette 16:9). Adresse publiée : `https://benjaminbhk.github.io/modelisations/snt/<nom>/`.
 - **Le catalogue SNT est `snt/catalogue-snt.js`** (et non `catalogue.js`) : ajouter une entrée avec `dossier: "snt/<nom>"`, `niveau: "snt"`, `statut: "en-ligne"` et un `theme` parmi `internet`, `web`, `reseaux`, `donnees`, `localisation`, `embarque`, `photo`, `python` (définis dans `niveaux.js`). Le modèle de bloc est en tête du fichier. La carte apparaît alors sur `/snt/` et le compteur sur la page d'accueil.
