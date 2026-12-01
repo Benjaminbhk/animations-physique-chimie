@@ -14,4 +14,14 @@
 //     niveau: "snt"                  // obligatoire
 //   },
 window.CATALOGUE = (window.CATALOGUE || []).concat([
+  {
+    dossier: "snt/fiche-memo-internet",
+    titre: "Fiche mémo : Internet",
+    resume: "L'essentiel du thème pour réviser : vocabulaire, TCP/IP, routage, DNS, temps de téléchargement, pair à pair. Version PDF à imprimer et exercices corrigés.",
+    theme: "internet",
+    chapitre: "Révision · Thème 1",
+    mots: ["révision", "fiche", "routage", "DNS", "TCP", "IP", "pair à pair", "débit", "paquets"],
+    statut: "en-ligne",
+    niveau: "snt"
+  }
 ]);

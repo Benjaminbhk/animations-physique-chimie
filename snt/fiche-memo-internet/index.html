@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche mémo · Internet</title>
+<meta name="description" content="Fiche de révision SNT Seconde, thème 1 Internet : vocabulaire, TCP/IP, routage, DNS, temps de téléchargement, client-serveur et pair à pair, avec des exercices d'entraînement corrigés.">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#1f7fbf; --accent-soft:#e4f1fb; --accent-ink:#ffffff;
+  --key:#b8590c; --key-soft:#fdf1e4; --tip:#2f8f6b; --tip-soft:#e3f4ec;
+  --node:#ffffff; --edge:#8a94a8; --hot:#d9452b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#6cb8ee; --accent-soft:#16283a; --accent-ink:#0b1520;
+    --key:#f0a04b; --key-soft:#33240f; --tip:#4cc597; --tip-soft:#12301f;
+    --node:#1f2533; --edge:#6b7488; --hot:#ff7b5c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#6cb8ee; --accent-soft:#16283a; --accent-ink:#0b1520;
+  --key:#f0a04b; --key-soft:#33240f; --tip:#4cc597; --tip-soft:#12301f;
+  --node:#1f2533; --edge:#6b7488; --hot:#ff7b5c;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 8px}
+.crumb{display:inline-block;margin-bottom:10px;text-decoration:none;font-weight:600;font-size:.95rem}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:.4rem 0 1rem;max-width:72ch}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.btn{font:inherit;font-size:.92rem;font-weight:600;min-height:40px;padding:.4rem .9rem;border-radius:999px;cursor:pointer;
+  border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.ghost{background:var(--surface);color:var(--accent)}
+button{font:inherit;font-weight:600;padding:.55rem .9rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.scene h2{margin:0 0 .5rem;font-size:1.2rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.num{display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:.85rem;font-weight:800;flex:none}
+.scene p{margin:.35rem 0}
+.scene .sub{color:var(--muted);margin:.25rem 0 .8rem}
+.scene ul{margin:.3rem 0;padding-left:1.2rem}
+.scene li{margin:.15rem 0}
+.voir{font-size:.85rem;color:var(--muted);border-top:1px dashed var(--border);margin-top:.6rem;padding-top:.4rem}
+.voir b{color:var(--text)}
+.key{background:var(--key-soft);border-left:4px solid var(--key);border-radius:8px;padding:.45rem .7rem;margin:.5rem 0}
+.tip{background:var(--tip-soft);border-left:4px solid var(--tip);border-radius:8px;padding:.45rem .7rem;margin:.5rem 0}
+.key strong:first-child,.tip strong:first-child{color:var(--key)}
+.tip strong:first-child{color:var(--tip)}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:.3rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.voc td:first-child{font-weight:700;white-space:nowrap}
+.formule{font-size:1.08rem;font-weight:700;text-align:center;background:var(--accent-soft);border-radius:8px;padding:.45rem;margin:.5rem 0}
+.calc{font-variant-numeric:tabular-nums;line-height:1.7}
+svg{display:block;width:100%;height:auto;max-width:560px;margin:.4rem auto}
+svg text{font-family:inherit;fill:var(--text)}
+svg .n{fill:var(--node);stroke:var(--accent);stroke-width:2.5}
+svg .e{stroke:var(--edge);stroke-width:2.5}
+svg .hot{stroke:var(--hot);stroke-width:5}
+svg .w{font-size:15px;font-weight:700;fill:var(--muted)}
+svg .lbl{font-size:18px;font-weight:800}
+svg .box{fill:var(--node);stroke:var(--accent);stroke-width:2}
+svg .arr{stroke:var(--text);stroke-width:2;fill:none}
+svg .arrhead{fill:var(--text)}
+svg .small{font-size:13px}
+svg .tag{fill:var(--accent);font-size:14px;font-weight:800}
+.check{columns:2;column-gap:24px;list-style:none;padding-left:0 !important}
+.check li{break-inside:avoid;padding-left:1.5em;text-indent:-1.5em}
+.check li::before{content:"☐ ";font-weight:700;color:var(--accent)}
+.only-print{display:none}
+.note{font-size:.9em;color:var(--muted)}
+@media (max-width:760px){ .grid2{grid-template-columns:1fr} .check{columns:1} .voc td:first-child{white-space:normal} }
+footer{max-width:1040px;margin:30px auto 0;padding:14px 16px 30px;border-top:1px solid var(--border);color:var(--muted);
+  font-size:.9rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+footer strong{color:var(--text)}
+
+/* ---------- impression : la fiche tient sur 2 pages A4, sans les exercices ---------- */
+@page{size:A4;margin:10mm 11mm 11mm}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--text:#111;--muted:#444;--border:#bbb;--accent:#1565a6;--accent-soft:#e8f2fb;--accent-ink:#fff;
+    --key:#a24c06;--key-soft:#fdf1e4;--tip:#22704f;--tip-soft:#e6f4ed;--node:#fff;--edge:#777;--hot:#d9452b}
+  body{font-size:8.8pt;line-height:1.26;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  .crumb,.actions,.exercices,footer,.no-print{display:none !important}
+  .only-print{display:block}
+  header.top h1{font-size:16pt}
+  .lead{margin:.1rem 0 .35rem;font-size:9pt}
+  .grid2{gap:8px}
+  .scene{padding:6px 9px;margin:0 0 7px;border-radius:8px}
+  .scene h2{break-after:avoid}
+  .grid2>*,.key,.tip,table,svg,.check li,.calc,.formule,.voir{break-inside:avoid}
+  .scene h2{font-size:11.5pt;margin:0 0 .2rem}
+  .scene p{margin:.15rem 0}
+  .scene ul{margin:.1rem 0}
+  .key,.tip{padding:.2rem .5rem;margin:.25rem 0}
+  .formule{padding:.2rem;margin:.25rem 0;font-size:10.5pt}
+  table{font-size:8.8pt} th,td{padding:.12rem .35rem}
+  .voir{font-size:8pt;margin-top:.25rem;padding-top:.2rem}
+  svg{max-width:270px;margin:.05rem auto}
+  svg.dns{max-width:100%}
+  .pb{break-before:page}
+  .printfoot{font-size:8pt;color:#555;text-align:center;margin-top:4px}
+}
+/* les exercices n'affichent pas la consigne sur les chiffres significatifs (inutile en SNT) */
+.exercices .exo-hint{display:none !important}
+.exo-graph svg{max-width:520px}
+</style>
+<link rel="stylesheet" href="../../commun/exercices.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="crumb" href="../">← Simulations de SNT</a>
+  <header class="top">
+    <h1>Fiche mémo · Thème 1 : Internet</h1>
+  </header>
+  <p class="lead">L'essentiel du thème en deux pages : ce qu'il faut savoir et savoir faire. Sous chaque bloc, « Où revoir » indique le document du cours à relire. <span class="no-print">En bas de la page, des exercices corrigés pour t'entraîner.</span></p>
+  <div class="actions">
+    <a class="btn" href="fiche-memo-internet.pdf" download>Télécharger la fiche en PDF</a>
+    <button class="btn ghost" type="button" onclick="window.print()">Imprimer</button>
+    <a class="btn ghost" href="#entrainement">Aller aux exercices</a>
+  </div>
+
+  <!-- ============ 1. INTERNET ============ -->
+  <div class="grid2">
+  <section class="scene" aria-labelledby="t1">
+    <h2 id="t1"><span class="num">1</span> Internet, un réseau de réseaux</h2>
+    <p><strong>Internet</strong> est un <strong>réseau de réseaux</strong> interconnectés : des millions de réseaux (lycée, maison, opérateurs…) reliés entre eux par des <strong>routeurs</strong>. Son ancêtre est <strong>ARPAnet</strong> (début des années 1970).</p>
+    <p>Les données ne voyagent pas d'un bloc : elles sont découpées en <strong>paquets</strong>. Chaque paquet a un <strong>en-tête</strong> (adresses de l'expéditeur et du destinataire…) et des <strong>données</strong>.</p>
+    <p>Chaque machine connectée a une <strong>adresse IP</strong> (ex. : 74.125.133.94). On manque d'adresses IPv4 : la norme <strong>IPv6</strong>, beaucoup plus grande, les remplace peu à peu.</p>
+    <div class="tip"><strong>L'analogie du courrier.</strong> Paquet = enveloppe · données = lettre · adresses IP = adresses écrites sur l'enveloppe · routeurs = centres de tri · DNS = annuaire.</div>
+    <div class="key"><strong>Attention :</strong> Internet ≠ le Web. Le Web (pages, liens, HTTP) n'est qu'un des services qui utilisent Internet, comme le mail ou la visio.</div>
+    <p class="voir">Où revoir : <b>Activité 1 : Qu'est-ce qu'Internet ?</b> (document 1, vidéo des pigeons voyageurs) · <b>Exercices Activités 2 et 3</b>, ex. 1.4.</p>
+  </section>
+
+  <!-- ============ 2. PROTOCOLES ============ -->
+  <section class="scene" aria-labelledby="t2">
+    <h2 id="t2"><span class="num">2</span> Les protocoles à connaître</h2>
+    <p>Un <strong>protocole</strong> est un ensemble de règles que les machines suivent, dans un ordre précis, pour communiquer.</p>
+    <table class="voc">
+      <tr><th>Mot</th><th>Son rôle</th></tr>
+      <tr><td>IP</td><td>Donne une adresse à chaque machine et <strong>achemine chaque paquet</strong> jusqu'à la bonne machine. Ne vérifie pas que tout arrive.</td></tr>
+      <tr><td>TCP</td><td><strong>Découpe</strong> les données en paquets, <strong>vérifie</strong> qu'ils arrivent tous, <strong>renvoie</strong> ceux qui sont perdus, remet tout dans l'ordre.</td></tr>
+      <tr><td>DNS</td><td>« L'annuaire » : traduit un <strong>nom de domaine</strong> (www.exemple.fr) en <strong>adresse IP</strong>.</td></tr>
+      <tr><td>HTTP(S)</td><td>Le protocole du <strong>Web</strong> : échange de pages entre le navigateur et le serveur web (le S = sécurisé, chiffré).</td></tr>
+      <tr><td>Routeur</td><td>Relie plusieurs réseaux et <strong>oriente chaque paquet</strong> vers la prochaine étape.</td></tr>
+    </table>
+    <div class="tip"><strong>TCP coûte un peu plus de paquets</strong> (20 octets d'en-tête en plus par paquet), mais on l'utilise quand même car il <strong>garantit</strong> que toutes les données arrivent.</div>
+    <p class="voir">Où revoir : <b>Activité 1</b>, questions 3 et 4 · <b>Exercices Activités 2 et 3</b>, ex. 1.2 et ex. 3.</p>
+  </section>
+  </div>
+
+  <!-- ============ 3. ROUTAGE ============ -->
+  <section class="scene" aria-labelledby="t3">
+    <h2 id="t3"><span class="num">3</span> Le routage : trouver le chemin le plus rapide</h2>
+    <div class="grid2">
+      <div>
+        <p>Entre deux machines, il existe <strong>plusieurs chemins</strong>. Chaque paquet peut prendre un chemin différent. Si une liaison est en panne ou saturée, les routeurs passent par un autre chemin : c'est ce qui rend Internet <strong>robuste</strong>.</p>
+        <p><strong>Méthode :</strong> on écrit les chemins possibles, on <strong>additionne les temps</strong> de chaque liaison, on garde le plus petit total.</p>
+        <p class="calc">Exemple de A vers E :<br>
+          A → C → E : 2 + 10 = 12 ms<br>
+          A → B → D → E : 4 + 5 + 3 = 12 ms<br>
+          <strong>A → C → B → D → E : 2 + 1 + 5 + 3 = 11 ms</strong> ✔</p>
+        <div class="key"><strong>Piège :</strong> le chemin avec le moins de routeurs n'est pas forcément le plus rapide !</div>
+      </div>
+      <div>
+        <svg viewBox="0 0 590 225" role="img" aria-label="Réseau de 5 routeurs A, B, C, D, E avec les temps de liaison en millisecondes ; le chemin le plus rapide A C B D E est surligné">
+          <line class="e hot" x1="60" y1="112" x2="220" y2="185"/><line class="e hot" x1="220" y1="185" x2="220" y2="40"/>
+          <line class="e hot" x1="220" y1="40" x2="380" y2="112"/><line class="e hot" x1="380" y1="112" x2="530" y2="112"/>
+          <line class="e" x1="60" y1="112" x2="220" y2="40"/><line class="e" x1="220" y1="185" x2="380" y2="112"/>
+          <path class="e" d="M220 185 Q 400 225 530 112" fill="none"/>
+          <text class="w" x="128" y="66">4</text><text class="w" x="124" y="170">2</text><text class="w" x="228" y="118">1</text>
+          <text class="w" x="306" y="66">5</text><text class="w" x="296" y="140">8</text><text class="w" x="450" y="104">3</text><text class="w" x="430" y="205">10</text>
+          <g class="lbl" text-anchor="middle">
+            <circle class="n" cx="60" cy="112" r="20"/><text x="60" y="118">A</text>
+            <circle class="n" cx="220" cy="40" r="20"/><text x="220" y="46">B</text>
+            <circle class="n" cx="220" cy="185" r="20"/><text x="220" y="191">C</text>
+            <circle class="n" cx="380" cy="112" r="20"/><text x="380" y="118">D</text>
+            <circle class="n" cx="530" cy="112" r="20"/><text x="530" y="118">E</text>
+          </g>
+        </svg>
+        <p><strong>Table de routage</strong> d'un routeur : pour chaque destination, la <strong>prochaine étape</strong> (le voisin direct à qui envoyer le paquet), pas le chemin entier.</p>
+        <table>
+          <tr><th>Table du routeur C · destination</th><td>A</td><td>B</td><td>D</td><td>E</td></tr>
+          <tr><th>Prochaine étape</th><td>A</td><td>B</td><td><strong>B</strong></td><td><strong>B</strong></td></tr>
+        </table>
+        <p class="note">Vers E, C n'utilise pas la liaison directe (10 ms) : C → B → D → E ne prend que 1 + 5 + 3 = 9 ms.</p>
+      </div>
+    </div>
+    <p class="voir">Où revoir : <b>Activité 2 : Le routage de paquets</b>, question 5 (chemin Caen → Tarbes, saturation Paris-Bourges, table de routage du routeur de Paris) · <b>Exercices Activités 2 et 3</b>, ex. 1.3 et ex. 7 (programme Python du chemin le plus court).</p>
+  </section>
+
+  <!-- ============ 4. DNS ============ -->
+  <section class="scene" aria-labelledby="t4">
+    <h2 id="t4"><span class="num">4</span> Le DNS : du nom de domaine à la page web</h2>
+    <div class="grid2">
+      <div>
+        <p>Dans <strong>www.google.fr</strong> : « google » est le <strong>nom de domaine</strong>, « .fr » est le <strong>domaine de premier niveau</strong> (TLD : .fr, .com, .edu…).</p>
+        <p>Les machines ne connaissent que les adresses IP. Pour afficher une page, il y a donc <strong>4 étapes</strong> :</p>
+        <ol style="margin:.2rem 0;padding-left:1.3rem">
+          <li>le navigateur demande au <strong>serveur DNS</strong> l'adresse IP du site ;</li>
+          <li>le DNS <strong>répond</strong> avec l'adresse IP ;</li>
+          <li>le navigateur envoie une <strong>requête HTTP</strong> au serveur web, à cette adresse IP ;</li>
+          <li>le serveur web <strong>renvoie la page</strong>.</li>
+        </ol>
+      </div>
+      <div>
+        <svg class="dns" viewBox="0 0 560 230" role="img" aria-label="Schéma : 1 le navigateur interroge le serveur DNS, 2 le DNS répond l'adresse IP, 3 le navigateur envoie une requête HTTP au serveur web, 4 le serveur web renvoie la page">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrhead" d="M0 0 L10 5 L0 10z"/></marker></defs>
+          <rect class="box" x="200" y="80" width="160" height="70" rx="10"/><text x="280" y="112" text-anchor="middle" font-weight="800" font-size="16">Ordinateur</text><text class="small" x="280" y="132" text-anchor="middle">(navigateur)</text>
+          <rect class="box" x="10" y="80" width="130" height="70" rx="10"/><text x="75" y="112" text-anchor="middle" font-weight="800" font-size="16">Serveur</text><text x="75" y="132" text-anchor="middle" font-weight="800" font-size="16">DNS</text>
+          <rect class="box" x="420" y="80" width="130" height="70" rx="10"/><text x="485" y="112" text-anchor="middle" font-weight="800" font-size="16">Serveur</text><text x="485" y="132" text-anchor="middle" font-weight="800" font-size="16">web</text>
+          <path class="arr" d="M200 95 L142 95" marker-end="url(#ah)"/><text class="tag" x="171" y="88" text-anchor="middle">1</text>
+          <path class="arr" d="M142 135 L200 135" marker-end="url(#ah)"/><text class="tag" x="171" y="157" text-anchor="middle">2</text>
+          <path class="arr" d="M360 95 L418 95" marker-end="url(#ah)"/><text class="tag" x="389" y="88" text-anchor="middle">3</text>
+          <path class="arr" d="M418 135 L362 135" marker-end="url(#ah)"/><text class="tag" x="389" y="157" text-anchor="middle">4</text>
+          <text class="small" x="75" y="40" text-anchor="middle">1. « Quelle est l'IP</text><text class="small" x="75" y="56" text-anchor="middle">de www.google.fr ? »</text>
+          <text class="small" x="75" y="186" text-anchor="middle">2. « 216.58.204.67 »</text>
+          <text class="small" x="485" y="40" text-anchor="middle">3. requête HTTP</text><text class="small" x="485" y="56" text-anchor="middle">« GET la page »</text>
+          <text class="small" x="485" y="186" text-anchor="middle">4. la page web</text>
+        </svg>
+      </div>
+    </div>
+    <div class="tip"><strong>Pour aller plus loin (vu en exercice) :</strong> la question passe par le <strong>résolveur</strong> du fournisseur d'accès, qui interroge un serveur <strong>racine</strong>, puis le serveur du TLD (.fr), puis celui du domaine (google.fr), qui donne enfin l'adresse IP.</div>
+    <p class="voir">Où revoir : <b>Activité 1</b>, question 3 · <b>Exercices Activité 1</b>, ex. 1 (nom de domaine, TLD, étapes de la résolution) et ex. 2 (trouver l'IP de www.google.fr, .com, .de…).</p>
+  </section>
+
+  <!-- ============ 5. TEMPS DE TÉLÉCHARGEMENT ============ -->
+  <section class="scene" aria-labelledby="t5">
+    <h2 id="t5"><span class="num">5</span> Calculer un nombre de paquets et un temps de téléchargement</h2>
+    <div class="grid2">
+      <div>
+        <p><strong>Unités :</strong> 1 octet (o) = <strong>8 bits</strong> · 1 ko = 10<sup>3</sup> o · 1 Mo = 10<sup>6</sup> o · 1 Go = 10<sup>9</sup> o.<br>
+          Le <strong>débit</strong> se donne en bits par seconde : 1 Mbit/s = 10<sup>6</sup> bit/s.</p>
+        <p><strong>Nombre de paquets TCP</strong> : un paquet fait 1 500 octets dont 20 octets d'en-tête TCP, donc <strong>1 480 octets de données</strong>.</p>
+        <div class="formule">nombre de paquets = taille (o) ÷ 1 480, arrondi à l'unité <u>supérieure</u></div>
+        <p class="calc">Ex. : 200 ko = 200 000 o ; 200 000 ÷ 1 480 ≈ 135,1 → <strong>136 paquets</strong> (le dernier paquet n'est pas plein, mais il faut l'envoyer !).</p>
+      </div>
+      <div>
+        <div class="formule">temps (s) = taille (bits) ÷ débit (bit/s)</div>
+        <p class="calc">Ex. : film de 4 Go avec un débit de 12 Mbit/s.<br>
+          ① en bits : 4 Go = 4 × 10<sup>9</sup> × 8 = 32 × 10<sup>9</sup> bits<br>
+          ② t = 32 × 10<sup>9</sup> ÷ (12 × 10<sup>6</sup>) ≈ 2 667 s<br>
+          ③ 2 667 ÷ 60 = 44 reste 27 → <strong>44 min 27 s</strong></p>
+        <div class="key"><strong>Erreur n°1 :</strong> oublier le <strong>× 8</strong> (octets → bits). Les tailles de fichiers sont en octets, les débits en <strong>bits</strong>/s.</div>
+      </div>
+    </div>
+    <p class="voir">Où revoir : <b>Exercices Activités 2 et 3</b>, ex. 1.1 (200 ko), ex. 2.2 (film de 4 Go à 12 et 42 Mbit/s), ex. 3 (paquets IP et TCP).</p>
+  </section>
+
+  <!-- ============ 6. CLIENT-SERVEUR / P2P ============ -->
+  <section class="scene" aria-labelledby="t6">
+    <h2 id="t6"><span class="num">6</span> Client-serveur ou pair à pair (P2P)</h2>
+    <div class="grid2">
+      <div>
+        <p><strong>Client-serveur</strong> : les rôles sont fixes. Le <strong>client</strong> (ton ordinateur, ton téléphone) demande une ressource, le <strong>serveur</strong> la fournit. Tout passe par le serveur central.</p>
+        <p><strong>Pair à pair</strong> (peer to peer, P2P) : chaque ordinateur (un <strong>pair</strong> ou nœud) est <strong>à la fois client et serveur</strong>. On télécharge des morceaux du fichier chez plusieurs pairs <strong>en même temps</strong> : les débits s'additionnent.</p>
+        <p class="calc">Ex. : film de 4 Go depuis 23 pairs à 12 Mbit/s chacun.<br>
+          Débit total = 23 × 12 = 276 Mbit/s<br>
+          t = 32 × 10<sup>9</sup> ÷ (276 × 10<sup>6</sup>) ≈ <strong>116 s ≈ 1 min 56 s</strong> (au lieu de 44 min 27 s avec un seul serveur).</p>
+      </div>
+      <div>
+        <table>
+          <tr><th>Avantages du P2P</th><th>Limites du P2P</th></tr>
+          <tr><td><ul><li>téléchargement plus rapide (plusieurs sources)</li><li>pas besoin d'un gros serveur central</li><li>le fichier reste disponible si un pair se déconnecte</li><li>partage de logiciels libres, mises à jour…</li></ul></td>
+              <td><ul><li>fichiers piratés : non-respect du <strong>droit d'auteur</strong> (c'est un délit)</li><li>risque de virus ou de faux fichiers</li><li>utilise la connexion et la mémoire de ton ordinateur</li><li>fichier disponible seulement si des pairs le partagent</li></ul></td></tr>
+        </table>
+        <p><strong>Utilisations :</strong> partage de fichiers (BitTorrent), certaines visios et plateformes de streaming, et la <strong>blockchain</strong> des cryptomonnaies (un registre partagé et vérifiable par tous les pairs, sans banque centrale).</p>
+        <p><strong>Droit d'auteur :</strong> une œuvre appartient à son auteur ; la partager sans autorisation est interdit. Une <strong>licence</strong> (ex. : Creative Commons) dit ce qu'on a le droit d'en faire.</p>
+      </div>
+    </div>
+    <p class="voir">Où revoir : <b>Activité 3 : Le pair à pair</b> (blockchain, piratage, droit d'auteur, licences) · <b>Exercices Activités 2 et 3</b>, ex. 4 (film depuis 23 pairs) et ex. 6 (pour et contre le P2P).</p>
+  </section>
+
+  <!-- ============ JE SAIS ============ -->
+  <section class="scene" aria-labelledby="t7">
+    <h2 id="t7">✔ Avant le contrôle, je sais…</h2>
+    <ul class="check">
+      <li>expliquer pourquoi Internet est un « réseau de réseaux » ;</li>
+      <li>donner le rôle d'un routeur, d'IP, de TCP, du DNS et de HTTP ;</li>
+      <li>trouver le chemin le plus rapide sur un schéma de routeurs ;</li>
+      <li>trouver un nouveau chemin si une liaison est coupée ou saturée ;</li>
+      <li>compléter la table de routage d'un routeur (prochaine étape) ;</li>
+      <li>remettre dans l'ordre les 4 étapes DNS → page web ;</li>
+      <li>calculer un nombre de paquets TCP (arrondi au-dessus) ;</li>
+      <li>convertir Go → octets → bits, puis calculer un temps en s et en min s ;</li>
+      <li>calculer un temps de téléchargement en pair à pair ;</li>
+      <li>donner un avantage et une limite du pair à pair, et dire si une situation est client-serveur ou P2P.</li>
+    </ul>
+    <p class="voir">Pour t'entraîner encore : refais le <b>Quiz Thème 1</b> et les exercices en bas de cette page (valeurs tirées au hasard, correction détaillée).</p>
+    <p class="only-print printfoot">Exercices interactifs corrigés : benjaminbhk.github.io/site-eleves-benjamin-barre/snt/fiche-memo-internet/</p>
+  </section>
+
+  <!-- ============ EXERCICES ============ -->
+  <section class="scene exercices" id="entrainement" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> À toi de t'entraîner</h2>
+    <p class="sub">Des petits exercices avec des valeurs tirées au hasard. Clique sur « Nouvel exercice » autant de fois que tu veux. Fais les calculs sur ta feuille (calculatrice autorisée).</p>
+    <div id="exo-internet"></div>
+  </section>
+</div>
+<footer>
+  <span>Réalisé par <strong>Benjamin Barre</strong></span>
+  <span>SNT · Seconde · Thème 1 Internet</span>
+</footer>
+
+<script src="../../commun/exercices.js"></script>
+<script>
+(() => {
+'use strict';
+const { pick, irnd, shuffle, etape, texte, fr } = Exo;
+const nb = (x, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const minsec = t => { const s = Math.round(t); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
+const p10 = e => `10<sup>${e}</sup>`;
+
+/* ---------- 1. Vocabulaire (QCM) ---------- */
+const BANQUE = [
+  ['Internet, c\'est…', 'un réseau de réseaux interconnectés', ['le Web', 'un très gros serveur', 'un logiciel de navigation']],
+  ['Le rôle d\'un routeur est de…', 'relier des réseaux et orienter les paquets vers leur destination', ['traduire un nom de domaine en adresse IP', 'afficher les pages web', 'stocker les fichiers des utilisateurs']],
+  ['Le protocole IP sert à…', 'acheminer chaque paquet jusqu\'à la bonne machine grâce aux adresses', ['vérifier que tous les paquets sont arrivés', 'afficher une page web', 'chiffrer les mots de passe']],
+  ['Le protocole TCP sert à…', 'découper les données en paquets, vérifier leur arrivée et renvoyer ceux qui sont perdus', ['donner un nom aux sites web', 'choisir le chemin le plus court', 'relier deux réseaux']],
+  ['Le DNS sert à…', 'traduire un nom de domaine en adresse IP', ['découper les données en paquets', 'accélérer le téléchargement', 'protéger contre les virus']],
+  ['HTTP est le protocole…', 'qui échange les pages web entre le navigateur et le serveur web', ['qui donne les adresses IP', 'qui relie les réseaux', 'des mails']],
+  ['Dans une table de routage, on lit pour chaque destination…', 'la prochaine étape (le voisin à qui envoyer le paquet)', ['le chemin complet jusqu\'à la destination', 'le nom de domaine du site', 'la taille du paquet']],
+  ['Dans un réseau pair à pair, chaque ordinateur…', 'peut être à la fois client et serveur', ['est toujours client', 'passe par un serveur central', 'n\'a pas d\'adresse IP']],
+  ['Pourquoi le téléchargement en pair à pair est-il souvent plus rapide ?', 'plusieurs pairs envoient des morceaux en même temps : les débits s\'additionnent', ['les fichiers sont plus petits', 'il n\'y a pas besoin de paquets', 'il n\'utilise pas Internet']],
+  ['Dans www.exemple.fr, « .fr » est…', 'le domaine de premier niveau (TLD)', ['l\'adresse IP du site', 'le nom du serveur DNS', 'le protocole utilisé']],
+  ['Un octet, c\'est…', '8 bits', ['10 bits', '1 000 bits', '1 bit']],
+  ['Si une liaison entre deux routeurs tombe en panne…', 'les paquets passent par un autre chemin', ['Internet s\'arrête', 'les paquets attendent la réparation', 'le DNS change l\'adresse IP']]
+];
+
+/* ---------- 3. Routage : topologie fixe, temps tirés au hasard ---------- */
+const POS = { A: [60, 112], B: [220, 40], C: [220, 185], D: [380, 112], E: [530, 112] };
+const LIENS = [['A', 'B'], ['A', 'C'], ['B', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['C', 'E']];
+function chemins(w, de, vers) {
+  const res = [];
+  (function dfs(n, vu, t) {
+    if (n === vers) { res.push({ p: vu.slice(), t }); return; }
+    LIENS.forEach((l, i) => {
+      const m = l[0] === n ? l[1] : l[1] === n ? l[0] : null;
+      if (m && !vu.includes(m)) { vu.push(m); dfs(m, vu, t + w[i]); vu.pop(); }
+    });
+  })(de, [de], 0);
+  return res.sort((a, b) => a.t - b.t);
+}
+function svgReseau(w) {
+  const L = LIENS.map(([a, b], i) => {
+    const [x1, y1] = POS[a], [x2, y2] = POS[b];
+    const courbe = a === 'C' && b === 'E';
+    const d = courbe ? `M${x1} ${y1} Q 400 225 ${x2} ${y2}` : `M${x1} ${y1} L${x2} ${y2}`;
+    let mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    if (courbe) { mx = 430; my = 205; } else if (a === 'B' && b === 'C') { mx += 10; } else { my -= 8; mx += (y2 < y1 ? -10 : 6); }
+    return `<path class="e" d="${d}" fill="none"/><text class="w" x="${mx}" y="${my}">${w[i]}</text>`;
+  }).join('');
+  const N = Object.entries(POS).map(([k, [x, y]]) => `<circle class="n" cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y + 6}">${k}</text>`).join('');
+  return `<div class="exo-graph"><svg viewBox="0 0 590 225" role="img" aria-label="Réseau de 5 routeurs avec les temps de liaison">${L}<g class="lbl" text-anchor="middle">${N}</g></svg></div>`;
+}
+
+Exo.monter('exo-internet', [
+  { id: 'voc', label: 'Vocabulaire (QCM)', gen() {
+    const qs = shuffle(BANQUE).slice(0, 4).map(([q, bon, faux]) => {
+      const ch = shuffle([bon, ...faux]);
+      return { label: q, choix: ch, rep: ch.indexOf(bon), bon };
+    });
+    return {
+      enonce: '<p>Choisis la bonne réponse pour chaque question.</p>',
+      questions: qs,
+      correction: qs.map((q, i) => texte(`${i + 1}. ${q.label}`, `→ <strong>${q.bon}</strong>`)).join('')
+    };
+  } },
+  { id: 'paq', label: 'Nombre de paquets', rappel: '<p>Un paquet TCP fait 1 500 octets, dont 20 octets d\'en-tête : il transporte 1 480 octets de données. On arrondit toujours à l\'unité <strong>supérieure</strong>.</p><p>1 ko = 10<sup>3</sup> o · 1 Mo = 10<sup>6</sup> o.</p>', gen() {
+    const enMo = Math.random() < .5;
+    const v = enMo ? pick([1.5, 2, 3, 4.5, 5, 7, 8, 12]) : pick([45, 90, 150, 200, 350, 480, 750]);
+    const o = v * (enMo ? 1e6 : 1e3), n = Math.ceil(o / 1480), q = o / 1480;
+    return {
+      enonce: `<p>On envoie une photo de <strong>${nb(v, v % 1 ? 1 : 0)} ${enMo ? 'Mo' : 'ko'}</strong> avec le protocole TCP. Chaque paquet fait <strong>1 500 octets</strong>, dont un en-tête TCP de <strong>20 octets</strong>.</p>`,
+      questions: [{ label: 'Combien de paquets faut-il envoyer ?', unite: 'paquets', rep: n, entier: true }],
+      correction: texte('Correction', `Données par paquet : 1 500 − 20 = 1 480 octets.<br>
+        Taille : ${nb(v, v % 1 ? 1 : 0)} ${enMo ? 'Mo' : 'ko'} = ${nb(o)} octets.<br>
+        ${nb(o)} ÷ 1 480 ≈ ${nb(q, 2)} → on arrondit au-dessus : <span class="exo-res">${nb(n)} paquets</span>.`)
+    };
+  } },
+  { id: 'tps', label: 'Temps de téléchargement', rappel: '<p>t (s) = taille (bits) ÷ débit (bit/s).</p><p>1 octet = 8 bits · 1 Go = 10<sup>9</sup> octets · 1 Mbit/s = 10<sup>6</sup> bit/s.</p>', gen() {
+    const G = pick([2, 3, 4, 5, 6, 8, 10]), D = pick([8, 10, 12, 16, 20, 25, 40, 50, 100]);
+    const bits = G * 8, t = bits * 1e9 / (D * 1e6);
+    return {
+      enonce: `<p>Tu télécharges un film de <strong>${G} Go</strong> depuis un serveur, avec une connexion de <strong>${D} Mbit/s</strong>.</p>`,
+      questions: [{ label: 'Calcule la durée du téléchargement (en secondes, arrondie à l\'unité).', unite: 's', rep: t, cs: 0 }],
+      correction: etape({ note: `Conversion en bits : ${G} Go = ${G} × ${p10(9)} × 8 = ${bits} × ${p10(9)} bits. Débit : ${D} Mbit/s = ${D} × ${p10(6)} bit/s.`,
+        lit: 't = taille (bits) ÷ débit (bit/s)', an: `t = ${bits} × ${p10(9)} ÷ (${D} × ${p10(6)})`,
+        res: `t ≈ <span class="exo-res">${nb(Math.round(t))} s</span>, soit ${minsec(t)}` })
+    };
+  } },
+  { id: 'p2p', label: 'Serveur ou pair à pair', rappel: '<p>En pair à pair, chaque pair envoie une partie du fichier en même temps : <strong>débit total = nombre de pairs × débit d\'un pair</strong>.</p>', gen() {
+    const G = pick([2, 3, 4, 5, 6, 8]), D = pick([5, 8, 10, 12, 15, 20]), N = pick([5, 8, 10, 12, 16, 20, 23, 25]);
+    const bits = G * 8, t1 = bits * 1e9 / (D * 1e6), tN = t1 / N;
+    const BON3 = 'Les débits des pairs s\'additionnent', ch3 = shuffle([BON3, 'Le film est compressé', 'Il y a moins de paquets']);
+    return {
+      enonce: `<p>Un film de <strong>${G} Go</strong> est disponible sur un serveur, et aussi chez <strong>${N} pairs</strong> d'un réseau pair à pair. Chaque connexion (serveur ou pair) a un débit de <strong>${D} Mbit/s</strong>.</p>`,
+      questions: [
+        { label: '1. Durée du téléchargement depuis le serveur seul :', unite: 's', rep: t1, cs: 0 },
+        { label: `2. Durée du téléchargement depuis les ${N} pairs à la fois :`, unite: 's', rep: tN, cs: 0 },
+        { label: '3. Pourquoi le pair à pair est-il plus rapide ?', choix: ch3, rep: ch3.indexOf(BON3) }
+      ],
+      correction: etape({ q: '1.', note: `${G} Go = ${bits} × ${p10(9)} bits.`, lit: 't = taille ÷ débit', an: `t = ${bits} × ${p10(9)} ÷ (${D} × ${p10(6)})`, res: `<span class="exo-res">${nb(Math.round(t1))} s</span> (${minsec(t1)})` }) +
+        etape({ q: '2.', note: `Débit total : ${N} × ${D} = ${N * D} Mbit/s.`, an: `t = ${bits} × ${p10(9)} ÷ (${N * D} × ${p10(6)})`, res: `<span class="exo-res">${nb(Math.round(tN))} s</span> (${minsec(tN)}), soit ${N} fois plus rapide.` }) +
+        texte('3.', 'Plusieurs pairs envoient chacun une partie du film <strong>en même temps</strong> : les débits s\'additionnent.')
+    };
+  } },
+  { id: 'rout', label: 'Routage', rappel: '<p>Le temps d\'un chemin est la somme des temps de ses liaisons. Dans une table de routage, on indique seulement la <strong>prochaine étape</strong>.</p>', gen() {
+    let w, AE, CE;
+    for (let k = 0; k < 200; k++) {
+      w = LIENS.map(() => irnd(1, 9));
+      AE = chemins(w, 'A', 'E'); CE = chemins(w, 'C', 'E');
+      if (AE[0].t < AE[1].t && CE[0].t < CE[1].t && AE[0].p.length > 3) break;
+    }
+    const best = AE[0], prochain = CE[0].p[1], opts = ['A', 'B', 'D', 'E'];
+    const liste = AE.slice(0, 4).map(c => `${c.p.join(' → ')} : ${c.t} ms`).join('<br>');
+    return {
+      enonce: `<p>Les nombres indiquent le temps de chaque liaison, en millisecondes (ms).</p>${svgReseau(w)}`,
+      questions: [
+        { label: '1. Quel est le temps du chemin le plus rapide de A vers E ?', unite: 'ms', rep: best.t, entier: true },
+        { label: '2. Dans la table de routage du routeur C, quelle est la prochaine étape pour la destination E ?', choix: opts, rep: opts.indexOf(prochain) }
+      ],
+      correction: texte('1.', `Quelques chemins de A vers E :<br>${liste}<br>Le plus rapide : <span class="exo-res">${best.p.join(' → ')} = ${best.t} ms</span>.`) +
+        texte('2.', `Depuis C, le chemin le plus rapide vers E est ${CE[0].p.join(' → ')} (${CE[0].t} ms) : la prochaine étape est <span class="exo-res">${prochain}</span>.`)
+    };
+  } }
+]);
+})();
+</script>
+</body>
+</html>
