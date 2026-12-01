@@ -72,7 +72,7 @@ La SNT a son propre espace, géré par le projet « SNT seconde », qui travaill
 
 | Modélisation SNT | Lien |
 |---|---|
-| _(aucune pour l'instant)_ | |
+| Fiche mémo : Internet (thème 1, révision + PDF) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/snt/fiche-memo-internet/ |
 
 ## Exercices (style commun)
 
