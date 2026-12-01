@@ -1,54 +1,56 @@
-# Site élèves · Benjamin Barre
+# Modélisations · Benjamin Barre
 
 Petites animations web interactives de physique-chimie (Seconde et Quatrième) et de SNT (Seconde), réalisées par **Benjamin Barre**.
 
-Site : https://benjaminbhk.github.io/site-eleves-benjamin-barre/ (choix du niveau ou de la matière), puis `/seconde/`, `/quatrieme/` et `/snt/`.
+Site : https://benjaminbhk.github.io/modelisations/ (choix du niveau ou de la matière), puis `/seconde/`, `/quatrieme/` et `/snt/`.
 
-Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : les anciennes adresses `benjaminbhk.github.io/animations-physique-chimie/…` ne fonctionnent plus, il faut remplacer `animations-physique-chimie` par `site-eleves-benjamin-barre`.
+Le dépôt s'appelle `modelisations` depuis le 30 novembre 2026 (avant : `animations-physique-chimie`, puis brièvement `site-eleves-benjamin-barre`). Les anciennes adresses `benjaminbhk.github.io/animations-physique-chimie/…` ne fonctionnent plus : remplacer le nom de l'ancien dépôt par `modelisations`.
+
+Le site élèves privé (dépôt `site-eleves-benjamin-barre`, sur Cloudflare) lit `catalogue.js` à cette adresse pour lister les modélisations de Seconde.
 
 | Animation | Lien |
 |---|---|
-| Dissolution et dilution | https://benjaminbhk.github.io/site-eleves-benjamin-barre/dissolution-dilution/ |
-| Préparer une solution par dissolution | https://benjaminbhk.github.io/site-eleves-benjamin-barre/preparation-dissolution/ |
-| Visualiser une mole | https://benjaminbhk.github.io/site-eleves-benjamin-barre/mole/ |
-| Le réactif limitant | https://benjaminbhk.github.io/site-eleves-benjamin-barre/reactif-limitant/ |
-| Schémas de Lewis | https://benjaminbhk.github.io/site-eleves-benjamin-barre/schemas-lewis/ |
-| Colonne de densités | https://benjaminbhk.github.io/site-eleves-benjamin-barre/colonne-densites/ |
-| Ajuster une équation de réaction | https://benjaminbhk.github.io/site-eleves-benjamin-barre/ajuster-equations/ |
-| Spectres lumineux | https://benjaminbhk.github.io/site-eleves-benjamin-barre/spectres-lumineux/ |
-| Réfraction et réflexion totale | https://benjaminbhk.github.io/site-eleves-benjamin-barre/refraction/ |
-| Lentille convergente, œil et appareil photo | https://benjaminbhk.github.io/site-eleves-benjamin-barre/lentille-convergente/ |
-| Interaction gravitationnelle | https://benjaminbhk.github.io/site-eleves-benjamin-barre/interaction-gravitationnelle/ |
-| Transformations nucléaires | https://benjaminbhk.github.io/site-eleves-benjamin-barre/transformations-nucleaires/ |
-| Le principe d'inertie | https://benjaminbhk.github.io/site-eleves-benjamin-barre/principe-inertie/ |
-| Circuits électriques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/circuits-electriques/ |
-| Modéliser une action par une force | https://benjaminbhk.github.io/site-eleves-benjamin-barre/forces/ |
-| Le vecteur vitesse | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vecteur-vitesse/ |
-| Chronophotographie et référentiels | https://benjaminbhk.github.io/site-eleves-benjamin-barre/chronophotographie/ |
-| Transformations physiques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/transformations-physiques/ |
-| Signaux sonores | https://benjaminbhk.github.io/site-eleves-benjamin-barre/signaux-sonores/ |
-| Capteurs électriques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/capteurs-electriques/ |
-| L'atome et le tableau périodique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/atome-tableau-periodique/ |
-| Dosage par étalonnage | https://benjaminbhk.github.io/site-eleves-benjamin-barre/dosage-etalonnage/ |
-| Identifier une espèce chimique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/identification-especes/ |
-| Synthèse d'une espèce chimique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/synthese-espece-chimique/ |
-| Les combustions (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/combustions/ |
-| La vitesse de la lumière (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vitesse-lumiere/ |
-| Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/circuits-serie-derivation/ |
-| Mouvements et interactions dans l'espace (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/mecanique-espace/ |
-| La rétrogradation de Mars (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/retrogradation-mars/ |
-| La masse volumique (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/masse-volumique/ |
-| Mélanges et solubilité (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/melanges-solubilite/ |
-| Chaînes énergétiques (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/chaines-energetiques/ |
-| Le son (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/le-son/ |
-| Ombres, phases de la Lune et éclipses (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/ombres-phases-lune/ |
-| L'air qui nous entoure (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/air-molecules/ |
-| Lumière et couleurs (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/lumiere-couleurs/ |
-| Conducteurs, isolants et court-circuit (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/conducteurs-court-circuit/ |
-| Actions mécaniques et forces (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/actions-mecaniques/ |
-| Atomes, molécules et formules (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/molecules-formules/ |
-| Les changements d'état (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/changements-etat/ |
-| Vitesse et nature d'un mouvement (4e) | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vitesse-mouvement/ |
+| Dissolution et dilution | https://benjaminbhk.github.io/modelisations/dissolution-dilution/ |
+| Préparer une solution par dissolution | https://benjaminbhk.github.io/modelisations/preparation-dissolution/ |
+| Visualiser une mole | https://benjaminbhk.github.io/modelisations/mole/ |
+| Le réactif limitant | https://benjaminbhk.github.io/modelisations/reactif-limitant/ |
+| Schémas de Lewis | https://benjaminbhk.github.io/modelisations/schemas-lewis/ |
+| Colonne de densités | https://benjaminbhk.github.io/modelisations/colonne-densites/ |
+| Ajuster une équation de réaction | https://benjaminbhk.github.io/modelisations/ajuster-equations/ |
+| Spectres lumineux | https://benjaminbhk.github.io/modelisations/spectres-lumineux/ |
+| Réfraction et réflexion totale | https://benjaminbhk.github.io/modelisations/refraction/ |
+| Lentille convergente, œil et appareil photo | https://benjaminbhk.github.io/modelisations/lentille-convergente/ |
+| Interaction gravitationnelle | https://benjaminbhk.github.io/modelisations/interaction-gravitationnelle/ |
+| Transformations nucléaires | https://benjaminbhk.github.io/modelisations/transformations-nucleaires/ |
+| Le principe d'inertie | https://benjaminbhk.github.io/modelisations/principe-inertie/ |
+| Circuits électriques | https://benjaminbhk.github.io/modelisations/circuits-electriques/ |
+| Modéliser une action par une force | https://benjaminbhk.github.io/modelisations/forces/ |
+| Le vecteur vitesse | https://benjaminbhk.github.io/modelisations/vecteur-vitesse/ |
+| Chronophotographie et référentiels | https://benjaminbhk.github.io/modelisations/chronophotographie/ |
+| Transformations physiques | https://benjaminbhk.github.io/modelisations/transformations-physiques/ |
+| Signaux sonores | https://benjaminbhk.github.io/modelisations/signaux-sonores/ |
+| Capteurs électriques | https://benjaminbhk.github.io/modelisations/capteurs-electriques/ |
+| L'atome et le tableau périodique | https://benjaminbhk.github.io/modelisations/atome-tableau-periodique/ |
+| Dosage par étalonnage | https://benjaminbhk.github.io/modelisations/dosage-etalonnage/ |
+| Identifier une espèce chimique | https://benjaminbhk.github.io/modelisations/identification-especes/ |
+| Synthèse d'une espèce chimique | https://benjaminbhk.github.io/modelisations/synthese-espece-chimique/ |
+| Les combustions (4e) | https://benjaminbhk.github.io/modelisations/combustions/ |
+| La vitesse de la lumière (4e) | https://benjaminbhk.github.io/modelisations/vitesse-lumiere/ |
+| Série, dérivation et loi d'Ohm (4e) | https://benjaminbhk.github.io/modelisations/circuits-serie-derivation/ |
+| Mouvements et interactions dans l'espace (4e) | https://benjaminbhk.github.io/modelisations/mecanique-espace/ |
+| La rétrogradation de Mars (4e) | https://benjaminbhk.github.io/modelisations/retrogradation-mars/ |
+| La masse volumique (4e) | https://benjaminbhk.github.io/modelisations/masse-volumique/ |
+| Mélanges et solubilité (4e) | https://benjaminbhk.github.io/modelisations/melanges-solubilite/ |
+| Chaînes énergétiques (4e) | https://benjaminbhk.github.io/modelisations/chaines-energetiques/ |
+| Le son (4e) | https://benjaminbhk.github.io/modelisations/le-son/ |
+| Ombres, phases de la Lune et éclipses (4e) | https://benjaminbhk.github.io/modelisations/ombres-phases-lune/ |
+| L'air qui nous entoure (4e) | https://benjaminbhk.github.io/modelisations/air-molecules/ |
+| Lumière et couleurs (4e) | https://benjaminbhk.github.io/modelisations/lumiere-couleurs/ |
+| Conducteurs, isolants et court-circuit (4e) | https://benjaminbhk.github.io/modelisations/conducteurs-court-circuit/ |
+| Actions mécaniques et forces (4e) | https://benjaminbhk.github.io/modelisations/actions-mecaniques/ |
+| Atomes, molécules et formules (4e) | https://benjaminbhk.github.io/modelisations/molecules-formules/ |
+| Les changements d'état (4e) | https://benjaminbhk.github.io/modelisations/changements-etat/ |
+| Vitesse et nature d'un mouvement (4e) | https://benjaminbhk.github.io/modelisations/vitesse-mouvement/ |
 
 ## Organisation
 
@@ -62,9 +64,9 @@ Pour ajouter une simulation : créer `nom-de-la-simulation/index.html` (avec le 
 
 ## SNT (Sciences numériques et technologie, Seconde)
 
-La SNT a son propre espace, géré par le projet « SNT seconde », qui travaille directement dans ce dépôt. Pour ne jamais toucher aux fichiers de physique-chimie :
+La SNT a son propre espace, géré par le projet « SNT seconde », qui travaille directement dans ce dépôt. Ici, on met les **modélisations** de SNT (publiques) ; elles apparaissent aussi automatiquement dans l'espace SNT du site élèves privé, qui lit `snt/catalogue-snt.js`. Pour ne jamais toucher aux fichiers de physique-chimie :
 
-- **Tout le contenu SNT va dans `snt/`** : une modélisation = un dossier `snt/<nom>/` avec `index.html` (autonome, sans dépendance) et `apercu.jpg` (vignette 16:9). Adresse publiée : `https://benjaminbhk.github.io/site-eleves-benjamin-barre/snt/<nom>/`.
+- **Tout le contenu SNT va dans `snt/`** : une modélisation = un dossier `snt/<nom>/` avec `index.html` (autonome, sans dépendance) et `apercu.jpg` (vignette 16:9). Adresse publiée : `https://benjaminbhk.github.io/modelisations/snt/<nom>/`.
 - **Le catalogue SNT est `snt/catalogue-snt.js`** (et non `catalogue.js`) : ajouter une entrée avec `dossier: "snt/<nom>"`, `niveau: "snt"`, `statut: "en-ligne"` et un `theme` parmi `internet`, `web`, `reseaux`, `donnees`, `localisation`, `embarque`, `photo`, `python` (définis dans `niveaux.js`). Le modèle de bloc est en tête du fichier. La carte apparaît alors sur `/snt/` et le compteur sur la page d'accueil.
 - Dans chaque page SNT : lien retour `<a class="crumb" href="../">← Simulations de SNT</a>`, pied de page « Réalisé par **Benjamin Barre** », et la section d'exercices courts corrigés en bas, sur fond coloré distinct (voir ci-dessous ; les styles communs s'appellent avec `../../commun/…` depuis `snt/<nom>/`).
 - Ajouter une ligne pour la modélisation dans le tableau « SNT » ci-dessous.
