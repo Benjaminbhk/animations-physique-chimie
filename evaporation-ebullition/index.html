@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Évaporation et ébullition</title>
+<meta name="description" content="Simulation interactive : les deux façons de vaporiser un liquide. Évaporation (température et humidité de l'air réglables, point de rosée, buée sur une canette froide) et ébullition (palier à 100 °C, bulles de vapeur, influence de l'altitude). Exercices corrigés (physique-chimie, Seconde).">
+<style>
+:root{
+  --bg:#f4f6fb; --surface:#ffffff; --text:#1c2333; --muted:#5a6478; --border:#dde2ec;
+  --accent:#5b3fd0; --accent-soft:#ece8ff; --accent-ink:#ffffff;
+  --canvas:#fbfcff; --glass:rgba(70,90,120,0.62); --grid:rgba(90,100,130,0.16);
+  --water:rgba(64,150,230,0.30); --water-line:#2f86d6; --mol:#1f78c8; --mol-out:#e0682b; --mol-in:#1aa38a;
+  --warm:#d6452f; --warm-soft:#fde9e4; --cool:#1f78c8; --cool-soft:#e2effb;
+  --metal:#b9c2cf; --metal-dark:#8792a3; --mist:rgba(175,185,200,0.55); --table:#c9b79a;
+  --ok:#1e8a4c; --ok-soft:#e3f5ea; --ko:#c0392b; --ko-soft:#fbe7e4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+    --accent:#a593ff; --accent-soft:#272042; --accent-ink:#14111f;
+    --canvas:#141821; --glass:rgba(190,208,235,0.62); --grid:rgba(190,200,230,0.13);
+    --water:rgba(80,160,240,0.28); --water-line:#5fb0ff; --mol:#6cb8ff; --mol-out:#ff9a5e; --mol-in:#45d1b4;
+    --warm:#ff7a5e; --warm-soft:#3a1f1a; --cool:#5fb0ff; --cool-soft:#14263a;
+    --metal:#6d7787; --metal-dark:#4b5463; --mist:rgba(220,225,235,0.42); --table:#5b4f3d;
+    --ok:#4fd08a; --ok-soft:#13291d; --ko:#ff7b6b; --ko-soft:#33191a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10131a; --surface:#181c26; --text:#e6e9f0; --muted:#9aa3b6; --border:#2a3040;
+  --accent:#a593ff; --accent-soft:#272042; --accent-ink:#14111f;
+  --canvas:#141821; --glass:rgba(190,208,235,0.62); --grid:rgba(190,200,230,0.13);
+  --water:rgba(80,160,240,0.28); --water-line:#5fb0ff; --mol:#6cb8ff; --mol-out:#ff9a5e; --mol-in:#45d1b4;
+  --warm:#ff7a5e; --warm-soft:#3a1f1a; --cool:#5fb0ff; --cool-soft:#14263a;
+  --metal:#6d7787; --metal-dark:#4b5463; --mist:rgba(220,225,235,0.42); --table:#5b4f3d;
+  --ok:#4fd08a; --ok-soft:#13291d; --ko:#ff7b6b; --ko-soft:#33191a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 8px}
+header.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+header.top h1{font-size:clamp(1.5rem,4vw,2.1rem);margin:0;letter-spacing:-.01em}
+header.top a{font-size:.95rem;text-decoration:none}
+.lead{color:var(--muted);margin:.4rem 0 1.2rem;max-width:80ch}
+.scene{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin:0 0 22px}
+.scene > h2{margin:0 0 .2rem;font-size:1.25rem}
+.scene > .sub{margin:0 0 12px;color:var(--muted);max-width:85ch}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:var(--canvas);border:1px solid var(--border)}
+#cvE{aspect-ratio:640/400}
+#grE{aspect-ratio:640/260;margin-top:10px}
+#cvB{aspect-ratio:640/400}
+#grB{aspect-ratio:640/240;margin-top:10px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:1rem;margin:0 0 .35rem}
+button{font:inherit;font-weight:600;padding:.5rem .7rem;border-radius:10px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--accent-ink);cursor:pointer;min-height:42px}
+button.ghost{background:transparent;color:var(--accent)}
+button.heat{background:var(--warm);border-color:var(--warm);color:#fff}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btnrow button{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0}
+.row label{font-weight:600;font-size:.92rem;min-width:8.2em}
+input[type=range]{flex:1;min-width:110px;accent-color:var(--accent)}
+output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:6ch;text-align:right}
+select{font:inherit;padding:.4rem .5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);width:100%}
+.check{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.92rem;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.read{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.92rem;
+  font-variant-numeric:tabular-nums}
+.read div{display:flex;justify-content:space-between;gap:10px;padding:.1rem 0}
+.read div span:first-child{color:var(--muted)}
+.read div strong{text-align:right}
+.big{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:.1rem .55rem;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.pill.hot{background:var(--warm-soft);color:var(--warm)}
+.pill.cold{background:var(--cool-soft);color:var(--cool)}
+.explain{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6rem .8rem;border-radius:0 10px 10px 0;
+  margin:12px 0 0;min-height:4.6em}
+.small{font-size:.85rem;color:var(--muted)}
+.compare{width:100%;border-collapse:separate;border-spacing:0;font-size:.95rem;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.compare th,.compare td{padding:.55rem .75rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.compare tr:last-child td{border-bottom:none}
+.compare thead th{background:var(--bg)}
+.compare tbody th{background:var(--bg);font-weight:600;width:20%}
+.compare td + td{border-left:1px solid var(--border)}
+.compare thead th + th{border-left:1px solid var(--border)}
+.tblwrap{overflow-x:auto}
+.memo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.memo div{border:1px solid var(--border);border-radius:10px;padding:.55rem .75rem;background:var(--bg);font-size:.93rem}
+.memo h3{margin:0 0 .3rem;font-size:.98rem}
+table.data{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+table.data th,table.data td{border:1px solid var(--border);padding:.2rem .5rem;text-align:center}
+table.data th{background:var(--bg)}
+.tbl{overflow-x:auto;margin:.4rem 0;max-width:100%}
+sub,sup{line-height:0}
+footer{max-width:1180px;margin:0 auto;padding:10px 16px 28px;color:var(--muted);font-size:.9rem;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--border)}
+footer strong{color:var(--text)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .memo{grid-template-columns:1fr}
+  .scene{padding:12px}
+}
+</style>
+<link rel="stylesheet" href="../commun/exercices.css">
+<script src="../commun/integre.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Évaporation et ébullition</h1>
+    <a href="../seconde/">← Toutes les simulations</a>
+  </header>
+  <p class="lead">La <strong>vaporisation</strong> est le passage de l'état liquide à l'état gazeux. Elle peut se faire de deux façons :
+    l'<strong>évaporation</strong>, lente, à la surface du liquide et à n'importe quelle température,
+    et l'<strong>ébullition</strong>, rapide, dans tout le liquide (bulles), à une température fixe : 100 °C pour l'eau à la pression atmosphérique normale.</p>
+
+  <!-- =================== 1. ÉVAPORATION =================== -->
+  <section class="scene" id="scE" aria-labelledby="tE">
+    <h2 id="tE">1. L'évaporation : une flaque d'eau dans une pièce</h2>
+    <p class="sub">Règle la température et l'humidité de l'air. Les molécules d'eau qui quittent la surface sont en orange, celles de l'air qui retournent dans le liquide en vert.
+      Temps accéléré : 1 seconde à l'écran = 1 heure.</p>
+    <div class="layout">
+      <div>
+        <canvas id="cvE" role="img" aria-label="Cristallisoir d'eau posé sur une table, molécules de vapeur d'eau dans l'air, canette froide à côté"></canvas>
+        <canvas id="grE" role="img" aria-label="Graphique : masse maximale de vapeur d'eau dans 1 mètre cube d'air en fonction de la température, avec le point de l'air de la pièce et le point de rosée"></canvas>
+        <p class="explain" id="msgE" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>L'air de la pièce</h3>
+          <div class="row"><label for="eT">Température θ</label><input id="eT" type="range" min="0" max="40" step="1" value="25"><output id="eT-o" for="eT"></output></div>
+          <div class="row"><label for="eH">Humidité relative</label><input id="eH" type="range" min="0" max="100" step="5" value="50"><output id="eH-o" for="eH"></output></div>
+          <label class="check"><input id="eV" type="checkbox"> Ventilateur (air renouvelé)</label>
+        </div>
+        <div>
+          <h3>La canette sortie du frigo</h3>
+          <div class="row"><label for="eC">Température θ<sub>canette</sub></label><input id="eC" type="range" min="-5" max="35" step="1" value="5"><output id="eC-o" for="eC"></output></div>
+        </div>
+        <div class="btnrow">
+          <button id="eRun" type="button">Pause</button>
+          <button id="eFill" class="ghost" type="button">Remplir le cristallisoir</button>
+        </div>
+        <div class="read" aria-live="polite">
+          <div><span>Vapeur d'eau dans l'air</span><strong id="rV"></strong></div>
+          <div><span>Maximum possible à θ</span><strong id="rS"></strong></div>
+          <div><span>Point de rosée θ<sub>rosée</sub></span><strong id="rD"></strong></div>
+          <div><span>Vitesse d'évaporation</span><strong id="rR"></strong></div>
+          <div><span>Hauteur d'eau</span><strong id="rH"></strong></div>
+          <div><span>Temps écoulé</span><strong id="rT"></strong></div>
+        </div>
+        <p class="small">L'humidité relative compare la vapeur d'eau présente au maximum possible :
+          HR = vapeur présente ÷ maximum possible. À 100 %, l'air est <strong>saturé</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== 2. ÉBULLITION =================== -->
+  <section class="scene" id="scB" aria-labelledby="tB">
+    <h2 id="tB">2. L'ébullition : chauffer de l'eau jusqu'à ce qu'elle bouille</h2>
+    <p class="sub">Chauffe 250 g d'eau et observe le thermomètre, les bulles et la courbe de température. Change le lieu : l'eau ne bout pas à la même température en altitude.</p>
+    <div class="layout">
+      <div>
+        <canvas id="cvB" role="img" aria-label="Bécher d'eau sur une plaque chauffante avec un thermomètre"></canvas>
+        <canvas id="grB" role="img" aria-label="Courbe de la température de l'eau en fonction du temps"></canvas>
+        <p class="explain" id="msgB" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <div>
+          <h3>Où chauffe-t-on ?</h3>
+          <select id="bP" aria-label="Lieu et pression de l'air"></select>
+        </div>
+        <div>
+          <h3>Chauffage</h3>
+          <div class="btnrow">
+            <button id="bOn" class="heat" type="button">Chauffer</button>
+            <button id="bReset" class="ghost" type="button">Recommencer</button>
+          </div>
+          <div class="row" style="margin-top:8px"><label for="bW">Puissance</label><input id="bW" type="range" min="300" max="1500" step="100" value="800"><output id="bW-o" for="bW"></output></div>
+          <div class="row"><label for="bS">Temps accéléré</label>
+            <select id="bS" style="flex:1;width:auto"><option value="10">× 10</option><option value="30" selected>× 30</option><option value="100">× 100</option></select></div>
+        </div>
+        <div class="read" aria-live="polite">
+          <div><span>Température de l'eau</span><strong class="big" id="rbT"></strong></div>
+          <div><span>Température d'ébullition ici</span><strong id="rbE"></strong></div>
+          <div><span>Masse d'eau liquide</span><strong id="rbM"></strong></div>
+          <div><span>Temps écoulé</span><strong id="rbt"></strong></div>
+          <div><span>État</span><strong id="rbS"></strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== 3. COMPARER =================== -->
+  <section class="scene" aria-labelledby="tC">
+    <h2 id="tC">3. Évaporation ou ébullition : ce qu'il faut retenir</h2>
+    <p class="sub">Les deux sont des <strong>vaporisations</strong> (liquide → gaz) et sont <strong>endothermiques</strong> : le liquide doit recevoir de l'énergie.</p>
+    <div class="tblwrap">
+    <table class="compare">
+      <thead><tr><th scope="col"></th><th scope="col">Évaporation</th><th scope="col">Ébullition</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Où ?</th><td>Seulement à la <strong>surface</strong> du liquide.</td><td>Dans <strong>tout le liquide</strong> : des bulles de vapeur se forment au fond et montent.</td></tr>
+        <tr><th scope="row">À quelle température ?</th><td>À <strong>toute température</strong>, même à 0 °C.</td><td>À une <strong>température fixe</strong> : 100 °C pour l'eau sous 1 013 hPa (plus basse en altitude).</td></tr>
+        <tr><th scope="row">Vitesse</th><td><strong>Lente</strong> : des heures ou des jours.</td><td><strong>Rapide</strong> : quelques minutes.</td></tr>
+        <tr><th scope="row">Ce qui l'accélère</th><td>Air chaud, air <strong>sec</strong> (humidité faible), vent, grande surface de liquide.</td><td>Une plus grande puissance de chauffage (la température, elle, ne monte pas au-dessus du palier).</td></tr>
+        <tr><th scope="row">Ce qui l'arrête</th><td>Un air <strong>saturé</strong> en vapeur d'eau (humidité relative 100 %).</td><td>Arrêter de chauffer.</td></tr>
+        <tr><th scope="row">Exemples</th><td>Le linge qui sèche, une flaque qui disparaît, la sueur qui refroidit la peau, les marais salants.</td><td>L'eau des pâtes qui bout, la bouilloire, l'autocuiseur.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="memo">
+      <div><h3>La vapeur d'eau est invisible</h3>Le « nuage » blanc au-dessus d'une casserole n'est pas de la vapeur : ce sont de fines <strong>gouttelettes d'eau liquide</strong>. La vapeur s'est <strong>liquéfiée</strong> au contact de l'air plus froid.</div>
+      <div><h3>Le point de rosée</h3>Si on refroidit de l'air humide, il peut contenir de moins en moins de vapeur. À la <strong>température de rosée</strong>, il est saturé : la vapeur se <strong>liquéfie</strong> (buée sur une canette, rosée sur l'herbe, brouillard).</div>
+      <div><h3>Pour aller plus loin</h3>Paliers de changement d'état, corps pur ou mélange, énergie Q = m × L : voir la simulation <a href="../transformations-physiques/">Transformations physiques</a>.</div>
+    </div>
+  </section>
+
+  <!-- =================== EXERCICES =================== -->
+  <section class="scene exercices" id="sc-exo" aria-labelledby="t-exo">
+    <h2 id="t-exo"><span class="ex-badge">✎ Exercices</span> Évaporation, ébullition et point de rosée</h2>
+    <p class="sub">Choisis un type d'exercice, réponds puis vérifie. « Nouvel exercice » change les valeurs.</p>
+    <div id="exo-vap"></div>
+  </section>
+</div>
+
+<footer><span>Réalisé par <strong>Benjamin Barre</strong>, professeur de physique-chimie.</span><span>L<sub>vap</sub>(eau) = 2,26 × 10<sup>6</sup> J/kg · c(eau) = 4,18 J/(g·°C)</span></footer>
+
+<script src="../commun/exercices.js"></script>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fr = (x, d = 0) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rand = (a, b) => a + Math.random() * (b - a);
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- physique de l'air humide ---------- */
+// pression de vapeur saturante (formule de Magnus), en hPa
+const psat = T => 6.112 * Math.exp(17.62 * T / (243.12 + T));
+// masse maximale de vapeur d'eau dans 1 m³ d'air (g/m³)
+const rhoSat = T => psat(T) * 100 * 18.015 / (8.314 * (T + 273.15));
+// point de rosée (°C) pour une humidité relative HR (0..1)
+function rosee(T, HR) {
+  if (HR <= 0.001) return -Infinity;
+  const g = Math.log(HR) + 17.62 * T / (243.12 + T);
+  return 243.12 * g / (17.62 - g);
+}
+// température d'ébullition de l'eau sous la pression p (hPa), relation d'Antoine
+const tEb = p => 1730.63 / (8.07131 - Math.log10(p * 0.750062)) - 233.426;
+
+/* ---------- canvas net (écran Retina) ---------- */
+function setup(cv, W, H) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return c;
+}
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function arrow(c, x1, y1, x2, y2, col, w = 2) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  c.strokeStyle = c.fillStyle = col; c.lineWidth = w;
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  c.beginPath(); c.moveTo(x2, y2); c.lineTo(x2 - 9 * Math.cos(a - .4), y2 - 9 * Math.sin(a - .4));
+  c.lineTo(x2 - 9 * Math.cos(a + .4), y2 - 9 * Math.sin(a + .4)); c.closePath(); c.fill();
+}
+
+/* =====================================================================
+   1. ÉVAPORATION
+   ===================================================================== */
+const cE = setup($('cvE'), 640, 400), gE = setup($('grE'), 640, 260);
+const E = { T: 25, HR: 0.5, vent: false, Tc: 5, run: true, h: 20, H0: 20, t: 0, dew: 0,
+  air: [], out: [], inn: [], accO: 0, accI: 0 };
+const DISH = { x: 60, w: 280, bottom: 330, depth: 84 }; // 84 px = 24 mm → 3,5 px/mm
+const PXMM = 3.5;
+const CAN = { x: 450, y: 222, w: 64, h: 108 };
+const DROPS = Array.from({ length: 70 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.4, k: Math.random() }));
+const LIQ = Array.from({ length: 150 }, () => ({ x: Math.random(), y: Math.random(), p: Math.random() * 6.28 }));
+
+function surfY() { return DISH.bottom - E.h * PXMM; }
+// vitesse d'évaporation en mm/h (modèle simple : proportionnelle au « déficit de saturation »)
+function rateE() { return 0.013 * (E.vent ? 2.5 : 1) * psat(E.T) * (1 - E.HR); }
+function speed() { return 38 * Math.sqrt((E.T + 273) / 298); }
+function airTarget() { return Math.round(rhoSat(E.T) * E.HR * 4); }
+function newAir(x, y) {
+  const a = Math.random() * 6.28, v = speed() * rand(.6, 1.2);
+  return { x: x ?? rand(14, 626), y: y ?? rand(14, DISH.bottom - DISH.depth - 20), vx: v * Math.cos(a), vy: v * Math.sin(a) };
+}
+
+function stepE(dt) {
+  // hauteur d'eau
+  if (E.run) {
+    E.t += dt;                                  // 1 s = 1 h
+    if (E.h > 0) E.h = Math.max(0, E.h - rateE() * dt);
+  }
+  // buée sur la canette
+  const Td = rosee(E.T, E.HR);
+  if (E.run) {
+    if (E.Tc < Td) E.dew = Math.min(1, E.dew + dt * 0.25 * (Td - E.Tc) / 4);
+    else E.dew = Math.max(0, E.dew - dt * 0.15 * (1 + (E.Tc - Td) / 4) * (1 - E.HR + 0.2));
+  }
+  // molécules de l'air
+  const tgt = airTarget(), top = DISH.bottom - DISH.depth - 6;
+  for (let k = 0; k < 4 && E.air.length < tgt; k++) E.air.push(newAir(E.vent ? 8 : undefined));
+  for (let k = 0; k < 4 && E.air.length > tgt; k++) E.air.splice(Math.floor(Math.random() * E.air.length), 1);
+  const v0 = speed(), wind = E.vent ? 70 : 0;
+  for (const m of E.air) {
+    m.x += (m.vx + wind) * dt; m.y += m.vy * dt;
+    if (Math.random() < dt * 1.5) { const a = Math.random() * 6.28, v = v0 * rand(.6, 1.2); m.vx = v * Math.cos(a); m.vy = v * Math.sin(a); }
+    if (m.y < 10) { m.y = 10; m.vy = Math.abs(m.vy); }
+    const floor = (m.x > DISH.x - 6 && m.x < DISH.x + DISH.w + 6) ? surfY() - 6 : (m.x > CAN.x - 4 && m.x < CAN.x + CAN.w + 4 ? CAN.y - 6 : DISH.bottom - 6);
+    if (m.y > Math.min(floor, DISH.bottom - 6)) { m.y = Math.min(floor, DISH.bottom - 6); m.vy = -Math.abs(m.vy); }
+    if (E.vent) { if (m.x > 632) { m.x = 8; m.y = rand(14, top); } }
+    else { if (m.x < 8) { m.x = 8; m.vx = Math.abs(m.vx); } if (m.x > 632) { m.x = 632; m.vx = -Math.abs(m.vx); } }
+  }
+  if (!E.run) return;
+  // molécules qui quittent la surface (orange) et qui y retournent (vert)
+  const sy = surfY();
+  if (E.h > 0) {
+    E.accO += dt * 0.32 * rhoSat(E.T);
+    E.accI += dt * 0.32 * rhoSat(E.T) * E.HR;
+  }
+  while (E.accO >= 1) { E.accO--; if (!reduce) E.out.push({ x: rand(DISH.x + 12, DISH.x + DISH.w - 12), y: sy - 2, vx: rand(-15, 15), vy: -v0 * rand(.9, 1.4), life: 0 }); }
+  while (E.accI >= 1) { E.accI--; if (!reduce) E.inn.push({ x: rand(DISH.x + 12, DISH.x + DISH.w - 12) - (E.vent ? 50 : 0), y: sy - 70, vx: rand(-10, 10), vy: v0 * rand(.9, 1.3) }); }
+  for (const m of E.out) { m.x += (m.vx + wind * Math.min(1, m.life)) * dt; m.y += m.vy * dt; m.life += dt; }
+  for (let i = E.out.length - 1; i >= 0; i--) {
+    if (E.out[i].life > 1.6 || E.out[i].y < 12) {
+      // la molécule devient une molécule « ordinaire » de l'air (elle sera évacuée si l'air est en trop)
+      const m = E.out.splice(i, 1)[0];
+      if (E.air.length < tgt + 25) E.air.push({ x: m.x, y: m.y, vx: m.vx, vy: m.vy });
+    }
+  }
+  for (const m of E.inn) { m.x += (m.vx + wind) * dt; m.y += m.vy * dt; }
+  E.inn = E.inn.filter(m => m.y < surfY() - 1 && m.x < 632);
+  if (E.out.length > 200) E.out.splice(0, E.out.length - 200);
+}
+
+function drawE() {
+  const c = cE, W = 640, H = 400;
+  c.clearRect(0, 0, W, H);
+  // table
+  c.fillStyle = css('--table'); c.fillRect(0, DISH.bottom, W, 14);
+  c.fillStyle = css('--grid'); c.fillRect(0, DISH.bottom + 14, W, H - DISH.bottom - 14);
+  // vent
+  if (E.vent) {
+    c.strokeStyle = css('--muted'); c.lineWidth = 1.5; c.globalAlpha = .45;
+    const off = (performance.now() / 12) % 60;
+    for (let y = 40; y < 200; y += 40) { c.beginPath(); for (let x = -60 + off; x < W; x += 60) { c.moveTo(x, y); c.lineTo(x + 26, y); } c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  // eau du cristallisoir
+  const sy = surfY(), d = DISH;
+  if (E.h > 0) {
+    c.fillStyle = css('--water'); c.fillRect(d.x, sy, d.w, d.bottom - sy);
+    // molécules du liquide (serrées)
+    c.fillStyle = css('--mol'); c.globalAlpha = .55;
+    const tt = performance.now() / 300;
+    for (const p of LIQ) {
+      const y = sy + 5 + p.y * (d.bottom - sy - 9);
+      if (y > d.bottom - 3) continue;
+      c.beginPath(); c.arc(d.x + 6 + p.x * (d.w - 12) + Math.sin(tt + p.p) * 1.5, y + Math.cos(tt * 1.3 + p.p) * 1.5, 3, 0, 6.28); c.fill();
+    }
+    c.globalAlpha = 1;
+    c.strokeStyle = css('--water-line'); c.lineWidth = 2; c.beginPath(); c.moveTo(d.x, sy); c.lineTo(d.x + d.w, sy); c.stroke();
+  }
+  // trait du niveau initial
+  const y0 = d.bottom - E.H0 * PXMM;
+  c.setLineDash([5, 4]); c.strokeStyle = css('--muted'); c.lineWidth = 1;
+  c.beginPath(); c.moveTo(d.x - 8, y0); c.lineTo(d.x + d.w + 8, y0); c.stroke(); c.setLineDash([]);
+  c.fillStyle = css('--muted'); c.font = '12px system-ui,sans-serif'; c.textAlign = 'left';
+  c.fillText('niveau de départ', d.x + d.w + 12, y0 + 4);
+  // parois du cristallisoir
+  c.strokeStyle = css('--glass'); c.lineWidth = 3; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(d.x, d.bottom - d.depth); c.lineTo(d.x, d.bottom); c.lineTo(d.x + d.w, d.bottom); c.lineTo(d.x + d.w, d.bottom - d.depth); c.stroke();
+  // molécules de vapeur d'eau dans l'air
+  c.fillStyle = css('--mol');
+  for (const m of E.air) { c.beginPath(); c.arc(m.x, m.y, 2.6, 0, 6.28); c.fill(); }
+  c.fillStyle = css('--mol-in');
+  for (const m of E.inn) { c.beginPath(); c.arc(m.x, m.y, 3.4, 0, 6.28); c.fill(); }
+  c.fillStyle = css('--mol-out');
+  for (const m of E.out) { c.beginPath(); c.arc(m.x, m.y, 3.4, 0, 6.28); c.fill(); }
+  // canette
+  const k = CAN, Td = rosee(E.T, E.HR);
+  const g = c.createLinearGradient(k.x, 0, k.x + k.w, 0);
+  g.addColorStop(0, css('--metal-dark')); g.addColorStop(.45, css('--metal')); g.addColorStop(1, css('--metal-dark'));
+  c.fillStyle = g; rrect(c, k.x, k.y, k.w, k.h, 8); c.fill();
+  c.fillStyle = E.Tc < 10 ? css('--cool') : (E.Tc > 25 ? css('--warm') : css('--accent'));
+  c.globalAlpha = .8; c.fillRect(k.x, k.y + 34, k.w, 30); c.globalAlpha = 1;
+  // gouttelettes de buée
+  const nd = Math.round(E.dew * DROPS.length);
+  for (let i = 0; i < nd; i++) {
+    const p = DROPS[i];
+    const x = k.x + 5 + p.x * (k.w - 10), y = k.y + 6 + p.y * (k.h - 10) + (E.dew > .8 ? p.k * 6 * (E.dew - .8) * 5 : 0);
+    c.fillStyle = 'rgba(255,255,255,.75)'; c.strokeStyle = css('--water-line'); c.lineWidth = 1;
+    c.beginPath(); c.arc(x, Math.min(y, k.y + k.h - 3), p.r, 0, 6.28); c.fill(); c.stroke();
+  }
+  c.fillStyle = css('--text'); c.font = '13px system-ui,sans-serif'; c.textAlign = 'center';
+  c.fillText('canette', k.x + k.w / 2, k.y - 26);
+  c.font = 'bold 14px system-ui,sans-serif'; c.fillText(fr(E.Tc) + ' °C', k.x + k.w / 2, k.y - 9);
+  if (E.dew > .05) {
+    c.fillStyle = css('--water-line'); c.font = 'bold 13px system-ui,sans-serif';
+    c.fillText('buée !', k.x + k.w / 2, k.y + k.h + 32);
+  }
+  // étiquettes
+  c.textAlign = 'left'; c.font = 'bold 14px system-ui,sans-serif'; c.fillStyle = css('--text');
+  c.fillText(`Air : θ = ${fr(E.T)} °C · HR = ${fr(E.HR * 100)} %`, 14, 22);
+  c.textAlign = 'right'; c.font = '13px system-ui,sans-serif'; c.fillStyle = css('--muted');
+  c.fillText(isFinite(Td) ? `point de rosée : ${fr(Td, 1)} °C` : 'air sec : pas de point de rosée', 626, 22);
+  c.textAlign = 'left'; c.fillStyle = css('--text'); c.font = '13px system-ui,sans-serif';
+  c.fillText('cristallisoir d\'eau', d.x, d.bottom + 34);
+  // légende des couleurs
+  const ly = 375;
+  [[css('--mol'), 'vapeur d\'eau de l\'air'], [css('--mol-out'), 'quitte le liquide'], [css('--mol-in'), 'retourne dans le liquide']].forEach(([col, t], i) => {
+    const x = 14 + i * 205;
+    c.fillStyle = col; c.beginPath(); c.arc(x + 4, ly - 4, 4, 0, 6.28); c.fill();
+    c.fillStyle = css('--muted'); c.font = '12.5px system-ui,sans-serif'; c.fillText(t, x + 13, ly);
+  });
+}
+
+function drawGE() {
+  const c = gE, W = 640, H = 260, L = 56, R = 18, T = 30, B = 40;
+  const X = t => L + (t + 5) / 45 * (W - L - R), Y = v => H - B - v / 55 * (H - T - B);
+  c.clearRect(0, 0, W, H);
+  c.font = '12px system-ui,sans-serif'; c.fillStyle = css('--muted'); c.strokeStyle = css('--grid'); c.lineWidth = 1;
+  for (let t = -5; t <= 40; t += 5) { c.beginPath(); c.moveTo(X(t), T); c.lineTo(X(t), H - B); c.stroke(); c.textAlign = 'center'; c.fillText(fr(t), X(t), H - B + 16); }
+  for (let v = 0; v <= 50; v += 10) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(fr(v), L - 6, Y(v) + 4); }
+  c.textAlign = 'center'; c.fillText('température de l\'air θ (°C)', (L + W - R) / 2, H - 6);
+  c.save(); c.translate(14, (T + H - B) / 2); c.rotate(-Math.PI / 2); c.fillText('vapeur d\'eau (g/m³)', 0, 0); c.restore();
+  // zone « impossible » au-dessus de la courbe
+  c.beginPath(); c.moveTo(X(-5), Y(rhoSat(-5)));
+  for (let t = -5; t <= 40; t += .5) c.lineTo(X(t), Y(Math.min(55, rhoSat(t))));
+  c.lineTo(X(40), T); c.lineTo(X(-5), T); c.closePath();
+  c.fillStyle = css('--cool-soft'); c.fill();
+  c.beginPath(); for (let t = -5; t <= 40; t += .5) { const y = Y(Math.min(55, rhoSat(t))); t === -5 ? c.moveTo(X(t), y) : c.lineTo(X(t), y); }
+  c.strokeStyle = css('--cool'); c.lineWidth = 2.5; c.stroke();
+  c.fillStyle = css('--cool'); c.textAlign = 'left'; c.font = 'bold 12.5px system-ui,sans-serif';
+  c.fillText('maximum possible (air saturé)', X(-4), Y(rhoSat(10)) - 34);
+  c.font = '12px system-ui,sans-serif';
+  c.fillText('au-dessus : la vapeur se liquéfie (buée, rosée, brouillard)', X(-4), T + 14);
+  c.fillStyle = css('--muted'); c.fillText('en dessous : air non saturé, l\'eau peut s\'évaporer', X(14), H - B - 8);
+  // point de l'air
+  const v = rhoSat(E.T) * E.HR, Td = rosee(E.T, E.HR), A = css('--accent');
+  if (isFinite(Td) && Td > -5 && E.HR < .999) {
+    c.setLineDash([6, 4]); arrow(c, X(E.T) - 6, Y(v), X(Td) + 6, Y(v), A, 1.8); c.setLineDash([]);
+    c.strokeStyle = A; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(Td), Y(v)); c.lineTo(X(Td), H - B); c.stroke(); c.setLineDash([]);
+    c.fillStyle = A; c.beginPath(); c.arc(X(Td), Y(v), 5, 0, 6.28); c.fill();
+    c.font = 'bold 12px system-ui,sans-serif'; c.textAlign = 'center';
+    c.fillText('θ rosée = ' + fr(Td, 1) + ' °C', clamp(X(Td), L + 50, W - R - 50), Y(v) - 12);
+  }
+  // canette
+  const cx = X(clamp(E.Tc, -5, 40)), buee = E.Tc < Td;
+  c.strokeStyle = buee ? css('--water-line') : css('--muted'); c.lineWidth = 1.5; c.setLineDash([2, 3]);
+  c.beginPath(); c.moveTo(cx, T); c.lineTo(cx, H - B); c.stroke(); c.setLineDash([]);
+  c.fillStyle = buee ? css('--water-line') : css('--muted'); c.font = '12px system-ui,sans-serif'; c.textAlign = 'center';
+  c.fillText('canette', cx, T - 6);
+  c.fillStyle = A; c.beginPath(); c.arc(X(E.T), Y(v), 6, 0, 6.28); c.fill();
+  c.textAlign = 'left'; c.font = 'bold 12.5px system-ui,sans-serif';
+  c.fillText('air de la pièce', X(E.T) + 9, Y(v) - 8);
+}
+
+function infoE() {
+  const sat = rhoSat(E.T), v = sat * E.HR, Td = rosee(E.T, E.HR), r = rateE();
+  $('eT-o').textContent = fr(E.T) + ' °C';
+  $('eH-o').textContent = fr(E.HR * 100) + ' %';
+  $('eC-o').textContent = fr(E.Tc) + ' °C';
+  $('rV').textContent = fr(v, 1) + ' g/m³';
+  $('rS').textContent = fr(sat, 1) + ' g/m³';
+  $('rD').textContent = isFinite(Td) ? fr(Td, 1) + ' °C' : '—';
+  $('rR').textContent = r < 0.0005 ? '0 mm/h' : (r < 0.1 ? fr(r, 3) : fr(r, 2)) + ' mm/h';
+  $('rH').textContent = fr(E.h, 1) + ' mm';
+  const hh = E.t, j = Math.floor(hh / 24);
+  $('rT').textContent = (j ? j + ' j ' : '') + Math.floor(hh % 24) + ' h';
+  let m;
+  if (E.h <= 0) m = '<strong>Le cristallisoir est sec</strong> : toute l\'eau s\'est évaporée, sans jamais bouillir. Clique sur « Remplir le cristallisoir » pour recommencer.';
+  else if (E.HR >= .999) m = '<strong>Air saturé (HR = 100 %)</strong> : il revient dans le liquide autant de molécules qu\'il en part. Le niveau ne baisse plus : <strong>pas d\'évaporation</strong>. C\'est pour cela que le linge sèche mal par temps de brouillard.';
+  else {
+    const jours = E.h / r / 24;
+    m = `L'eau est à ${fr(E.T)} °C, loin de 100 °C, et pourtant elle <strong>s'évapore</strong> : quelques molécules de la <strong>surface</strong> ont assez d'énergie pour s'échapper. `;
+    m += `À ce rythme, le cristallisoir sera sec dans environ <strong>${jours >= 2 ? fr(jours, 0) + ' jours' : fr(E.h / r, 0) + ' heures'}</strong>. `;
+    m += E.HR > .7 ? 'L\'air est humide : beaucoup de molécules reviennent, l\'évaporation est lente.' : (E.vent ? 'Le ventilateur évacue l\'air humide au-dessus de l\'eau : l\'évaporation est plus rapide.' : 'Essaie un air plus sec, plus chaud ou le ventilateur pour l\'accélérer.');
+  }
+  if (E.Tc < Td) m += ` <br>La canette (${fr(E.Tc)} °C) est plus froide que le point de rosée (${fr(Td, 1)} °C) : l'air qui la touche est saturé et la vapeur d'eau se <strong>liquéfie</strong> en buée.`;
+  else if (isFinite(Td)) m += ` <br>La canette (${fr(E.Tc)} °C) est plus chaude que le point de rosée (${fr(Td, 1)} °C) : pas de buée.`;
+  $('msgE').innerHTML = m;
+}
+
+$('eT').addEventListener('input', e => { E.T = +e.target.value; infoE(); });
+$('eH').addEventListener('input', e => { E.HR = +e.target.value / 100; infoE(); });
+$('eC').addEventListener('input', e => { E.Tc = +e.target.value; infoE(); });
+$('eV').addEventListener('change', e => { E.vent = e.target.checked; infoE(); });
+$('eRun').addEventListener('click', () => { E.run = !E.run; $('eRun').textContent = E.run ? 'Pause' : 'Reprendre'; });
+$('eFill').addEventListener('click', () => { E.h = E.H0; E.t = 0; E.out = []; E.inn = []; infoE(); });
+
+/* =====================================================================
+   2. ÉBULLITION
+   ===================================================================== */
+const cB = setup($('cvB'), 640, 400), gB = setup($('grB'), 640, 240);
+const LIEUX = [
+  { t: 'Niveau de la mer (1 013 hPa)', p: 1013 },
+  { t: 'Ville à 2 000 m d\'altitude (795 hPa)', p: 795 },
+  { t: 'Sommet du mont Blanc, 4 806 m (555 hPa)', p: 555 },
+  { t: 'Sommet de l\'Everest, 8 849 m (337 hPa)', p: 337 },
+  { t: 'Dans un autocuiseur (2 000 hPa)', p: 2000 }
+];
+$('bP').innerHTML = LIEUX.map((l, i) => `<option value="${i}">${l.t}</option>`).join('');
+const M0 = 250, C = 4.18, LV = 2257, KLOSS = 1.2, TAMB = 20;
+const B = { lieu: 0, P: 800, on: false, T: 20, m: M0, t: 0, hist: [[0, 20]], bub: [], air: [], mist: [], acc: 30, done: false, airLeft: 26 };
+const BK = { x: 230, w: 180, bottom: 330, h: 170 };  // bécher : 0,6 px par gramme d'eau
+const teb = () => tEb(LIEUX[B.lieu].p);
+
+function stepB(dtr) {
+  const Teb = teb(), sub = 6, dt = dtr * B.acc / sub;
+  for (let s = 0; s < sub; s++) {
+    const loss = KLOSS * (B.T - TAMB);
+    const P = B.on && B.m > 0 ? B.P : 0;
+    if (B.m <= 0) { B.T += -loss * dt / 400; }
+    else if (B.T >= Teb - 1e-9 && P - loss > 0) {
+      B.T = Teb; B.m = Math.max(0, B.m - (P - loss) / LV * dt);
+      if (B.m <= 0) { B.on = false; B.done = true; uiB(); }
+    } else {
+      B.T = Math.min(Teb, B.T + (P - loss) / (B.m * C) * dt);
+      // un peu d'évaporation en surface, même sans bouillir
+      B.m = Math.max(0, B.m - 0.000004 * psat(Math.min(B.T, 99)) * dt);
+    }
+    B.T = Math.max(TAMB, B.T);
+    B.t += dt;
+  }
+  const last = B.hist[B.hist.length - 1];
+  if (B.t - last[0] >= 3) B.hist.push([B.t, B.T]);
+}
+
+function boiling() { return B.m > 0 && B.on && B.T >= teb() - 0.01; }
+function stepBubbles(dt) {
+  const Teb = teb(), sy = BK.bottom - B.m * 0.6, boil = boiling();
+  // bulles de vapeur (ébullition) et frémissement
+  const rate = boil ? 10 + B.P / 40 : (B.on && B.T > Teb - 12 ? (B.T - (Teb - 12)) * 1.2 : 0);
+  if (!reduce && B.m > 0 && Math.random() < rate * dt) {
+    B.bub.push({ x: rand(BK.x + 14, BK.x + BK.w - 14), y: BK.bottom - 4, r: 1.5, grow: boil, max: boil ? rand(5, 10) : rand(3, 5), life: 0 });
+  }
+  for (const b of B.bub) {
+    b.life += dt;
+    if (b.grow) { b.r = Math.min(b.max, b.r + dt * 9); b.y -= (30 + b.r * 14) * dt; }
+    else { b.y -= 30 * dt; b.r = b.life < .35 ? Math.min(b.max, b.r + dt * 12) : b.r - dt * 9; }
+    b.x += Math.sin(b.life * 9 + b.max) * .3;
+  }
+  B.bub = B.bub.filter(b => b.r > .3 && b.y > sy + b.r * .5);
+  // petites bulles d'air dissous (vers 40-80 °C)
+  if (B.T > 40 && B.T < Teb - 4 && B.airLeft > 0 && Math.random() < dt * 4) {
+    B.airLeft--; B.air.push({ x: Math.random() < .5 ? BK.x + 4 : BK.x + BK.w - 4, y: rand(sy + 12, BK.bottom - 6), r: rand(1.2, 2.2), stuck: rand(1.5, 4) });
+  }
+  for (const a of B.air) { a.stuck -= dt; if (a.stuck < 0) a.y -= 25 * dt; }
+  B.air = B.air.filter(a => a.y > sy && B.m > 0);
+  // buée au-dessus du bécher
+  const vis = B.m > 0 ? (boil ? 1 : clamp((B.T - 70) / 30, 0, .6)) : 0;
+  if (!reduce && Math.random() < vis * dt * 14) B.mist.push({ x: rand(BK.x + 20, BK.x + BK.w - 20), y: sy - 26, r: rand(10, 18), a: .9 * vis, vx: rand(-8, 8) });
+  for (const m of B.mist) { m.y -= 28 * dt; m.r += 10 * dt; m.a -= .32 * dt; m.x += m.vx * dt; }
+  B.mist = B.mist.filter(m => m.a > 0 && m.y > -20);
+}
+
+function drawB() {
+  const c = cB, W = 640, H = 400, k = BK, Teb = teb();
+  c.clearRect(0, 0, W, H);
+  // paillasse et plaque chauffante
+  c.fillStyle = css('--table'); c.fillRect(0, 372, W, 14);
+  c.fillStyle = css('--metal-dark'); rrect(c, k.x - 40, k.bottom + 4, k.w + 80, 38, 6); c.fill();
+  const glow = B.on ? clamp(B.P / 1500, .3, 1) : 0;
+  c.fillStyle = glow ? `rgba(230,70,40,${.35 + .6 * glow})` : css('--metal'); rrect(c, k.x - 26, k.bottom, k.w + 52, 8, 3); c.fill();
+  c.fillStyle = B.on ? css('--warm') : css('--muted'); c.beginPath(); c.arc(k.x + k.w + 22, k.bottom + 24, 6, 0, 6.28); c.fill();
+  // eau
+  const sy = k.bottom - B.m * 0.6;
+  if (B.m > 0) {
+    c.fillStyle = css('--water'); c.fillRect(k.x, sy, k.w, k.bottom - sy);
+    c.strokeStyle = css('--water-line'); c.lineWidth = 2;
+    c.beginPath();
+    for (let x = k.x; x <= k.x + k.w; x += 6) { const y = sy + (boiling() ? Math.sin(x / 9 + performance.now() / 90) * 1.8 : 0); x === k.x ? c.moveTo(x, y) : c.lineTo(x, y); }
+    c.stroke();
+  }
+  // bulles
+  for (const a of B.air) { c.strokeStyle = css('--muted'); c.lineWidth = 1; c.beginPath(); c.arc(a.x, a.y, a.r, 0, 6.28); c.stroke(); }
+  for (const b of B.bub) {
+    c.fillStyle = css('--canvas'); c.strokeStyle = css('--water-line'); c.lineWidth = 1.4;
+    c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.28); c.fill(); c.stroke();
+  }
+  // buée
+  for (const m of B.mist) {
+    const g = c.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+    g.addColorStop(0, css('--mist').replace(/[\d.]+\)$/, (m.a * .6).toFixed(2) + ')')); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y, m.r, 0, 6.28); c.fill();
+  }
+  // bécher (verre)
+  c.strokeStyle = css('--glass'); c.lineWidth = 3; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(k.x - 6, k.bottom - k.h - 4); c.lineTo(k.x, k.bottom - k.h); c.lineTo(k.x, k.bottom); c.lineTo(k.x + k.w, k.bottom); c.lineTo(k.x + k.w, k.bottom - k.h); c.stroke();
+  c.lineWidth = 1.2; c.fillStyle = css('--muted'); c.font = '11px system-ui,sans-serif'; c.textAlign = 'left';
+  for (let v = 50; v <= 250; v += 50) { const y = k.bottom - v * 0.6; c.beginPath(); c.moveTo(k.x, y); c.lineTo(k.x + 14, y); c.stroke(); c.fillText(v + ' mL', k.x + 18, y + 4); }
+  // thermomètre
+  const tx = k.x + k.w - 40, ttop = k.bottom - k.h - 60, tbot = k.bottom - 16;
+  c.fillStyle = css('--surface'); c.strokeStyle = css('--glass'); c.lineWidth = 1.5;
+  rrect(c, tx - 5, ttop, 10, tbot - ttop, 5); c.fill(); c.stroke();
+  c.fillStyle = css('--warm'); c.beginPath(); c.arc(tx, tbot, 7, 0, 6.28); c.fill();
+  const hcol = (tbot - ttop - 12) * clamp(B.T / 130, 0, 1);
+  c.fillRect(tx - 2.5, tbot - hcol, 5, hcol);
+  c.fillStyle = css('--text'); c.font = 'bold 16px system-ui,sans-serif'; c.textAlign = 'right';
+  c.fillText(fr(B.T, 1) + ' °C', tx - 12, ttop + 14);
+  // étiquettes
+  c.font = '13px system-ui,sans-serif'; c.fillStyle = css('--muted'); c.textAlign = 'left';
+  if (boiling() && B.bub.length) {
+    const b = B.bub.reduce((a, x) => x.r > a.r ? x : a, B.bub[0]);
+    arrow(c, 110, 260, b.x - b.r - 3, b.y, css('--muted'), 1.4);
+    c.fillText('bulle de vapeur d\'eau', 16, 250); c.fillText('(gaz invisible)', 16, 266);
+  }
+  if (B.mist.length > 3) {
+    c.textAlign = 'left'; c.fillText('« fumée » blanche = buée :', 430, 60); c.fillText('gouttelettes d\'eau LIQUIDE', 430, 76);
+    if (boiling()) { c.fillText('juste au-dessus de l\'eau :', 430, 110); c.fillText('vapeur, invisible', 430, 126); }
+  }
+  if (B.air.length && !boiling()) { c.textAlign = 'right'; c.fillText('petites bulles d\'air dissous', k.x - 14, k.bottom - 40); }
+  c.textAlign = 'left'; c.font = 'bold 14px system-ui,sans-serif'; c.fillStyle = css('--text');
+  c.fillText(LIEUX[B.lieu].t, 14, 22);
+  c.font = '13px system-ui,sans-serif'; c.fillStyle = css('--muted');
+  c.fillText(`l'eau y bout à ${fr(Teb, 0)} °C`, 14, 40);
+  if (B.m <= 0) { c.font = 'bold 15px system-ui,sans-serif'; c.fillStyle = css('--warm'); c.textAlign = 'center'; c.fillText('Toute l\'eau s\'est vaporisée', k.x + k.w / 2, k.bottom - 30); }
+}
+
+function drawGB() {
+  const c = gB, W = 640, H = 240, L = 50, R = 16, T = 18, Bt = 36, Teb = teb();
+  const tmax = Math.max(10, Math.ceil(B.t / 60 / 5) * 5);
+  const X = t => L + t / 60 / tmax * (W - L - R), Y = v => H - Bt - v / 130 * (H - T - Bt);
+  c.clearRect(0, 0, W, H);
+  c.font = '12px system-ui,sans-serif'; c.strokeStyle = css('--grid'); c.fillStyle = css('--muted'); c.lineWidth = 1;
+  const st = tmax <= 10 ? 1 : (tmax <= 30 ? 5 : 10);
+  for (let t = 0; t <= tmax; t += st) { c.beginPath(); c.moveTo(X(t * 60), T); c.lineTo(X(t * 60), H - Bt); c.stroke(); c.textAlign = 'center'; c.fillText(fr(t), X(t * 60), H - Bt + 15); }
+  for (let v = 0; v <= 120; v += 20) { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); c.textAlign = 'right'; c.fillText(fr(v), L - 6, Y(v) + 4); }
+  c.textAlign = 'center'; c.fillText('temps (min)', (L + W - R) / 2, H - 4);
+  c.save(); c.translate(13, (T + H - Bt) / 2); c.rotate(-Math.PI / 2); c.fillText('θ (°C)', 0, 0); c.restore();
+  c.setLineDash([6, 4]); c.strokeStyle = css('--warm'); c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(L, Y(Teb)); c.lineTo(W - R, Y(Teb)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = css('--warm'); c.textAlign = 'left'; c.font = 'bold 12px system-ui,sans-serif';
+  c.fillText(`θ ébullition = ${fr(Teb, 0)} °C`, L + 6, Y(Teb) - 6);
+  c.strokeStyle = css('--accent'); c.lineWidth = 2.5; c.beginPath();
+  B.hist.concat([[B.t, B.T]]).forEach(([t, v], i) => i ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)));
+  c.stroke();
+}
+
+function uiB() {
+  const Teb = teb();
+  $('bOn').textContent = B.on ? 'Arrêter de chauffer' : 'Chauffer';
+  $('bOn').className = B.on ? 'ghost' : 'heat';
+  $('bOn').disabled = B.m <= 0;
+  $('bW-o').textContent = fr(B.P) + ' W';
+  $('rbT').textContent = fr(B.T, 1) + ' °C';
+  $('rbE').textContent = fr(Teb, 0) + ' °C';
+  $('rbM').textContent = fr(B.m, 0) + ' g';
+  const s = Math.round(B.t);
+  $('rbt').textContent = Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s';
+  let st, m;
+  if (B.m <= 0) { st = '<span class="pill">tout vaporisé</span>'; m = '<strong>Toute l\'eau liquide est devenue de la vapeur d\'eau.</strong> Pendant toute l\'ébullition, la température est restée constante : c\'est le <strong>palier</strong> de l\'eau pure.'; }
+  else if (boiling()) { st = '<span class="pill hot">ébullition</span>'; m = `<strong>Ébullition !</strong> Des <strong>bulles de vapeur d'eau</strong> se forment au fond, dans tout le liquide, et éclatent à la surface. La température reste à <strong>${fr(Teb, 0)} °C</strong> (palier) : l'énergie reçue sert à vaporiser l'eau, pas à la chauffer. Augmente la puissance : l'eau disparaît plus vite, mais la température ne monte pas.`; }
+  else if (B.on && B.T > Teb - 12) { st = '<span class="pill hot">frémissement</span>'; m = 'L\'eau <strong>frémit</strong> : des bulles de vapeur naissent au fond, plus chaud, mais se <strong>liquéfient</strong> en montant dans l\'eau un peu plus froide. Ce n\'est pas encore l\'ébullition.'; }
+  else if (B.on) { st = '<span class="pill hot">chauffe</span>'; m = `L'eau chauffe : sa température monte. Elle s'<strong>évapore</strong> déjà un peu en surface, mais il n'y a pas de bulles de vapeur : elle ne bout pas encore (${fr(Teb, 0)} °C ici).` + (B.T > 40 ? ' Les petites bulles sur les parois sont de l\'<strong>air dissous</strong> qui s\'échappe, pas de la vapeur.' : ''); }
+  else if (B.T > TAMB + 1) { st = '<span class="pill cold">refroidit</span>'; m = 'On ne chauffe plus : l\'ébullition s\'arrête aussitôt et l\'eau refroidit. Sans apport d\'énergie, pas d\'ébullition.'; }
+  else { st = '<span class="pill">au repos</span>'; m = 'Clique sur « Chauffer ». Prédis d\'abord : jusqu\'à quelle température l\'eau va-t-elle monter ?'; }
+  $('rbS').innerHTML = st; $('msgB').innerHTML = m;
+}
+
+$('bP').addEventListener('change', e => { B.lieu = +e.target.value; B.T = Math.min(B.T, teb()); uiB(); });
+$('bW').addEventListener('input', e => { B.P = +e.target.value; uiB(); });
+$('bS').addEventListener('change', e => { B.acc = +e.target.value; });
+$('bOn').addEventListener('click', () => { if (B.m > 0) { B.on = !B.on; uiB(); } });
+$('bReset').addEventListener('click', () => { Object.assign(B, { on: false, T: 20, m: M0, t: 0, hist: [[0, 20]], bub: [], air: [], mist: [], done: false, airLeft: 26 }); uiB(); });
+
+/* ---------- boucle d'animation ---------- */
+let last = performance.now(), uiAcc = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  stepE(dt); stepB(dt); stepBubbles(dt);
+  drawE(); drawB();
+  uiAcc += dt;
+  if (uiAcc > .2) { uiAcc = 0; infoE(); uiB(); drawGE(); drawGB(); }
+  requestAnimationFrame(frame);
+}
+// bornes initiales
+E.T = +$('eT').value; E.HR = +$('eH').value / 100; E.Tc = +$('eC').value; B.P = +$('bW').value;
+for (let i = 0; i < airTarget(); i++) E.air.push(newAir());
+infoE(); uiB(); drawGE(); drawGB();
+requestAnimationFrame(frame);
+window.__sim = { E, B };
+
+/* =====================================================================
+   EXERCICES
+   ===================================================================== */
+const { etape, texte, res, fmt, pick, irnd, shuffle } = Exo;
+const TAB = [0, 5, 10, 15, 20, 25, 30, 35, 40].map(t => [t, Exo.round(rhoSat(t), 3)]);
+const tabHTML = () => `<div class="tbl"><table class="data"><tr><th scope="row">θ (°C)</th>${TAB.map(r => `<td>${r[0]}</td>`).join('')}</tr>
+  <tr><th scope="row">maximum de vapeur (g/m³)</th>${TAB.map(r => `<td>${Exo.fr(r[1], r[1] < 10 ? 2 : 1)}</td>`).join('')}</tr></table></div>`;
+const max = t => TAB.find(r => r[0] === t)[1];
+
+Exo.monter('exo-vap', [
+  { id: 'sit', label: 'Évaporation ou ébullition ?', gen() {
+    const POOL = [
+      ['Le linge sèche sur un étendoir.', 0, 'l\'eau quitte le linge par sa surface, à température ambiante'],
+      ['Une flaque disparaît quelques heures après la pluie.', 0, 'l\'eau passe à l\'état gazeux à la surface, sans bouillir'],
+      ['L\'eau des pâtes bout dans la casserole.', 1, 'des bulles de vapeur se forment dans tout le liquide, à 100 °C'],
+      ['La sueur sèche sur la peau et la refroidit.', 0, 'l\'eau de la sueur s\'évapore ; la vaporisation est endothermique, elle prend de l\'énergie à la peau'],
+      ['Dans les marais salants, l\'eau de mer laisse le sel.', 0, 'le soleil et le vent font évaporer l\'eau lentement'],
+      ['Des grosses bulles montent dans toute l\'eau de la bouilloire.', 1, 'bulles de vapeur dans tout le liquide'],
+      ['De la buée apparaît sur une canette sortie du réfrigérateur.', 2, 'la vapeur d\'eau de l\'air devient liquide au contact de la canette froide (sous le point de rosée)'],
+      ['De la rosée se dépose sur l\'herbe au petit matin.', 2, 'l\'air refroidi pendant la nuit atteint son point de rosée : la vapeur se liquéfie'],
+      ['Le niveau d\'eau d\'un vase baisse en une semaine.', 0, 'évaporation lente, à la surface'],
+      ['Au sommet de l\'Everest, l\'eau du thé bout à 72 °C.', 1, 'c\'est bien une ébullition, à une température plus basse car la pression est plus faible'],
+      ['Les lunettes se couvrent de buée en entrant dans une pièce chaude et humide.', 2, 'les verres froids sont sous le point de rosée de l\'air de la pièce'],
+      ['Le « nuage » blanc au-dessus d\'une casserole qui bout.', 2, 'ce sont des gouttelettes d\'eau liquide : la vapeur s\'est liquéfiée dans l\'air plus froid']
+    ];
+    const CH = ['évaporation', 'ébullition', 'liquéfaction'];
+    const qs = shuffle(POOL).slice(0, 4);
+    return {
+      enonce: '<p>Pour chaque situation, indique le changement d\'état observé.</p>',
+      questions: qs.map((p, i) => ({ label: `${i + 1}. ${p[0]}`, choix: CH, rep: p[1] })),
+      correction: qs.map((p, i) => texte(`${i + 1}.`, `<strong>${CH[p[1]]}</strong> : ${p[2]}.`)).join('')
+    };
+  } },
+  { id: 'rosee', label: 'Humidité et point de rosée', rappel: 'HR = (vapeur d\'eau présente ÷ maximum possible à la même température) × 100. Le point de rosée est la température où la vapeur présente devient le maximum possible.', gen() {
+    const T = pick([20, 25, 30, 35]);
+    const Td = pick(TAB.map(r => r[0]).filter(t => t <= T - 10));
+    const x = max(Td), sat = max(T), HR = x / sat * 100;
+    let Tc = pick([0, 5, 10, 15, 20, 25].filter(t => t !== Td && t < T));
+    const buee = Tc < Td ? 0 : 1;
+    return {
+      enonce: `<p>Dans une salle de classe, l'air est à <strong>${T} °C</strong> et contient <strong>${Exo.fr(x, x < 10 ? 2 : 1)} g</strong> de vapeur d'eau par mètre cube.</p>
+        <p>Le tableau donne la masse maximale de vapeur d'eau que peut contenir 1 m³ d'air :</p>${tabHTML()}
+        <p>Un élève pose sur sa table une bouteille d'eau sortie du réfrigérateur, à <strong>${Tc} °C</strong>.</p>`,
+      questions: [
+        { label: '1. Calcule l\'humidité relative de l\'air de la salle.', unite: '%', rep: HR, cs: 3 },
+        { label: '2. Quelle est la température de rosée de cet air ?', unite: '°C', rep: Td, entier: true },
+        { label: '3. De la buée va-t-elle apparaître sur la bouteille ?', choix: ['oui', 'non'], rep: buee }
+      ],
+      correction: etape({ q: '1.', lit: 'HR = (vapeur présente ÷ maximum à θ) × 100', an: `HR = (${Exo.fr(x, x < 10 ? 2 : 1)} ÷ ${Exo.fr(sat, sat < 10 ? 2 : 1)}) × 100`, res: 'HR = ' + res(HR, 3, '%') }) +
+        texte('2.', `On cherche dans le tableau la température où le maximum vaut ${Exo.fr(x, x < 10 ? 2 : 1)} g/m³ : θ<sub>rosée</sub> = <strong>${Td} °C</strong>. Refroidi à ${Td} °C, cet air serait saturé.`) +
+        texte('3.', buee === 0 ? `${Tc} °C &lt; ${Td} °C : l'air qui touche la bouteille descend sous son point de rosée, la vapeur d'eau se <strong>liquéfie</strong> : <strong>oui, de la buée apparaît</strong>.`
+          : `${Tc} °C &gt; ${Td} °C : l'air au contact de la bouteille reste au-dessus de son point de rosée : <strong>pas de buée</strong>.`)
+    };
+  } },
+  { id: 'energie', label: 'Énergie de vaporisation', rappel: 'Q = m × L<sub>vap</sub>, avec m en kg. Énergie fournie par une plaque : Q = P × Δt (Q en J, P en W, Δt en s).', gen() {
+    const m = pick([50, 75, 100, 125, 150, 200, 250, 300]);
+    const P = pick([500, 750, 800, 1000, 1200, 1500]);
+    const L = 2.26e6, Q = m / 1000 * L, dt = Q / P;
+    return {
+      enonce: `<p>On fait bouillir de l'eau sous 1 013 hPa. Pendant l'ébullition, <strong>${fmt(m, 3)} g</strong> d'eau se vaporisent.</p>
+        <p>Énergie massique de vaporisation de l'eau : L<sub>vap</sub> = 2,26 × 10<sup>6</sup> J/kg. La plaque chauffante transmet à l'eau une puissance P = ${Exo.fr(P, 0)} W (on néglige les pertes).</p>`,
+      questions: [
+        { label: '1. Calcule l\'énergie Q nécessaire pour vaporiser cette eau.', unite: 'J', rep: Q, cs: 3 },
+        { label: '2. Calcule la durée Δt de cette vaporisation.', unite: 's', rep: dt, cs: 3 },
+        { label: '3. Pendant cette durée, la température de l\'eau…', choix: ['reste à 100 °C', 'augmente', 'diminue'], rep: 0 }
+      ],
+      correction: etape({ q: '1.', lit: 'Q = m × L<sub>vap</sub>', an: `Q = ${fmt(m / 1000, 3)} kg × 2,26 × 10<sup>6</sup> J/kg`, res: 'Q = ' + res(Q, 3, 'J') }) +
+        etape({ q: '2.', lit: 'Q = P × Δt donc Δt = Q / P', an: `Δt = ${fmt(Q, 3)} J / ${Exo.fr(P, 0)} W`, res: 'Δt = ' + res(dt, 3, 's') + ` (environ ${Exo.fr(dt / 60, 0)} min)` }) +
+        texte('3.', 'Pendant l\'ébullition d\'un corps pur, la température reste constante : c\'est le <strong>palier</strong> (100 °C sous 1 013 hPa).')
+    };
+  } },
+  { id: 'cours', label: 'Questions de cours', gen() {
+    const POOL = [
+      { q: 'L\'évaporation a lieu…', c: ['à la surface du liquide, à toute température', 'dans tout le liquide, à température fixe', 'seulement à 100 °C'], e: 'L\'évaporation se fait à la <strong>surface</strong>, à <strong>toute température</strong>.' },
+      { q: 'Sous 1 013 hPa, l\'eau pure bout à…', c: ['100 °C', 'n\'importe quelle température', '0 °C'], e: 'L\'ébullition de l\'eau pure a lieu à <strong>100 °C</strong> sous la pression atmosphérique normale.' },
+      { q: 'Pendant l\'ébullition de l\'eau pure, sa température…', c: ['reste constante', 'augmente', 'diminue'], e: 'Corps pur : <strong>palier</strong> de température pendant le changement d\'état.' },
+      { q: 'Le panache blanc au-dessus d\'une casserole est…', c: ['de l\'eau liquide en gouttelettes', 'de la vapeur d\'eau', 'de la fumée'], e: 'La vapeur d\'eau est <strong>invisible</strong> ; le panache blanc, c\'est de l\'eau liquide (vapeur liquéfiée).' },
+      { q: 'Le point de rosée est la température à laquelle…', c: ['la vapeur d\'eau de l\'air commence à se liquéfier', 'l\'eau commence à bouillir', 'l\'eau commence à geler'], e: 'Sous le point de rosée, l\'air est saturé : la vapeur se <strong>liquéfie</strong> (buée, rosée).' },
+      { q: 'Plus l\'air est humide, plus l\'évaporation est…', c: ['lente', 'rapide', 'chaude'], e: 'Dans un air humide, beaucoup de molécules retournent dans le liquide : évaporation <strong>lente</strong>. À 100 % d\'humidité, elle s\'arrête.' },
+      { q: 'La vaporisation est une transformation…', c: ['endothermique', 'exothermique', 'chimique'], e: 'Le liquide doit <strong>recevoir</strong> de l\'énergie pour se vaporiser : transformation <strong>endothermique</strong>.' },
+      { q: 'Évaporation et ébullition sont deux façons de réaliser une…', c: ['vaporisation', 'liquéfaction', 'sublimation'], e: 'Toutes deux font passer le liquide à l\'état gazeux : ce sont des <strong>vaporisations</strong>.' },
+      { q: 'En haute montagne, l\'eau bout…', c: ['à une température plus basse que 100 °C', 'à une température plus haute que 100 °C', 'à 100 °C comme partout'], e: 'La pression de l\'air est plus faible en altitude : l\'eau bout <strong>en dessous de 100 °C</strong> (environ 72 °C au sommet de l\'Everest).' }
+    ];
+    const qs = shuffle(POOL).slice(0, 3).map(p => { const c = shuffle(p.c); return { ...p, ch: c, rep: c.indexOf(p.c[0]) }; });
+    return { enonce: '<p>Choisis la bonne réponse.</p>', questions: qs.map((p, i) => ({ label: `${i + 1}. ${p.q}`, choix: p.ch, rep: p.rep })), correction: qs.map((p, i) => texte(`${i + 1}.`, p.e)).join('') };
+  } }
+]);
+})();
+</script>
+</body>
+</html>

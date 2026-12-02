@@ -178,6 +178,16 @@ window.CATALOGUE = [
     statut: "en-ligne"
   },
   {
+    dossier: "evaporation-ebullition",
+    titre: "Évaporation et ébullition",
+    resume: "Les deux façons de vaporiser un liquide. Évaporation : régler la température et l'humidité de l'air, voir les molécules quitter la surface, le point de rosée et la buée sur une canette froide. Ébullition : bulles de vapeur, palier à 100 °C, plus bas en altitude. Exercices corrigés.",
+    theme: "matiere",
+    niveau: "seconde",
+    chapitre: "Transformations physiques",
+    mots: ["évaporation", "ébullition", "vaporisation", "humidité relative", "point de rosée", "buée", "liquéfaction", "palier", "altitude", "endothermique", "exercices"],
+    statut: "en-ligne"
+  },
+  {
     dossier: "signaux-sonores",
     titre: "Signaux sonores",
     resume: "Lire un oscillogramme (période, fréquence, amplitude) avec base de temps et sensibilité réglables, comparer diapason, flûte, guitare ou voix (hauteur et timbre, spectre), mesurer la vitesse du son avec deux micros, situer un son sur l'échelle des décibels. Exercices corrigés.",
