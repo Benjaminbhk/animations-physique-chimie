@@ -26,6 +26,7 @@ Le dépôt s'appelait `animations-physique-chimie` jusqu'au 30 novembre 2026 : l
 | Le vecteur vitesse | https://benjaminbhk.github.io/site-eleves-benjamin-barre/vecteur-vitesse/ |
 | Chronophotographie et référentiels | https://benjaminbhk.github.io/site-eleves-benjamin-barre/chronophotographie/ |
 | Transformations physiques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/transformations-physiques/ |
+| Évaporation et ébullition | https://benjaminbhk.github.io/modelisations/evaporation-ebullition/ |
 | Signaux sonores | https://benjaminbhk.github.io/site-eleves-benjamin-barre/signaux-sonores/ |
 | Capteurs électriques | https://benjaminbhk.github.io/site-eleves-benjamin-barre/capteurs-electriques/ |
 | L'atome et le tableau périodique | https://benjaminbhk.github.io/site-eleves-benjamin-barre/atome-tableau-periodique/ |
